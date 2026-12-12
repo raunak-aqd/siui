@@ -7,6 +7,8 @@ import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { ChevronRightIcon, CheckIcon } from "@/lib/icons"
 
 const ContextMenuModalContext = React.createContext(true)
+const selectedItemClass = "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:focus:bg-primary data-[state=checked]:focus:text-primary-foreground"
+const itemFeedbackClass = "min-h-8 active:bg-muted motion-safe:transition-colors motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui"
 
 function ContextMenu({
   modal = true,
@@ -21,12 +23,33 @@ function ContextMenu({
 
 function ContextMenuTrigger({
   className,
+  disabled,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
   return (
     <ContextMenuPrimitive.Trigger
       data-slot="context-menu-trigger"
       className={cn("select-none", className)}
+      disabled={disabled}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented || disabled || event.target !== event.currentTarget) return
+        if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return
+
+        event.preventDefault()
+        if (event.repeat) return
+        const trigger = event.currentTarget
+        const { left, width, bottom } = trigger.getBoundingClientRect()
+        // Radix anchors to the contextmenu event, including for keyboard entry.
+        trigger.dispatchEvent(new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          button: 2,
+          clientX: left + width / 2,
+          clientY: bottom,
+        }))
+      }}
       {...props}
     />
   )
@@ -83,7 +106,7 @@ function ContextMenuContent({
         data-slot="context-menu-content"
         sideOffset={sideOffset}
         style={{ "--siui-context-menu-offset": `${sideOffset}px`, ...style } as React.CSSProperties}
-        className={cn("z-50 max-h-(--radix-context-menu-content-available-height) min-w-36 origin-[var(--siui-menu-origin,var(--radix-context-menu-content-transform-origin))] overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10", className )}
+        className={cn("z-50 max-h-(--radix-context-menu-content-available-height) min-w-[min(9rem,var(--radix-context-menu-content-available-width))] max-w-(--radix-context-menu-content-available-width) origin-[var(--siui-menu-origin,var(--radix-context-menu-content-transform-origin))] overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 wrap-anywhere text-popover-foreground shadow-md ring-1 ring-foreground/10", className)}
         {...props}
       />
     </ContextMenuPrimitive.Portal>
@@ -106,6 +129,7 @@ function ContextMenuItem({
       data-variant={variant}
       className={cn(
         "group/context-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:*:[svg]:text-accent-foreground data-[variant=destructive]:*:[svg]:text-destructive",
+        itemFeedbackClass,
         className
       )}
       {...props}
@@ -165,6 +189,8 @@ function ContextMenuCheckboxItem({
       data-inset={inset}
       className={cn(
         "relative flex cursor-default items-center gap-1.5 rounded-md py-1 pe-8 ps-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        itemFeedbackClass,
+        selectedItemClass,
         className
       )}
       checked={checked}
@@ -172,8 +198,7 @@ function ContextMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute end-2">
         <ContextMenuPrimitive.ItemIndicator>
-          <CheckIcon
-          />
+          <CheckIcon aria-hidden="true" />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -195,14 +220,15 @@ function ContextMenuRadioItem({
       data-inset={inset}
       className={cn(
         "relative flex cursor-default items-center gap-1.5 rounded-md py-1 pe-8 ps-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        itemFeedbackClass,
+        selectedItemClass,
         className
       )}
       {...props}
     >
       <span className="pointer-events-none absolute end-2">
         <ContextMenuPrimitive.ItemIndicator>
-          <CheckIcon
-          />
+          <CheckIcon aria-hidden="true" />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       {children}
