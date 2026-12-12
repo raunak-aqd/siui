@@ -1,0 +1,106 @@
+import { AxeBuilder } from "@axe-core/playwright"
+import { expect, test, type Page } from "@playwright/test"
+
+import { directionCookie, modeCookie } from "../../components/guide/navigation"
+
+const route = "/components/alert-dialog"
+const note = "Check the renewal date before sending the lease summary."
+
+function controls(page: Page) {
+  const preview = page.getByRole("region", { name: "Live preview" })
+  const dialog = page.getByRole("alertdialog", { name: "Remove draft note?" })
+
+  return {
+    preview,
+    trigger: preview.getByRole("button", { name: "Remove draft note" }),
+    dialog,
+    keep: dialog.getByRole("button", { name: "Keep draft" }),
+    remove: dialog.getByRole("button", { name: "Remove draft", exact: true }),
+    scrim: page.locator('[data-slot="alert-dialog-overlay"]'),
+  }
+}
+
+async function checkOpenAccessibility(page: Page) {
+  const { dialog } = controls(page)
+  await expect(dialog).toHaveAccessibleDescription(
+    "The lease renewal note will be permanently removed. This action cannot be undone.",
+  )
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(results.violations).toEqual([])
+  await expect(dialog).toBeVisible()
+}
+
+test("keeps the draft on Escape and safe activation, then removes and announces on confirmation", async ({ page }) => {
+  await page.goto(route)
+  await expect(page.getByRole("heading", { name: "Alert Dialog", level: 1 })).toBeVisible()
+  const { preview, trigger, dialog, keep, remove, scrim } = controls(page)
+  const status = preview.getByRole("status")
+
+  await trigger.focus()
+  await page.keyboard.press("Enter")
+  await expect(keep).toBeFocused()
+  await expect(dialog).toHaveCSS("animation-duration", "0.24s")
+  await expect(scrim).toHaveCSS("animation-duration", "0.24s")
+  await checkOpenAccessibility(page)
+  await page.keyboard.press("Shift+Tab")
+  await expect(remove).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(keep).toBeFocused()
+  await page.mouse.click(5, 5)
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(scrim).toHaveCSS("animation-duration", "0.2s")
+  await expect(trigger).toBeFocused()
+  await expect(preview.getByText(note)).toBeVisible()
+
+  await page.keyboard.press("Space")
+  await expect(keep).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(trigger).toBeFocused()
+  await expect(preview.getByText(note)).toBeVisible()
+  await expect(status).toBeEmpty()
+
+  await page.keyboard.press("Enter")
+  await expect(keep).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(remove).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(page.locator('[data-slot="alert-dialog-content"]')).toHaveCount(0)
+  await expect(preview.getByRole("heading", { name: "Draft note" })).toBeFocused()
+  await expect(preview.getByText(note)).toHaveCount(0)
+  await expect(status).toHaveText("Draft note removed.")
+  await page.keyboard.press("Tab")
+  await expect(preview.getByRole("button", { name: "Reset example" })).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(preview.getByText(note)).toBeVisible()
+  await expect(status).toHaveText("Sample draft restored.")
+})
+
+for (const width of [320, 375]) {
+  test(`fits and snaps in dark RTL at ${width}px`, async ({ baseURL, context, page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await context.addCookies([
+      { name: directionCookie, value: "rtl", url: baseURL },
+      { name: modeCookie, value: "dark", url: baseURL },
+    ])
+    await page.goto(route)
+    const { trigger, dialog, keep, scrim } = controls(page)
+    await trigger.press("Enter")
+    await expect(keep).toBeFocused()
+    await expect(dialog).toHaveCSS("direction", "rtl")
+    await expect(dialog).toHaveCSS("animation-name", "none")
+    await expect(scrim).toHaveCSS("animation-name", "none")
+    const bounds = (await dialog.boundingBox())!
+    expect(bounds.x).toBeGreaterThanOrEqual(16)
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width - 16)
+    expect(bounds.x + bounds.width / 2).toBeCloseTo(width / 2)
+    expect(bounds.y + bounds.height / 2).toBeCloseTo(320)
+    await checkOpenAccessibility(page)
+    await page.keyboard.press("Escape")
+    await expect(scrim).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
+}

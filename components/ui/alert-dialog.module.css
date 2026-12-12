@@ -1,0 +1,32 @@
+.content {
+  --alert-dialog-resting-scale: 0.98;
+}
+
+.overlay {
+  --alert-dialog-resting-scale: 1;
+}
+
+:is(.content, .overlay)[data-state="closed"] {
+  pointer-events: none !important;
+  interactivity: inert;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.content, .overlay)[data-state="open"] {
+    animation: enter 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  :is(.content, .overlay)[data-state="closed"] {
+    animation: exit 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
+
+@keyframes enter {
+  from { opacity: 0; scale: var(--alert-dialog-resting-scale); }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes exit {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: var(--alert-dialog-resting-scale); }
+}
