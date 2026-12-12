@@ -619,6 +619,66 @@ export const catalog = [
       rtl: "Keep chronological order and mirror row alignment. Let each message use its own text direction.",
     },
   },
+  {
+    slug: "native-select",
+    name: "Native Select",
+    group: "Actions and inputs",
+    summary: "Choose one value using the browser’s native picker.",
+    guidance: {
+      usage: "Give the select a visible label and form name. Group related options and explain unavailable choices nearby.",
+      keyboard: "Tab focuses the select. The platform handles opening, navigation, typeahead, selection, and dismissal.",
+      motion: "Keep the field and submission feedback steady. The platform controls picker motion.",
+      rtl: "Use the field’s reading direction and place the indicator at inline end.",
+    },
+  },
+  {
+    slug: "navigation-menu",
+    name: "Navigation Menu",
+    group: "Navigation and overlays",
+    summary: "Group related matter views in a disclosure alongside direct navigation links.",
+    guidance: {
+      usage: "Use a named navigation landmark, short trigger labels, and links to real destinations.",
+      keyboard: "Tab reaches the controls. Left and Right move between them. Enter or Space opens the disclosure, and Escape returns focus to the trigger.",
+      motion: "Fade the anchored surface in and out. With reduced motion, show and dismiss it in place.",
+      rtl: "Align the surface to the trigger at inline start. Mirror horizontal key movement and directional link arrows.",
+    },
+  },
+  {
+    slug: "pagination",
+    name: "Pagination",
+    group: "Navigation and overlays",
+    summary: "Move through a long result set while keeping the current range visible.",
+    guidance: {
+      usage: "Name page links, mark the current page, and keep Previous and Next in place at the endpoints.",
+      keyboard: "Tab reaches available links. Enter opens the focused page and retains focus.",
+      motion: "Update results and count immediately. Ease in the rows within their reserved area and skip the entrance with reduced motion.",
+      rtl: "Mirror directional arrows and lay out page numbers from inline start to inline end.",
+    },
+  },
+  {
+    slug: "progress",
+    name: "Progress",
+    group: "Feedback",
+    summary: "Show how much of a task is complete when its total is known.",
+    guidance: {
+      usage: "Give the bar a visible label and describe its value in task terms. Show a clear completion message.",
+      keyboard: "Tab reaches the review actions. Enter or Space advances or resets the review. Keep the read-only bar out of the tab order.",
+      motion: "Ease the fill in place and reserve room for wrapped feedback. Update the value and status immediately.",
+      rtl: "Fill from inline start toward inline end and isolate mixed-direction references.",
+    },
+  },
+  {
+    slug: "questionnaire",
+    name: "Questionnaire",
+    group: "Feedback",
+    summary: "Collect the answers Legal needs to triage a matter, one question at a time.",
+    guidance: {
+      usage: "Mark required and optional questions, offer Skip for optional answers, and retain earlier answers when users go back.",
+      keyboard: "Tab to choices and actions. Use arrows and Space on native choices or press a displayed number to select. Enter on an answered choice advances or submits.",
+      motion: "Reserve room for wrapped questions and feedback. Ease in the new question and show the final state immediately with reduced motion.",
+      rtl: "Align questions, choices, and actions to the reading direction and isolate mixed-direction matter references.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

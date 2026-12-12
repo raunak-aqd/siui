@@ -44,7 +44,12 @@ import MarkerSpecimen from "../../../components/specimens/marker";
 import MenubarSpecimen from "../../../components/specimens/menubar";
 import MessageScrollerSpecimen from "../../../components/specimens/message-scroller";
 import MessageSpecimen from "../../../components/specimens/message";
+import NativeSelectSpecimen from "../../../components/specimens/native-select";
+import NavigationMenuSpecimen from "../../../components/specimens/navigation-menu";
+import PaginationSpecimen from "../../../components/specimens/pagination";
 import PopoverSpecimen from "../../../components/specimens/popover";
+import ProgressSpecimen from "../../../components/specimens/progress";
+import QuestionnaireSpecimen from "../../../components/specimens/questionnaire";
 import RadioGroupSpecimen from "../../../components/specimens/radio-group";
 import SelectSpecimen from "../../../components/specimens/select";
 import SheetSpecimen from "../../../components/specimens/sheet";
@@ -107,6 +112,11 @@ const specimens = {
   menubar: MenubarSpecimen,
   message: MessageSpecimen,
   "message-scroller": MessageScrollerSpecimen,
+  "native-select": NativeSelectSpecimen,
+  "navigation-menu": NavigationMenuSpecimen,
+  pagination: PaginationSpecimen,
+  progress: ProgressSpecimen,
+  questionnaire: QuestionnaireSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
