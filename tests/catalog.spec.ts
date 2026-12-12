@@ -13,14 +13,14 @@ const routes = [
 
 for (const scenario of [
   {
-    name: "desktop LTR",
+    name: "desktop light LTR",
     viewport: { width: 1440, height: 900 },
     dir: "ltr",
     mode: "light",
     reducedMotion: "no-preference",
   },
   {
-    name: "narrow RTL with reduced motion",
+    name: "narrow dark RTL with reduced motion",
     viewport: { width: 375, height: 812 },
     dir: "rtl",
     mode: "dark",
@@ -125,13 +125,44 @@ test("opens a catalog entry and follows next, previous, and directory links by k
 
   await page.goto("/components/table");
   await expect(adjacent.getByRole("link", { name: "Previous Tooltip" })).toBeVisible();
+  await adjacent.getByRole("link", { name: "Next Badge" }).press("Enter");
+  await expect(page).toHaveURL("/components/badge");
+  await expect(adjacent.getByRole("link", { name: "Previous Table" })).toBeVisible();
+  const sidebar = page.getByRole("navigation", { name: "Guide navigation" });
+  await expect(sidebar.getByRole("link", { name: "Badge", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  await page.goto("/components/sonner");
+  await expect(adjacent.getByRole("link", { name: "Previous Combobox" })).toBeVisible();
   await expect(adjacent.getByRole("link", { name: /^Next/ })).toHaveCount(0);
+});
+
+test("lists all live specimens in the sidebar and guide search", async ({ page }) => {
+  await page.goto("/components");
+  const navigation = page.getByRole("navigation", { name: "Guide navigation" });
+  await expect(navigation.locator('a[href^="/components/"]')).toHaveCount(20);
+  for (const { name, slug } of catalog) {
+    await expect(navigation.getByRole("link", { name, exact: true })).toHaveAttribute(
+      "href",
+      componentHref(slug),
+    );
+  }
+
+  await page.keyboard.press("Meta+k");
+  const search = page.getByRole("dialog", { name: "Search guide" });
+  const query = search.getByRole("combobox");
+  for (const { name, slug } of catalog) {
+    await query.fill(slug);
+    await expect(search.getByRole("option", { name, exact: true })).toBeVisible();
+  }
 });
 
 test("lists the vendored upstream source files behind a keyboard-operable disclosure", async ({ page }) => {
   await page.goto("/components");
   const upstream = page.getByRole("region", { name: "Upstream source only" });
-  const disclosure = upstream.getByText(/^Browse \d+ primitives on GitHub$/);
+  const disclosure = upstream.getByText("Browse 43 primitives on GitHub", { exact: true });
   const links = upstream.getByRole("link");
 
   await expect(links).toHaveCount(0);
@@ -147,7 +178,7 @@ test("lists the vendored upstream source files behind a keyboard-operable disclo
     .map((file) => `https://github.com/raunak-aqd/siui/blob/main/components/ui/${encodeURIComponent(file.name)}`)
     .sort();
 
-  await expect(links).toHaveCount(expected.length);
+  await expect(links).toHaveCount(43);
   const destinations = await links.evaluateAll((items) =>
     items.map((link) => link.getAttribute("href")),
   );
