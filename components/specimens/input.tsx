@@ -92,7 +92,7 @@ export default function InputSpecimen() {
                     data-current={state === feedback}
                     className={cn(
                       "invisible col-start-1 row-start-1 -my-1.5 flex min-w-0 items-start gap-2 self-start rounded-sm border-s-2 px-2.5 py-1.5 text-sm text-foreground opacity-0 data-[current=true]:visible data-[current=true]:opacity-100",
-                      "motion-safe:translate-y-0.5 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[current=true]:translate-y-0 motion-reduce:transition-none",
+                      "motion-safe:translate-y-0.5 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui motion-safe:data-[current=true]:translate-y-0 motion-reduce:transition-none",
                       success
                         ? "border-transparent"
                         : "border-foreground/45 bg-muted font-medium forced-colors:border-[CanvasText]",

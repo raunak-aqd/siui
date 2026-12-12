@@ -42,7 +42,7 @@ The default Switch takes its checked colors from the primary action tokens and f
 <Switch id="highlights" tone="gold" defaultChecked />
 ```
 
-The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 170 ms. With reduced motion, both snap to their end states. Use a standalone `Input` for a plain field and `InputGroup` with `InputGroupInput` for a field with an addon. The group owns the outside focus indication while the input keeps the caret and accessible name. Check focus in both modes, including an independently focusable action when a group has one.
+The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 220 ms. With reduced motion, both snap to their end states. Use a standalone `Input` for a plain field and `InputGroup` with `InputGroupInput` for a field with an addon. The group owns the outside focus indication while the input keeps the caret and accessible name. Check focus in both modes, including an independently focusable action when a group has one.
 
 ## Add a theme
 
