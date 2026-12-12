@@ -15,6 +15,80 @@ import { ChevronDownIcon, XIcon, CheckIcon } from "@/lib/icons"
 
 const Combobox = ComboboxPrimitive.Root
 
+const openField = ':is([data-slot="input-group"], [data-slot="combobox-chips"]):has([role="combobox"][aria-expanded="true"])'
+const hiddenBackground = `:is([data-base-ui-inert], [data-base-ui-inert] *)[aria-hidden="true"]:not(${openField} *)`
+const backgroundLocks = new WeakMap<Element, number>()
+
+function inertComboboxBackground(positioner: HTMLDivElement | null) {
+  if (!positioner) return
+
+  const document = positioner.ownerDocument
+  const view = document.defaultView
+  if (!view) return
+
+  const owned = new Set<Element>()
+  let tabFrame = 0
+
+  function release(element: Element) {
+    const count = backgroundLocks.get(element)!
+    if (count === 1) {
+      element.removeAttribute("inert")
+      backgroundLocks.delete(element)
+    } else {
+      backgroundLocks.set(element, count - 1)
+    }
+    owned.delete(element)
+  }
+
+  function sync() {
+    if (positioner?.hasAttribute("inert")) {
+      owned.forEach(release)
+      return
+    }
+    if (tabFrame) return
+    for (const element of owned) {
+      if (!element.isConnected || !element.matches(hiddenBackground)) release(element)
+    }
+    // Base UI marks outer branches separately from the descendants it hides.
+    // Leave the field's own trigger, clear button, and chips operable.
+    for (const element of document.querySelectorAll(hiddenBackground)) {
+      const count = backgroundLocks.get(element)
+      if (owned.has(element) || (count === undefined && element.hasAttribute("inert"))) continue
+      element.setAttribute("inert", "")
+      backgroundLocks.set(element, (count ?? 0) + 1)
+      owned.add(element)
+    }
+  }
+
+  function releaseForTab(event: KeyboardEvent) {
+    if (event.key !== "Tab" || !owned.size) return
+    // Let native Tab reach the next control so Base UI can dismiss on focus out.
+    owned.forEach(release)
+    tabFrame = requestFrame(() => {
+      tabFrame = 0
+      sync()
+    })
+  }
+
+  const requestFrame = view.requestAnimationFrame.bind(view)
+  const observer = new view.MutationObserver(sync)
+  observer.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["data-base-ui-inert", "aria-hidden"],
+  })
+  observer.observe(positioner, { attributeFilter: ["inert"] })
+  document.addEventListener("keydown", releaseForTab, true)
+  sync()
+
+  return () => {
+    observer.disconnect()
+    document.removeEventListener("keydown", releaseForTab, true)
+    view.cancelAnimationFrame(tabFrame)
+    owned.forEach(release)
+  }
+}
+
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
 }
@@ -40,6 +114,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
+      aria-label="Clear selection"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn(className)}
       {...props}
@@ -61,9 +136,10 @@ function ComboboxInput({
   showClear?: boolean
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <ComboboxPrimitive.InputGroup render={<InputGroup className={cn("w-auto", className)} />}>
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
+        disabled={disabled}
         {...props}
       />
       <InputGroupAddon align="inline-end">
@@ -76,13 +152,13 @@ function ComboboxInput({
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
           >
-            <ComboboxTrigger />
+            <ComboboxTrigger aria-label="Show options" />
           </InputGroupButton>
         )}
         {showClear && <ComboboxClear disabled={disabled} />}
       </InputGroupAddon>
       {children}
-    </InputGroup>
+    </ComboboxPrimitive.InputGroup>
   )
 }
 
@@ -102,6 +178,7 @@ function ComboboxContent({
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
+        ref={inertComboboxBackground}
         side={side}
         sideOffset={sideOffset}
         align={align}
@@ -112,7 +189,15 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           data-chips={!!anchor}
-          className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+          className={cn(
+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10",
+            "*:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
+            "data-ending-style:pointer-events-none",
+            "motion-safe:transition-[opacity,translate] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.2,0.75,0.25,1)] motion-safe:data-ending-style:duration-200 motion-safe:data-ending-style:ease-[cubic-bezier(0.4,0,1,1)]",
+            "data-[side=bottom]:[--combobox-y:-4px] data-[side=top]:[--combobox-y:4px] data-[side=left]:[--combobox-x:4px] data-[side=right]:[--combobox-x:-4px]",
+            "motion-safe:[&:is([data-starting-style],[data-ending-style])]:opacity-0 motion-safe:[&:is([data-starting-style],[data-ending-style])]:[translate:var(--combobox-x,0px)_var(--combobox-y,0px)]",
+            className
+          )}
           {...props}
         />
       </ComboboxPrimitive.Positioner>
@@ -251,6 +336,7 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
+          aria-label="Remove item"
           render={<Button variant="ghost" size="icon-xs" />}
           className="-ms-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
