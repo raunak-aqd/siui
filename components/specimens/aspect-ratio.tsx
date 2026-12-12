@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react"
 
+import { NumberRoll } from "@/components/motion/number-roll"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -149,7 +150,7 @@ export default function AspectRatioSpecimen() {
               </AspectRatio>
             </div>
             <figcaption className="mt-2 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
-              <bdi className="tabular-nums">Page {page + 1} of {pages.length}</bdi>
+              <bdi className="tabular-nums">Page <NumberRoll value={page + 1} maxValue={pages.length} /> of {pages.length}</bdi>
               <bdi>US Letter · 8.5 × 11 in</bdi>
             </figcaption>
           </figure>

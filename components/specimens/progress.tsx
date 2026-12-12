@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { cn } from "cn";
 
+import { NumberRoll } from "@/components/motion/number-roll";
 import textSwap from "@/components/motion/text-state-swap.module.css";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -59,7 +60,9 @@ export default function ProgressSpecimen() {
       <div className="p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm font-medium">
           <span id={labelId}>Exhibits reviewed</span>
-          <bdi aria-hidden="true" className="tabular-nums">{reviewed} of {total}</bdi>
+          <bdi aria-hidden="true" className="tabular-nums" data-slot="review-count">
+            <NumberRoll value={reviewed} maxValue={total} /> of {total}
+          </bdi>
         </div>
         <Progress
           aria-labelledby={labelId}

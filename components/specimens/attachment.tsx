@@ -12,6 +12,7 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "@/components/ui/attachment"
+import { NumberRoll } from "@/components/motion/number-roll"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -242,7 +243,10 @@ export default function AttachmentSpecimen() {
           </p>
         </div>
         <p data-slot="bundle-count" className="text-sm text-muted-foreground tabular-nums">
-          <bdi>{attached} of {included} attached</bdi>
+          <bdi>
+            <NumberRoll value={attached} maxValue={exhibits.length} /> of{" "}
+            <NumberRoll value={included} maxValue={exhibits.length} /> attached
+          </bdi>
         </p>
       </div>
 
