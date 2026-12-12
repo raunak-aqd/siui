@@ -20,9 +20,9 @@ Measure the budget from the start of the visual transition. Request time follows
 
 ## Staggered entrances
 
-- Stagger a related group when its reading order helps explain newly revealed content. Examples include a disclosed checklist or a group of results after an explicit action. Leave persistent navigation and unrelated page content steady on load.
-- Use a 220 ms entrance with 20 ms steps in reading order. Cap the delay at 80 ms so the full sequence settles within 300 ms. Use one brief fade and a small travel distance while laying out the complete group immediately.
-- For an inline group, apply `data-siui-stagger` to the parent when it is revealed. Clear it when focus enters so the group finishes immediately and stays steady after focus moves away. Reduced motion shows the full group at once. Use the overlay wrappers’ own group treatments inside overlays.
+- Stagger newly revealed or replaced lists by default, in reading order. Examples include a disclosed checklist and the result lists shown when applying or clearing [Matter filters](/components/popover). Keep the initial server-rendered list and unaffected rows steady.
+- Use a 220 ms entrance with 20 ms steps in reading order. Cap the delay at 80 ms so the full sequence settles within 300 ms. Layer a brief fade or fill transition with a small travel distance while laying out the complete group immediately.
+- For an inline group revealed together, apply `data-siui-stagger` to the parent and clear it when focus enters so the group settles immediately and stays steady after focus leaves. For a list update, stagger the incoming rows’ visual feedback while applying the new list and its announcement immediately. Keep focused content in its final position. Reduced motion shows the full group at once. Use the overlay wrappers’ own group treatments inside overlays.
 - For a text-only disclosure, use the actual wrapped copy to reserve space in both states. Keep the disclosure control and following content steady. Expose the text immediately on entry and remove it from the accessibility tree as soon as exit starts. Keep initial server-rendered content, errors, field values, and action labels legible throughout. [Text reveal source](../components/guide/motion-example.tsx)
 
 ## Composing feedback
