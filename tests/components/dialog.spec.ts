@@ -71,7 +71,8 @@ test("validates required fields and announces a local save", async ({ page }) =>
 
 test("inherits RTL in the portal and mirrors the action row", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 })
-  await page.locator("html").evaluate((html) => html.setAttribute("dir", "rtl"))
+  await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
   const trigger = page.getByRole("button", { name: "Edit matter details" })
   await trigger.click()
 

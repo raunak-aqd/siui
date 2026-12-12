@@ -17,10 +17,6 @@ type DocumentId = (typeof documents)[number]["id"];
 const checkboxClass =
   "size-5 border-muted-foreground motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-// Radix exposes the mixed state, but the registry indicator always renders a check.
-const mixedIndicatorClass =
-  "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground [&_[data-slot=checkbox-indicator][data-state=indeterminate]>svg]:hidden [&_[data-slot=checkbox-indicator][data-state=indeterminate]]:after:block [&_[data-slot=checkbox-indicator][data-state=indeterminate]]:after:w-2.5 [&_[data-slot=checkbox-indicator][data-state=indeterminate]]:after:border-t-2";
-
 export default function CheckboxSpecimen() {
   const id = useId();
   const [selected, setSelected] = useState<DocumentId[]>(["agreement"]);
@@ -38,7 +34,7 @@ export default function CheckboxSpecimen() {
             id={`${id}-all`}
             checked={groupChecked}
             onCheckedChange={(checked) => setSelected(checked === true ? selectableIds : [])}
-            className={`${checkboxClass} ${mixedIndicatorClass}`}
+            className={checkboxClass}
           />
           <Label htmlFor={`${id}-all`} className="min-h-11 grow cursor-pointer leading-snug">
             Select all available documents

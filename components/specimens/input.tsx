@@ -61,7 +61,7 @@ export default function InputSpecimen() {
           </p>
         </div>
         <div className="space-y-2">
-          <Button type="submit" className="min-h-11 max-w-full motion-reduce:transform-none motion-reduce:translate-y-0 motion-reduce:transition-none">
+          <Button type="submit" className="min-h-11 max-w-full">
             Check format
           </Button>
           <p

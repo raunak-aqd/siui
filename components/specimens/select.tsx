@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 
 import { Label } from "@/components/ui/label"
 import {
@@ -22,9 +22,7 @@ const jurisdictions = [
 
 export default function SelectSpecimen() {
   const id = useId()
-  const trigger = useRef<HTMLButtonElement>(null)
   const [value, setValue] = useState("")
-  const [direction, setDirection] = useState<"ltr" | "rtl">()
   const selection = jurisdictions.find((jurisdiction) => jurisdiction.value === value)
 
   return (
@@ -41,18 +39,8 @@ export default function SelectSpecimen() {
         </h2>
         <div className="mt-7 grid gap-2">
           <Label htmlFor={`${id}-jurisdiction`}>Jurisdiction</Label>
-          <Select
-            dir={direction}
-            value={value}
-            onValueChange={setValue}
-            onOpenChange={(open) => {
-              if (open && trigger.current) {
-                setDirection(getComputedStyle(trigger.current).direction === "rtl" ? "rtl" : "ltr")
-              }
-            }}
-          >
+          <Select value={value} onValueChange={setValue}>
             <SelectTrigger
-              ref={trigger}
               id={`${id}-jurisdiction`}
               aria-describedby={`${id}-hint`}
               className="min-h-11 w-full bg-background ps-3 pe-3 text-start motion-reduce:transition-none"
@@ -63,7 +51,7 @@ export default function SelectSpecimen() {
               position="popper"
               align="start"
               collisionPadding={12}
-              className="w-(--radix-select-trigger-width) max-w-[calc(100vw-1.5rem)] text-start motion-reduce:animate-none!"
+              className="w-(--radix-select-trigger-width) max-w-[calc(100vw-1.5rem)] text-start"
             >
               <SelectGroup>
                 {jurisdictions.map((jurisdiction) => (

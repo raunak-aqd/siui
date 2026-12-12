@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { directionCookie } from "../../components/guide/navigation"
 
 test("sorts the semantic register and follows a matter by keyboard", async ({ page }) => {
   await page.goto("/components/table")
@@ -43,14 +44,12 @@ test("sorts the semantic register and follows a matter by keyboard", async ({ pa
 })
 
 for (const direction of ["ltr", "rtl"] as const) {
-  test(`keeps the row action reachable in a narrow ${direction} viewport`, async ({ page }) => {
+  test(`keeps the row action reachable in a narrow ${direction} viewport`, async ({ baseURL, context, page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
+    await context.addCookies([{ name: directionCookie, value: direction, url: baseURL }])
     await page.goto("/components/table")
     const scrollRegion = page.getByRole("region", { name: "Scrollable matter register" })
-    await scrollRegion.evaluate((element, dir) => {
-      element.setAttribute("dir", dir)
-      element.scrollLeft = 0
-    }, direction)
+    await expect(scrollRegion).toHaveCSS("direction", direction)
 
     const table = scrollRegion.getByRole("table")
     const matter = table.getByRole("columnheader", { name: "Matter", exact: true })
@@ -77,8 +76,10 @@ test("respects reduced motion when sorting and following", async ({ page }) => {
   await page.goto("/components/table")
   const table = page.getByRole("table", { name: "Matter register" })
   const sort = table.getByRole("button", { name: "Last updated" })
-  const follow = table.getByRole("button", { name: "Follow Juniper supplier terms" })
-  const row = table.getByRole("row").filter({ has: follow })
+  const row = table.getByRole("row").filter({
+    has: page.getByRole("rowheader", { name: /Juniper supplier terms/ }),
+  })
+  const follow = row.getByRole("button", { name: "Follow Juniper supplier terms" })
 
   for (const element of [sort, follow, row]) {
     await expect(element).toHaveCSS("transition-property", "none")

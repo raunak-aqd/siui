@@ -39,9 +39,8 @@ test("uses the placeholder, keyboard typeahead and selection feedback", async ({
 test("opens the portaled list in RTL and retains keyboard selection", async ({ page }) => {
   await page.goto("/components/select")
   const trigger = page.getByRole("region", { name: heading }).getByRole("combobox")
-  await trigger.evaluate((element) => {
-    element.closest("section")?.setAttribute("dir", "rtl")
-  })
+  await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
+  await expect(trigger).toHaveCSS("direction", "rtl")
   await trigger.press("ArrowDown")
   const list = page.getByRole("listbox")
   await expect(list).toHaveCSS("direction", "rtl")
@@ -57,11 +56,13 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion })
     await page.goto("/components/select")
     const trigger = page.getByRole("region", { name: heading }).getByRole("combobox")
+    if (reducedMotion === "reduce") {
+      await expect(trigger).toHaveCSS("transition-property", "none")
+    }
     await trigger.press("Enter")
     const list = page.getByRole("listbox")
     if (reducedMotion === "reduce") {
       await expect(list).toHaveCSS("animation-name", "none")
-      await expect(trigger).toHaveCSS("transition-property", "none")
     } else {
       await expect(list).not.toHaveCSS("animation-name", "none")
     }

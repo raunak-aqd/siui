@@ -40,12 +40,7 @@ for (const direction of ["ltr", "rtl"] as const) {
   test(`opens and closes the submenu with logical arrows in ${direction}`, async ({ page }) => {
     await page.goto(route)
     if (direction === "rtl") {
-      await expect(async () => {
-        if (await page.locator("html").getAttribute("dir") === "ltr") {
-          await page.getByRole("button", { name: "Right-to-left layout", exact: true }).click()
-        }
-        await expect(page.locator("html")).toHaveAttribute("dir", "rtl", { timeout: 500 })
-      }).toPass({ timeout: 5_000 })
+      await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
     }
     await expect(page.locator("html")).toHaveAttribute("dir", direction)
 

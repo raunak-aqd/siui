@@ -11,8 +11,12 @@ test("selects available evidence by keyboard and announces the current count", a
   const statement = evidence.getByRole("checkbox", { name: "Witness statement" });
   const archive = evidence.getByRole("checkbox", { name: "Correspondence archive" });
   const status = page.getByRole("region", { name: "Live preview" }).getByRole("status");
+  const mixedIndicator = bulk.locator("svg.lucide-minus");
+  const checkedIndicator = bulk.locator("svg.lucide-check");
 
   await expect(bulk).toHaveAttribute("aria-checked", "mixed");
+  await expect(mixedIndicator).toBeVisible();
+  await expect(checkedIndicator).toBeHidden();
   await expect(agreement).toBeChecked();
   await expect(statement).not.toBeChecked();
   await expect(archive).toBeDisabled();
@@ -25,6 +29,8 @@ test("selects available evidence by keyboard and announces the current count", a
   await expect(bulk).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Space");
   await expect(bulk).toBeChecked();
+  await expect(checkedIndicator).toBeVisible();
+  await expect(mixedIndicator).toBeHidden();
   await expect(agreement).toBeChecked();
   await expect(statement).toBeChecked();
   await expect(archive).not.toBeChecked();
@@ -54,7 +60,7 @@ test.describe("narrow RTL with reduced motion", () => {
   test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
 
   test("mirrors checkbox placement and updates from its label without a transition", async ({ page }) => {
-    await page.getByRole("button", { name: "Right-to-left layout", exact: true }).click();
+    await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click();
     const evidence = page.getByRole("group", { name: "Select evidence documents" });
     const statement = evidence.getByRole("checkbox", { name: "Witness statement" });
     const label = evidence.getByText("Witness statement", { exact: true });

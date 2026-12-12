@@ -68,7 +68,7 @@ export default function ButtonSpecimen() {
               disabled={isEmpty}
               aria-disabled={isPending || isSaved || undefined}
               aria-busy={isPending || undefined}
-              className="min-h-11 min-w-36 aria-disabled:cursor-default aria-disabled:hover:bg-primary aria-disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 forced-colors:focus-visible:outline-2"
+              className="min-h-11 min-w-36 aria-disabled:cursor-default aria-disabled:hover:bg-primary forced-colors:focus-visible:outline-2"
             >
               {isPending ? (
                 <Spinner data-icon="inline-start" aria-hidden="true" className="motion-reduce:animate-none" />

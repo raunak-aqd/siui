@@ -74,7 +74,7 @@ export default function DialogSpecimen() {
             <DialogContent
               data-matter-editor=""
               showCloseButton={false}
-              className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 text-start shadow-xl sm:max-w-lg motion-reduce:animate-none!"
+              className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 text-start shadow-xl sm:max-w-lg"
               onCloseAutoFocus={() => {
                 if (saved.current) setFeedback("Matter details saved.")
               }}
@@ -112,13 +112,6 @@ export default function DialogSpecimen() {
           <p role="status" className="text-sm font-medium">{feedback}</p>
         </div>
       </div>
-      <style>{`
-        @media (prefers-reduced-motion: reduce) {
-          [data-slot="dialog-overlay"]:has(+ [data-matter-editor]) {
-            animation: none;
-          }
-        }
-      `}</style>
     </section>
   )
 }

@@ -8,7 +8,6 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
@@ -32,52 +31,49 @@ export default function TooltipSpecimen() {
             Field notes
           </h3>
         </div>
-        <TooltipProvider delayDuration={250}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11 text-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground motion-reduce:transition-none motion-reduce:active:translate-y-0!"
-                aria-label="Bookmark field notes"
-                aria-pressed={bookmarked}
-                aria-keyshortcuts="Shift+B"
-                onClick={toggleBookmark}
-                onKeyDown={(event) => {
-                  if (
-                    event.key.toLowerCase() === "b" &&
-                    event.shiftKey &&
-                    !event.altKey &&
-                    !event.ctrlKey &&
-                    !event.metaKey &&
-                    !event.repeat &&
-                    !event.nativeEvent.isComposing
-                  ) {
-                    event.preventDefault()
-                    toggleBookmark()
-                  }
-                }}
-              >
-                <Bookmark
-                  aria-hidden="true"
-                  className={bookmarked ? "fill-current" : undefined}
-                />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent
-              sideOffset={8}
-              aria-label="Shortcut: Shift plus B"
-              className="pe-1.5! ps-3! motion-reduce:animate-none!"
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-11 text-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              aria-label="Bookmark field notes"
+              aria-pressed={bookmarked}
+              aria-keyshortcuts="Shift+B"
+              onClick={toggleBookmark}
+              onKeyDown={(event) => {
+                if (
+                  event.key.toLowerCase() === "b" &&
+                  event.shiftKey &&
+                  !event.altKey &&
+                  !event.ctrlKey &&
+                  !event.metaKey &&
+                  !event.repeat &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault()
+                  toggleBookmark()
+                }
+              }}
             >
-              <span>Bookmark</span>
-              <KbdGroup dir="ltr" className="gap-0.5">
-                <Kbd>Shift</Kbd>
-                <Kbd>B</Kbd>
-              </KbdGroup>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+              <Bookmark
+                aria-hidden="true"
+                className={bookmarked ? "fill-current" : undefined}
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent
+            sideOffset={8}
+            aria-label="Shortcut: Shift plus B"
+          >
+            <span>Bookmark</span>
+            <KbdGroup dir="ltr" className="gap-0.5">
+              <Kbd>Shift</Kbd>
+              <Kbd>B</Kbd>
+            </KbdGroup>
+          </TooltipContent>
+        </Tooltip>
       </div>
       <p role="status" className="px-5 py-3 text-sm text-muted-foreground">
         {bookmarked ? "Bookmark saved" : "No bookmark saved"}

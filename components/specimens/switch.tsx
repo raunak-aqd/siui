@@ -46,7 +46,7 @@ function Preference({
           checked={checked}
           disabled={disabled}
           onCheckedChange={setChecked}
-          className="cursor-pointer data-unchecked:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:[&_[data-slot=switch-thumb]]:transition-none rtl:[&_[data-slot=switch-thumb][data-state=checked]]:-translate-x-[calc(100%-2px)]!"
+          className="cursor-pointer data-unchecked:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:[&_[data-slot=switch-thumb]]:transition-none"
         />
       </div>
     </div>

@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 const itemClass = "min-h-9 gap-2.5 px-2.5"
-const motionClass = "motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none"
 
 export default function DropdownMenuSpecimen() {
   const [pinned, setPinned] = useState(false)
@@ -61,7 +60,7 @@ export default function DropdownMenuSpecimen() {
             align="end"
             sideOffset={6}
             collisionPadding={12}
-            className={`w-56 max-w-[calc(100vw-1.5rem)] p-1.5 text-start shadow-popover ${motionClass}`}
+            className="w-56 max-w-[calc(100vw-1.5rem)] p-1.5 text-start shadow-popover"
           >
             <DropdownMenuLabel className="px-2.5">Northbank lease renewal</DropdownMenuLabel>
             <DropdownMenuGroup>
@@ -88,7 +87,7 @@ export default function DropdownMenuSpecimen() {
               <DropdownMenuPortal>
                 <DropdownMenuSubContent
                   collisionPadding={12}
-                  className={`min-w-40 p-1.5 text-start shadow-popover ${motionClass}`}
+                  className="min-w-40 p-1.5 text-start shadow-popover"
                 >
                   <DropdownMenuItem
                     className={itemClass}
