@@ -1,0 +1,55 @@
+.find:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (forced-colors: none) {
+  .find:focus-visible {
+    border-color: transparent;
+    outline-color: var(--siui-action-foreground);
+  }
+}
+
+.feedback {
+  display: flex;
+  grid-area: 1 / 1;
+  gap: 0.5rem;
+  visibility: hidden;
+  padding: 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.feedback:is([data-feedback="empty"], [data-feedback="format"]) {
+  background: var(--siui-badge-danger-background);
+  color: var(--siui-badge-danger-foreground);
+}
+
+.feedback[data-feedback="valid"] {
+  background: var(--siui-badge-success-background);
+  color: var(--siui-badge-success-foreground);
+}
+
+.feedback[data-current="true"] {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feedback[data-current="true"]:not([data-feedback="idle"]) > * {
+    animation: feedback-enter var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes feedback-enter {
+  from {
+    opacity: 0.85;
+    translate: 0 3px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
