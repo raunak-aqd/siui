@@ -20,9 +20,7 @@
     interactivity: inert;
     opacity: 0;
 
-    /* Keep the exit name when the preference changes mid-exit so Presence
-       can still receive its animationend. */
-    animation: siui-overlay-exit var(--siui-overlay-exit, 0.01ms) var(--siui-overlay-exit-ease, ease-in) forwards;
+    animation: siui-overlay-exit var(--siui-overlay-exit, 200ms) var(--siui-overlay-exit-ease, ease-in) forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -37,6 +35,12 @@
       [data-slot="tooltip-content"]
     ) {
       transition-property: none;
+
+      &[data-state="closed"] {
+        /* Start a fresh animation so Presence receives its own animationend
+           even when a preference change interrupts a paused or running exit. */
+        animation: siui-overlay-reduced-exit 0.01ms ease-in forwards;
+      }
     }
   }
 
@@ -204,5 +208,9 @@
 
 @keyframes siui-overlay-exit {
   from { visibility: visible; }
+  to { visibility: hidden; }
+}
+
+@keyframes siui-overlay-reduced-exit {
   to { visibility: hidden; }
 }

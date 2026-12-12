@@ -11,7 +11,15 @@ const overlaySlots = [
   "context-menu-content",
   "context-menu-sub-content",
 ]
+const sidebar = '[data-slot="sidebar-wrapper"]'
 const overlays = overlaySlots.map((slot) => `[data-slot="${slot}"]`).join(", ")
+
+async function expectNoAxeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([])
+}
 
 async function freezeMotion(page: Page) {
   // Pause the CSS transitions as they start and the Presence keyframe from its first frame.
@@ -141,6 +149,7 @@ async function expectExit(surface: Locator) {
 test("dialog scales about its center and fades with its backdrop in narrow RTL", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 })
   await page.goto("/components/dialog")
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click()
   await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
   await freezeMotion(page)
 
@@ -167,6 +176,7 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await expect(footer).toHaveCSS("opacity", "0.75")
   await finish(panel)
   await finish(backdrop)
+  await finish(header)
   await page.keyboard.press("Shift+Tab")
   await expect(footer.getByRole("button", { name: "Save changes" })).toBeFocused()
   await expect(footer).toHaveCSS("opacity", "1")
@@ -175,6 +185,9 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await page.keyboard.press("Escape")
   const closing = await expectExit(panel)
   const backdropClosing = await expectExit(backdrop)
+  await expect(panel).toHaveAttribute("inert", "")
+  await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
+  await expectNoAxeViolations(page)
   expect(await panel.evaluate((surface) => {
     const input = surface.querySelector("input")!
     input.focus()
@@ -185,7 +198,9 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   expect(Number(closing.scale)).toBeGreaterThan(0.98)
   expect(Number(closing.scale)).toBeLessThan(1)
 
-  await trigger.press("Enter")
+  // The controlled specimen can reopen while background input remains inert.
+  await trigger.dispatchEvent("click")
+  await expect(panel).not.toHaveAttribute("inert")
   await expect(name).toBeFocused()
   expect((await frame(panel, 0)).opacity).toBeCloseTo(closing.opacity)
   expect((await frame(backdrop, 0)).opacity).toBeCloseTo(backdropClosing.opacity)
@@ -198,6 +213,7 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await finish(backdrop)
   await expect(panel).toHaveCount(0)
   await expect(backdrop).toHaveCount(0)
+  await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
   await expect(trigger).toBeFocused()
 })
 
@@ -230,6 +246,8 @@ for (const direction of ["ltr", "rtl"] as const) {
       const { start, middle } = await expectEntry(surface)
       if (route === "select") expect(start.side).toBe("top")
       if (route === "dropdown-menu") {
+        // The dropdown specimen deliberately uses modal=false.
+        await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
         expectMenuPivot(start, middle)
         const anchor = (await trigger.boundingBox())!
         const [x, y] = popupPivot(start)
@@ -274,11 +292,8 @@ for (const direction of ["ltr", "rtl"] as const) {
       const closing = await expectExit(surface)
       if (route === "select") {
         await expect(surface).toHaveAccessibleName("Jurisdiction")
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .analyze()
-        expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([])
-        await expect(page.locator('[data-slot="sidebar-wrapper"]')).toHaveAttribute("inert", "")
+        await expectNoAxeViolations(page)
+        await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
         await trigger.evaluate((node) => node.focus())
         expect(await trigger.evaluate((node) => node === document.activeElement)).toBe(false)
       }
@@ -291,7 +306,7 @@ for (const direction of ["ltr", "rtl"] as const) {
         // Exercise a programmatic reopen while physical input stays outside the inert background.
         await trigger.dispatchEvent("keydown", { key })
         await expect(focusedItem).toBeFocused()
-        await expect(page.locator('[data-slot="sidebar-wrapper"]')).toHaveAttribute("inert", "")
+        await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
       } else if (key) {
         await trigger.press(key)
         await expect(focusedItem).toBeFocused()
@@ -307,7 +322,7 @@ for (const direction of ["ltr", "rtl"] as const) {
       await expect(surface).toHaveCount(0)
       await expect(trigger).toBeFocused()
       if (route === "select") {
-        await expect(page.locator('[data-slot="sidebar-wrapper"]')).not.toHaveAttribute("inert")
+        await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
         await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked")
       }
 
@@ -397,6 +412,58 @@ for (const direction of ["ltr", "rtl"] as const) {
   })
 }
 
+test("modal Context Menu keeps a collision-flipped pointer anchor and passes axe with its submenu open", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 })
+  await page.goto("/components/dropdown-menu")
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click()
+  await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
+  await freezeMotion(page)
+
+  const trigger = page.locator('[data-slot="context-menu-trigger"]')
+  const surface = page.locator('[data-slot="context-menu-content"]')
+  const submenu = page.locator('[data-slot="context-menu-sub-content"]')
+  await trigger.scrollIntoViewIfNeeded()
+  const anchor = (await trigger.boundingBox())!
+  await trigger.click({ button: "right", position: { x: anchor.width - 5, y: anchor.height - 3 } })
+  const { start } = await expectEntry(surface)
+  expect(start.side).toBe("left")
+  const [pivotX] = popupPivot(start)
+  expect(Math.abs(pivotX + 2 - (anchor.x + anchor.width - 5))).toBeLessThan(2)
+  await finish(surface)
+  await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
+  await expectNoAxeViolations(page)
+
+  await page.keyboard.press("End")
+  await page.keyboard.press("ArrowLeft")
+  await expect(submenu.getByRole("menuitem", { name: "Mark reviewed" })).toBeFocused()
+  await expectEntry(submenu)
+  await finish(submenu)
+  await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
+  await expectNoAxeViolations(page)
+
+  await page.keyboard.press("Escape")
+  await expectExit(surface)
+  await finish(surface)
+  await expect(surface).toHaveCount(0)
+  await expect(submenu).toHaveCount(0)
+  await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
+  await expect(trigger).toBeFocused()
+})
+
+test("clicking the modal Dialog backdrop still dismisses it and releases the background", async ({ page }) => {
+  await page.goto("/components/dialog")
+  const trigger = page.locator('[data-slot="dialog-trigger"]')
+  const panel = page.locator("[data-matter-editor]")
+  const backdrop = page.locator('[data-slot="dialog-overlay"]')
+  await trigger.click()
+  await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
+  await expect(backdrop).not.toHaveAttribute("inert")
+  await backdrop.click({ position: { x: 20, y: 20 } })
+  await expect(panel).toHaveCount(0)
+  await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
+  await expect(trigger).toBeFocused()
+})
+
 test("reduced motion skips overlay transitions and Presence exits", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   for (const { route, slot, role, name } of [
@@ -450,11 +517,22 @@ test("switching to reduced motion during an exit releases the dialog and restore
   await page.keyboard.press("Escape")
   await expectExit(panel)
   await expectExit(backdrop)
+  await page.evaluate(() => {
+    document.addEventListener("animationend", (event) => {
+      const target = event.target as HTMLElement
+      if (event.animationName === "siui-overlay-reduced-exit" && target.dataset.slot) {
+        document.documentElement.setAttribute(`data-ended-${target.dataset.slot}`, "")
+      }
+    }, true)
+  })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await expect(panel).toHaveCount(0, { timeout: 2000 })
   await expect(backdrop).toHaveCount(0)
+  await expect(page.locator("html")).toHaveAttribute("data-ended-dialog-content", "")
+  await expect(page.locator("html")).toHaveAttribute("data-ended-dialog-overlay", "")
   await expect(page.locator("body")).not.toHaveCSS("pointer-events", "none")
   await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked")
+  await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
   await expect(trigger).toBeFocused()
   await trigger.click()
   await expect(panel.getByRole("textbox", { name: "Matter name" })).toBeFocused()
@@ -475,6 +553,6 @@ test("reopening a retained dialog focuses the first available field when the old
   await page.keyboard.press("Escape")
   await expectExit(panel)
   await name.evaluate((input) => input.remove())
-  await trigger.press("Enter")
+  await trigger.dispatchEvent("click")
   await expect(reference).toBeFocused({ timeout: 2000 })
 })

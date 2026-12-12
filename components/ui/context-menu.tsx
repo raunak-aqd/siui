@@ -3,12 +3,20 @@
 import * as React from "react"
 import { cn } from "cn"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { ChevronRightIcon, CheckIcon } from "@/lib/icons"
 
+const ContextMenuModalContext = React.createContext(true)
+
 function ContextMenu({
+  modal = true,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
+  return (
+    <ContextMenuModalContext value={modal}>
+      <ContextMenuPrimitive.Root data-slot="context-menu" modal={modal} {...props} />
+    </ContextMenuModalContext>
+  )
 }
 
 function ContextMenuTrigger({
@@ -59,15 +67,19 @@ function ContextMenuRadioGroup({
 
 function ContextMenuContent({
   className,
+  ref,
   sideOffset = 2,
   style,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
+  const contentRef = useInertOverlayBackground(ref, React.useContext(ContextMenuModalContext))
+
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
+        ref={contentRef}
         data-slot="context-menu-content"
         sideOffset={sideOffset}
         style={{ "--siui-context-menu-offset": `${sideOffset}px`, ...style } as React.CSSProperties}
