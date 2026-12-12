@@ -133,24 +133,46 @@ test("keeps RTL and dark mode across navigation and reload", async ({ page }) =>
   await expect(root).toHaveCSS("color-scheme", "dark");
 });
 
-test("marks the overview matter reviewed, shows activity, and reopens it", async ({ page }) => {
-  await page.goto("/");
-  const preview = page.getByRole("region", { name: "Interactive matter preview" });
-  const status = preview.getByRole("status");
+for (const width of [1440, 320]) {
+  test(`loads overview matter panels and preserves review state at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    if (width === 320) await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const preview = page.getByRole("region", { name: "Interactive matter preview" });
+    if (width === 320) {
+      await page.getByRole("button", { name: "Right-to-left layout" }).click();
+      await page.getByRole("button", { name: "Dark mode" }).click();
+    }
+    const forward = width === 320 ? "ArrowLeft" : "ArrowRight";
+    const backward = width === 320 ? "ArrowRight" : "ArrowLeft";
+    const status = preview.getByRole("status").filter({ hasText: /^(In review|Reviewed)$/ });
 
-  await expect(status).toHaveText("In review");
-  await preview.getByRole("button", { name: "Mark reviewed" }).press("Enter");
-  await expect(status).toHaveText("Reviewed");
+    await expect(status).toHaveText("In review");
+    await preview.getByRole("button", { name: "Mark reviewed" }).press("Enter");
+    await expect(status).toHaveText("Reviewed");
 
-  await preview.getByRole("tab", { name: "Summary" }).press("ArrowRight");
-  await expect(preview.getByRole("tab", { name: "Activity" })).toBeFocused();
-  await expect(preview.getByRole("tabpanel", { name: "Activity" })).toContainText("Legal review completed");
+    const footprint = await preview.boundingBox();
+    const actionBox = await preview.getByRole("button", { name: "Reopen review" }).boundingBox();
+    await preview.getByRole("tab", { name: "Summary" }).press(forward);
+    await expect(preview.getByRole("tab", { name: "Activity" })).toBeFocused();
+    const activity = preview.getByRole("tabpanel", { name: "Activity" });
+    await expect(activity).toHaveAttribute("aria-busy", "true");
+    await expect(activity.locator('[data-slot="skeleton"]').first()).toBeVisible();
+    expect(await preview.boundingBox()).toEqual(footprint);
+    await expect(activity).toContainText("Legal review completed");
+    await expect(activity).toHaveAttribute("aria-busy", "false");
+    expect(await preview.boundingBox()).toEqual(footprint);
 
-  await page.keyboard.press("ArrowLeft");
-  await preview.getByRole("button", { name: "Reopen review" }).press("Space");
-  await expect(status).toHaveText("In review");
-  await expect(preview.getByRole("button", { name: "Mark reviewed" })).toBeVisible();
-});
+    await page.keyboard.press(backward);
+    const summary = preview.getByRole("tabpanel", { name: "Summary" });
+    await expect(summary).toHaveAttribute("aria-busy", "true");
+    expect(await summary.locator('[data-slot="skeleton"]').last().boundingBox()).toEqual(actionBox);
+    await preview.getByRole("button", { name: "Reopen review" }).press("Space");
+    await expect(status).toHaveText("In review");
+    await expect(preview.getByRole("button", { name: "Mark reviewed" })).toBeVisible();
+    expect(await preview.boundingBox()).toEqual(footprint);
+  });
+}
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
   test(`fits the typography foundation at ${viewport.width}px and links to adjacent pages`, async ({ page }) => {
@@ -232,7 +254,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test(`motion foundation preserves state and focus with ${reducedMotion}`, async ({ page }) => {
     const reduced = reducedMotion === "reduce";
     await page.emulateMedia({ reducedMotion });
-    if (reduced) await page.setViewportSize({ width: 375, height: 812 });
+    if (reduced) await page.setViewportSize({ width: 320, height: 812 });
     await page.goto("/design/motion");
     if (reduced) await page.getByRole("button", { name: "Right-to-left layout" }).click();
 
@@ -288,9 +310,16 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(select).toHaveText("ADGM");
     await expect(select).toBeFocused();
 
+    const summary = article.getByRole("tabpanel", { name: "Summary" });
+    const panelBox = await summary.boundingBox();
     await article.getByRole("tab", { name: "Summary" }).press(reduced ? "ArrowLeft" : "ArrowRight");
     await expect(article.getByRole("tab", { name: "Activity" })).toBeFocused();
-    await expect(article.getByRole("tabpanel", { name: "Activity" })).toBeVisible();
+    const activity = article.getByRole("tabpanel", { name: "Activity" });
+    await expect(activity).toHaveAttribute("aria-busy", "true");
+    await expect(activity.locator('[data-slot="skeleton"]')).toBeVisible();
+    expect(await activity.boundingBox()).toEqual(panelBox);
+    await expect(activity).toHaveText("Review requested today.");
+    expect(await activity.boundingBox()).toEqual(panelBox);
 
     await expect(article.getByRole("link", { name: "Full validation in Input" })).toHaveAttribute("href", "/components/input");
     const field = article.getByRole("textbox", { name: "Matter reference" });

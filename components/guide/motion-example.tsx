@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PendingTabPanel, TabLoadingStatus, TabPanelSkeleton, usePendingTabsDemo } from "@/components/guide/pending-tabs-demo"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { CircleAlert, CircleCheck, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
 
@@ -136,10 +137,12 @@ function FeedbackPattern() {
 }
 
 function SelectionPattern() {
+  const { tabs, pendingValue } = usePendingTabsDemo("summary")
+
   return (
     <Pattern
       title="Selection"
-      instructions="Choose a jurisdiction, then use the arrow keys on the tabs. The active tab and its panel change together."
+      instructions="Choose a jurisdiction, then use the arrow keys on the tabs. The selected panel shows a placeholder while its content loads."
       links={<><SpecimenLink slug="select">Select</SpecimenLink><SpecimenLink slug="tabs">Tabs</SpecimenLink></>}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -152,13 +155,28 @@ function SelectionPattern() {
           </SelectContent>
         </Select>
       </div>
-      <Tabs defaultValue="summary">
+      <Tabs {...tabs}>
         <TabsList aria-label="Matter view">
           <TabsTrigger value="summary">Summary</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
-        <TabsContent value="summary" className="min-h-9"><p>Ready for legal review.</p></TabsContent>
-        <TabsContent value="activity" className="min-h-9"><p>Review requested today.</p></TabsContent>
+        <TabLoadingStatus label={pendingValue === "summary" ? "Summary" : pendingValue === "activity" ? "Activity" : undefined} />
+        <PendingTabPanel
+          value="summary"
+          pendingValue={pendingValue}
+          className="min-h-9"
+          placeholder={<TabPanelSkeleton className="mt-1 h-4 w-36 max-w-full" />}
+        >
+          <p>Ready for legal review.</p>
+        </PendingTabPanel>
+        <PendingTabPanel
+          value="activity"
+          pendingValue={pendingValue}
+          className="min-h-9"
+          placeholder={<TabPanelSkeleton className="mt-1 h-4 w-40 max-w-full" />}
+        >
+          <p>Review requested today.</p>
+        </PendingTabPanel>
       </Tabs>
     </Pattern>
   )
