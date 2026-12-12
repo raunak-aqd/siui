@@ -28,3 +28,13 @@ Open the **Upstream source only** disclosure on the directory to see the vendore
 Component specs in `tests/components/<slug>.spec.ts` own the keyboard and state assertions for each interactive specimen. Locate preview controls inside the region named **Live preview** and query portaled controls from `page`. Test open overlays, focus restoration where applicable, and state changes under reduced motion. Playwright retains traces for failures in `test-results/`.
 
 For manual review, repeat the interactions in light and dark appearance. Check focus visibility and announcements with a keyboard and screen reader, confirm popup placement and mixed-direction text in RTL, and exercise open, close, and other animated states with the system motion preference enabled. Axe scans cover the rendered state at the time of each scan.
+
+## Motion foundation
+
+Open `/design/motion` to compare the live wrappers with the normal and reduced browser settings. Use the tab-local emulation recipe and the keyboard, layout, and feedback cases in the [Motion guide](../Design/motion.md).
+
+```sh
+pnpm test:e2e tests/guide.spec.ts -g "motion foundation"
+```
+
+The guide checks exercise portalled surfaces and focus return, keyboard selection, switch state, and stable validation feedback in both media modes. Repeat the review in RTL and at a narrow width. Use the component specs to verify each primitive’s animation timing.
