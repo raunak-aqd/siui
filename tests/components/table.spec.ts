@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { directionCookie } from "../../components/guide/navigation"
+import { directionCookie, modeCookie } from "../../components/guide/navigation"
 
 test("sorts the semantic register and follows a matter by keyboard", async ({ page }) => {
   await page.goto("/components/table")
@@ -48,7 +48,10 @@ test("sorts the semantic register and follows a matter by keyboard", async ({ pa
 for (const direction of ["ltr", "rtl"] as const) {
   test(`keeps the row action reachable in a narrow ${direction} viewport`, async ({ baseURL, context, page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await context.addCookies([{ name: directionCookie, value: direction, url: baseURL }])
+    await context.addCookies([
+      { name: directionCookie, value: direction, url: baseURL },
+      { name: modeCookie, value: "dark", url: baseURL },
+    ])
     await page.goto("/components/table")
     const scrollRegion = page.getByRole("region", { name: "Scrollable matter register" })
     await expect(scrollRegion).toHaveCSS("direction", direction)
@@ -70,6 +73,11 @@ for (const direction of ["ltr", "rtl"] as const) {
     await expect.poll(() => scrollRegion.evaluate((element, dir) =>
       dir === "rtl" ? -element.scrollLeft : element.scrollLeft, direction
     )).toBeGreaterThan(0)
+    await follow.press("Space")
+    const status = page.getByRole("region", { name: "Matter register", exact: true }).getByRole("status")
+    await expect(page.locator("html")).toContainClass("dark")
+    await expect(status).toHaveCSS("direction", direction)
+    await expect(status.locator('bdi[lang="en"][dir="ltr"]')).toHaveText("Now following Alder House lease.")
   })
 }
 

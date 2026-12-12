@@ -29,6 +29,8 @@ Component specs in `tests/components/<slug>.spec.ts` own the keyboard and state 
 
 For manual review, repeat the interactions in light and dark appearance. Check focus visibility and announcements with a keyboard and screen reader, confirm popup placement and mixed-direction text in RTL, and exercise open, close, and other animated states with the system motion preference enabled. Axe scans cover the rendered state at the time of each scan.
 
+Use the [component audit](component-audit.md) for revision-specific evidence, reproduction steps, and coverage limits.
+
 ## Motion foundation
 
 Open `/design/motion` to compare the live wrappers with the normal and reduced browser settings. Use the tab-local emulation recipe and the keyboard, layout, and feedback cases in the [Motion guide](../Design/motion.md).
@@ -37,4 +39,6 @@ Open `/design/motion` to compare the live wrappers with the normal and reduced b
 pnpm test:e2e tests/guide.spec.ts -g "motion foundation"
 ```
 
-The guide checks exercise portalled surfaces and focus return, keyboard selection, switch state, and stable validation feedback in both media modes. Repeat the review in RTL and at a narrow width. Use the component specs to verify each primitive’s animation timing.
+The guide checks exercise portalled surfaces and focus return, keyboard selection, switch state, stable validation feedback, and the disclosed checklist in both media modes. Repeat the review in RTL and at a narrow width. Check that overlays follow their trigger or invocation pointer after collision handling. Verify that focus and semantic state update immediately and that animated controls keep their layout and hit areas steady.
+
+Use computed styles or the Animations panel to check 220 ms eased control feedback and 240 ms entry / 200 ms exit for overlays. For related groups revealed together, check that the entrance uses 220 ms with 20 ms steps and settles within 300 ms. Tab into a group while it enters and check that the focused content settles immediately. With reduced motion, check the same state, focus, layout, and announcements with no decorative travel.

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Select as SelectPrimitive } from "radix-ui"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { useRetainedOverlayFocus } from "@/components/ui/dialog"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "@/lib/icons"
 
@@ -61,6 +62,7 @@ function SelectContent({
   className,
   onFocus,
   onAnimationStart,
+  ref,
   children,
   position = "item-aligned",
   align = "center",
@@ -69,10 +71,12 @@ function SelectContent({
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   const { onFocus: rememberFocus, onAnimationStart: restoreFocus } =
     useRetainedOverlayFocus(onFocus, onAnimationStart)
+  const contentRef = useInertOverlayBackground(ref)
 
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
+        ref={contentRef}
         data-slot="select-content"
         data-align-trigger={position === "item-aligned"}
         className={cn(

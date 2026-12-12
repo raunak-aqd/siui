@@ -239,8 +239,8 @@ test("interpolates thumb position and track color and reverses during travel", a
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const control = page.getByRole("switch", { name: "Small switch" });
   await expect(control).not.toBeChecked();
-  await expect(control).toHaveCSS("transition-duration", "0.17s");
-  await expect(control.locator('[data-slot="switch-thumb"]')).toHaveCSS("transition-duration", "0.17s");
+  await expect(control).toHaveCSS("transition-duration", "0.22s");
+  await expect(control.locator('[data-slot="switch-thumb"]')).toHaveCSS("transition-duration", "0.22s");
 
   const motion = await control.evaluate(async (track: HTMLButtonElement) => {
     const thumb = track.querySelector('[data-slot="switch-thumb"]');

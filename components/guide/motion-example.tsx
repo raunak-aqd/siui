@@ -164,6 +164,42 @@ function SelectionPattern() {
   )
 }
 
+function StaggerExample() {
+  const checklistId = useId()
+  const [checklist, setChecklist] = useState<"closed" | "entering" | "open">("closed")
+  const isOpen = checklist !== "closed"
+
+  return (
+    <section className="siui-doc-panel" aria-labelledby="motion-checklist">
+      <h2 id="motion-checklist">Staggered entrance</h2>
+      <p>Reveal the checklist to see a short entrance in reading order. Move focus into the list to settle it immediately.</p>
+      <Button
+        type="button"
+        variant="outline"
+        className="my-2"
+        aria-controls={checklistId}
+        aria-expanded={isOpen}
+        onClick={() => setChecklist(isOpen ? "closed" : "entering")}
+      >
+        {isOpen ? "Hide review checklist" : "Show review checklist"}
+      </Button>
+      <ol
+        id={checklistId}
+        hidden={!isOpen}
+        className="list-decimal space-y-2 ps-5"
+        data-siui-stagger={checklist === "entering" ? "" : undefined}
+        onFocusCapture={() => setChecklist("open")}
+      >
+        <li>Check <Link className="underline underline-offset-4" href="/design/spacing">spacing</Link> at narrow widths.</li>
+        <li>Check <Link className="underline underline-offset-4" href="/design/focus">focus</Link> with the keyboard.</li>
+        <li>Check <Link className="underline underline-offset-4" href="/design/layers">layers</Link> and focus return.</li>
+        <li>Turn on right-to-left layout and check alignment.</li>
+        <li>Enable reduced motion and repeat the interaction.</li>
+      </ol>
+    </section>
+  )
+}
+
 export function MotionExample() {
   const [pinned, setPinned] = useState(false)
 
@@ -202,12 +238,14 @@ export function MotionExample() {
         </Pattern>
       </div>
 
+      <StaggerExample />
+
       <section className="siui-doc-panel" aria-labelledby="motion-timing">
-        <h2 id="motion-timing">Overlay timing targets</h2>
+        <h2 id="motion-timing">Motion timing targets</h2>
         <dl className="grid gap-3 sm:grid-cols-3">
-          <div><dt className="text-sm font-medium">Dialog</dt><dd><code>180 ms in / 130 ms out</code></dd></div>
-          <div><dt className="text-sm font-medium">Menu and anchored Select</dt><dd><code>150 ms in / 110 ms out</code></dd></div>
-          <div><dt className="text-sm font-medium">Tooltip</dt><dd><code>120 ms in / 90 ms out</code></dd></div>
+          <div><dt className="text-sm font-medium">Control and feedback</dt><dd><code>220 ms</code></dd></div>
+          <div><dt className="text-sm font-medium">Overlay</dt><dd><code>240 ms in / 200 ms out</code></dd></div>
+          <div><dt className="text-sm font-medium">Staggered entrance</dt><dd><code>220–300 ms total</code></dd></div>
         </dl>
         <p className="siui-panel-note">Focus and state respond to the interaction. Reduced motion keeps the same destination and skips decorative travel.</p>
       </section>

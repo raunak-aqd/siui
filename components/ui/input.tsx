@@ -4,7 +4,7 @@ import { cn } from "cn"
 const textFieldClassName = cn(
   "w-full min-w-0 rounded-md border border-input/80 bg-background px-3 text-base text-foreground placeholder:text-muted-foreground md:text-sm",
   "transition-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-[color:var(--siui-field-focus,var(--primary))] focus-visible:border-[color:var(--siui-field-focus,var(--primary))]",
-  "motion-safe:not-data-input-group-control:focus-visible:animate-[siui-field-halo_320ms_ease-out] forced-colors:animate-none!",
+  "motion-safe:not-data-input-group-control:focus-visible:animate-[siui-field-halo_var(--siui-duration-normal)_var(--siui-ease)] forced-colors:animate-none!",
   "aria-invalid:border-dashed aria-invalid:border-destructive disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground",
   "forced-colors:border-[ButtonText] forced-colors:focus-visible:outline-[Highlight] forced-colors:focus-visible:border-[Highlight] forced-colors:disabled:border-[GrayText]"
 )

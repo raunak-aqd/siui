@@ -288,6 +288,34 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     const updates = article.getByRole("switch", { name: "Matter updates" });
     await updates.press("Space");
     await expect(updates).toBeChecked();
+
+    const disclosure = article.getByRole("button", { name: "Show review checklist" });
+    const checklist = article.getByRole("list").filter({ hasText: "at narrow widths" });
+    await expect(checklist).toBeHidden();
+    await disclosure.press("Enter");
+    await expect(article.getByRole("button", { name: "Hide review checklist" })).toHaveAttribute("aria-expanded", "true");
+    const timing = await checklist.getByRole("listitem").evaluateAll((items) =>
+      items.map((item) => {
+        const style = getComputedStyle(item);
+        return [style.animationName, style.animationDuration, style.animationDelay, style.animationTimingFunction];
+      })
+    );
+    if (reduced) {
+      expect(timing.map(([name]) => name)).toEqual(Array(5).fill("none"));
+    } else {
+      expect(timing).toEqual(["0s", "0.02s", "0.04s", "0.06s", "0.08s"].map((delay) =>
+        ["siui-group-enter", "0.22s", delay, "cubic-bezier(0.2, 0.7, 0.3, 1)"]
+      ));
+    }
+
+    const spacing = checklist.getByRole("link", { name: "spacing" });
+    await page.keyboard.press("Tab");
+    await expect(spacing).toBeFocused();
+    await expect(checklist.getByRole("listitem").first()).toHaveCSS("animation-name", "none");
+    await page.keyboard.press("Shift+Tab");
+    await expect(checklist.getByRole("listitem").first()).toHaveCSS("animation-name", "none");
+    await page.keyboard.press("Enter");
+    await expect(checklist).toBeHidden();
     await expect.poll(() => updates.evaluate((track) => {
       const thumb = track.querySelector('[data-slot="switch-thumb"]')!.getBoundingClientRect();
       const bounds = track.getBoundingClientRect();

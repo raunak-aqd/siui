@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test"
+import { directionCookie, modeCookie } from "../../components/guide/navigation"
 
-test("saves a review from the keyboard and keeps focus through feedback", async ({ page }) => {
+test("saves from the keyboard and keeps feedback readable in narrow dark RTL", async ({ baseURL, context, page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
+  await context.addCookies([
+    { name: directionCookie, value: "rtl", url: baseURL },
+    { name: modeCookie, value: "dark", url: baseURL },
+  ])
   await page.clock.install()
   await page.goto("/components/button")
 
@@ -9,7 +14,10 @@ test("saves a review from the keyboard and keeps focus through feedback", async 
   const notes = specimen.getByRole("textbox", { name: "Review notes" })
   const button = specimen.getByRole("button")
   const status = specimen.getByRole("status")
+  const englishStatus = status.locator('bdi[lang="en"][dir="ltr"]')
 
+  await expect(page.locator("html")).toContainClass("dark")
+  await expect(status).toHaveCSS("direction", "rtl")
   await expect(button).toHaveAccessibleName("Save review")
   await notes.focus()
   await page.keyboard.press("Tab")
@@ -21,7 +29,7 @@ test("saves a review from the keyboard and keeps focus through feedback", async 
   await expect(button).toBeFocused()
   await expect(button).toBeDisabled()
   await expect(button).toHaveAttribute("aria-busy", "true")
-  await expect(status).toHaveText("Saving review.")
+  await expect(englishStatus).toHaveText("Saving review.")
   expect(await button.boundingBox()).toEqual(idleBounds)
   await page.keyboard.press("Space")
   await page.clock.runFor(900)
@@ -29,7 +37,7 @@ test("saves a review from the keyboard and keeps focus through feedback", async 
   await expect(button).toHaveAccessibleName("Save review")
   await expect(button).toBeFocused()
   await expect(button).not.toHaveAttribute("aria-busy", "true")
-  await expect(status).toHaveText("Review saved.")
+  await expect(englishStatus).toHaveText("Review saved.")
   expect(await button.boundingBox()).toEqual(idleBounds)
   await notes.fill("A revised review.")
   await expect(button).toHaveAccessibleName("Save review")
@@ -94,6 +102,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expect(pending).toHaveCSS("transition-property", "none")
     } else {
       await expect(spinner).toHaveCSS("animation-name", "spin")
+      await expect(spinner).toHaveCSS("animation-timing-function", "cubic-bezier(0.35, 0.3, 0.65, 0.7)")
+      await expect(spinner).toHaveCSS("animation-duration", "1s")
+      await expect(spinner).toHaveCSS("animation-iteration-count", "infinite")
     }
     await page.clock.runFor(900)
     await expect(specimen.getByRole("status")).toHaveText("Review saved.")
@@ -118,8 +129,11 @@ test("interpolates the primary press color without moving the button", async ({ 
     animation.currentTime = duration / 2
     const halfway = getComputedStyle(element).backgroundColor
     animation.finish()
-    return { halfway, end: getComputedStyle(element).backgroundColor }
+    const style = getComputedStyle(element)
+    return { halfway, end: style.backgroundColor, duration, easing: style.transitionTimingFunction }
   })
+  expect(press?.duration).toBe(220)
+  expect(press?.easing).toBe("cubic-bezier(0.2, 0.7, 0.3, 1)")
   expect(press?.end).toBe("rgb(16, 16, 16)")
   expect(press?.halfway).not.toBe(press?.end)
   expect(press?.halfway).not.toBe("rgb(41, 41, 41)")

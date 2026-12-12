@@ -39,7 +39,7 @@ export default function TabsSpecimen() {
           </h3>
         </div>
         <Badge variant={reviewed ? "default" : "secondary"} className="min-w-17">
-          <span key={String(reviewed)} className="motion-safe:animate-in fade-in-65 duration-140 ease-out">
+          <span key={String(reviewed)} className="motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
             {reviewed ? "Reviewed" : "In review"}
           </span>
         </Badge>
@@ -95,12 +95,12 @@ export default function TabsSpecimen() {
               className="min-w-28"
               onClick={() => setReviewed((current) => !current)}
             >
-              <span key={String(reviewed)} className="motion-safe:animate-in fade-in-65 duration-140 ease-out">
+              <span key={String(reviewed)} className="motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
                 {reviewed ? "Reopen review" : "Mark reviewed"}
               </span>
             </Button>
             <p role="status" className="text-sm text-muted-foreground">
-              <span key={String(reviewed)} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
+              <span key={String(reviewed)} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
                 {reviewed ? "Clause reviewed" : "Review pending"}
               </span>
             </p>

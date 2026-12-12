@@ -152,6 +152,7 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await page.emulateMedia({ reducedMotion: mode });
     await page.setViewportSize({ width: 320, height: 800 });
     await page.getByRole("button", { name: "Right-to-left layout" }).click();
+    await page.getByRole("button", { name: "Dark mode" }).click();
     await page.evaluate(() => document.fonts.ready);
     const specimen = page.getByRole("region", { name: "Matter number entry" });
     const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
@@ -169,17 +170,24 @@ for (const mode of ["reduce", "no-preference"] as const) {
     });
 
     await expect(specimen).toHaveCSS("direction", "rtl");
+    await expect(page.locator("html")).toContainClass("dark");
     const initial = await geometry();
     await number.fill("invalid");
     await number.press("Enter");
     await expect(number).toBeFocused();
     await expect(group).toHaveCSS("animation-name", mode === "reduce" ? "none" : "siui-field-halo");
-    await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "opacity, translate, visibility");
+    await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "translate");
+    if (mode === "no-preference") {
+      await expect(group).toHaveCSS("animation-duration", "0.22s");
+      await expect(invalid).toHaveCSS("transition-duration", "0.22s");
+      await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+    }
     await expect(status).toHaveText("Enter four digits on each side of the hyphen.");
     await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
     await expect(invalid).toHaveCSS("border-right-width", "2px");
     expect(await geometry()).toEqual(initial);
-    await expect(invalid).toHaveCSS("opacity", "1");
+    await expect(invalid).toHaveCSS("visibility", "visible");
+    if (mode === "no-preference") await expect(invalid).toHaveCSS("translate", "0px");
     expect(await invalid.evaluate((row) => {
       const copy = row.querySelector("span")!;
       const range = document.createRange();
@@ -191,23 +199,51 @@ for (const mode of ["reduce", "no-preference"] as const) {
       );
     })).toBe(true);
 
-    // Start the swap and inspect the actual outgoing and incoming transitions.
-    const swap = await feedback.evaluateHandle((element) => {
-      const sample: string[][] = [];
-      new MutationObserver((_, observer) => {
-        observer.disconnect();
-        for (const row of element.querySelectorAll('[data-feedback="format"], [data-feedback="valid"]')) {
-          sample.push(row.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty));
-        }
-      }).observe(element, { subtree: true, attributeFilter: ["data-current"] });
-      return sample;
-    });
-    await number.fill("2026-0042");
-    await expect(status).toHaveText("Matter number format is valid.");
-    const properties = await swap.jsonValue();
-    expect(properties).toHaveLength(2);
-    for (const row of properties) {
-      expect(row).toEqual(mode === "reduce" ? [] : expect.arrayContaining(["opacity", "translate"]));
+    for (const [value, incoming, message] of [
+      ["2026-0042", valid, "Matter number format is valid."],
+      ["2026-004", invalid, "Enter four digits on each side of the hyphen."],
+      ["2026-0042", valid, "Matter number format is valid."],
+    ] as const) {
+      const swap = await incoming.evaluateHandle((row) => {
+        const samples: { duration: number | null; travel: number; opacity: string; visibility: string }[] = [];
+        new MutationObserver((_, observer) => {
+          observer.disconnect();
+          const motion = row.getAnimations().find((animation) =>
+            animation instanceof CSSTransition && animation.transitionProperty === "translate"
+          );
+          const duration = motion?.effect?.getComputedTiming().activeDuration;
+          if (motion && typeof duration === "number") {
+            motion.pause();
+            motion.currentTime = duration / 2;
+          }
+          const style = getComputedStyle(row);
+          samples.push({
+            duration: typeof duration === "number" ? duration : null,
+            travel: parseFloat(style.translate.split(" ")[1] ?? "0"),
+            opacity: style.opacity,
+            visibility: style.visibility,
+          });
+        }).observe(row, { attributeFilter: ["data-current"] });
+        return samples;
+      });
+      await number.fill(value);
+      await expect(status).toHaveText(message);
+      const samples = await swap.jsonValue();
+      expect(samples).toHaveLength(1);
+      const [sample] = samples;
+      expect(sample.opacity).toBe("1");
+      expect(sample.visibility).toBe("visible");
+      const outgoing = incoming === valid ? invalid : valid;
+      await expect(outgoing).toHaveCSS("visibility", "hidden");
+      if (mode === "reduce") {
+        expect(sample.duration).toBeNull();
+        expect(sample.travel).toBe(0);
+      } else {
+        expect(sample.duration).toBe(220);
+        expect(sample.travel).toBeGreaterThan(0);
+        expect(sample.travel).toBeLessThan(2);
+      }
+      expect(await geometry()).toEqual(initial);
     }
     await expect(number).toHaveAccessibleDescription("Example 2026-0042");
     expect(await geometry()).toEqual(initial);

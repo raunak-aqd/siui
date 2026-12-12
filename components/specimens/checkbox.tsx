@@ -76,9 +76,11 @@ export default function CheckboxSpecimen() {
       </fieldset>
       <div className="border-t border-border bg-muted/50 px-4 py-3 text-sm font-medium text-foreground sm:px-6">
         <p role="status" aria-atomic="true" className="tabular-nums">
-          <span key={selected.length} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
-            {selected.length}
-          </span>{" "}of {total} available selected
+          <bdi lang="en" dir="ltr">
+            <span key={selected.length} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
+              {selected.length}
+            </span>{" "}of {total} available selected
+          </bdi>
         </p>
       </div>
     </div>

@@ -6,14 +6,22 @@ Use motion to show what responded, where a surface opened from, and which state 
 
 | Pattern | Normal motion | Reduced motion |
 | --- | --- | --- |
-| Dialog | **180 ms in / 130 ms out.** Fade the scrim and slightly scale the panel as a single event. Reverse toward the resting state on dismissal. | Show or remove the scrim and panel at their final positions. |
-| Dropdown Menu and anchored Select | **150 ms in / 110 ms out.** Fade and translate 5 px along the resolved side. An item-aligned Select fades in place so its selected row stays aligned. | Show or remove the popup in place. Keep alignment, selected mark, and active option. |
-| Tooltip | **120 ms in / 90 ms out.** Fade and translate 5 px along the resolved side. Start the entry duration once the tooltip opens. Hover intent delay belongs to the Tooltip provider. | Show and dismiss in place. Keep the accessible description and the same hover and focus behavior. |
-| Button and Switch | A Button changes fill on press while keeping its label and geometry stable. The Switch thumb travels toward inline end and track color changes with it. | Keep pressed fill, checked state, and the thumb’s final position. |
-| Selection | Update the tab, panel, option, or checked mark in the same interaction. A short color or opacity transition can clarify which item changed. | Apply the same selection and content together, with a visible mark or shape. |
-| Field and feedback | Keep the field perimeter, caret, and focus indicator stable. An optional one-shot focus halo can fade around the visible outline. Show a label and glyph in the reserved feedback area when the result arrives. | Show the same focus, error, success, or pending text immediately. |
+| Dialog | **240 ms in / 200 ms out.** Fade the scrim and slightly scale the panel as a single event. Reverse toward the resting state on dismissal. | Show or remove the scrim and panel at their final positions. |
+| Dropdown Menu, Context Menu, and anchored Select | **240 ms in / 200 ms out.** Fade and travel along the resolved side. An item-aligned Select fades in place so its selected row stays aligned. | Show or remove the popup in place. Keep alignment, selected mark, and active option. |
+| Tooltip | **240 ms in / 200 ms out.** Fade and travel along the resolved side. Start the entry duration once the tooltip opens. Hover intent delay belongs to the Tooltip provider. | Show and dismiss in place. Keep the accessible description and the same hover and focus behavior. |
+| Button and Switch | **220 ms.** A Button changes fill on press while keeping its label and geometry stable. The Switch thumb travels toward inline end and its color changes with the track. | Keep pressed fill, checked state, and the thumb’s final position. |
+| Selection and sorting | **220 ms.** Use color and opacity for Checkbox and Tabs feedback. Update the active tab, panel, checked state, and table sort order immediately. The sort glyph can rotate in place. | Apply the same selection and order with the glyphs in their final positions. |
+| Field and feedback | **220 ms.** Keep the field perimeter, caret, and focus indicator stable. A one-shot focus halo fades around the visible outline. Show a label and glyph in the reserved feedback area when the result arrives. | Show the same focus, error, success, or pending text immediately. |
 
-Use the shared overlay presets and their easing in the UI wrappers. Entry should settle cleanly and exit should clear quickly. Treat these timings as presentation budgets. Open, close, submit, and selection are driven by the interaction or request result. Rapid toggles and dismissals must settle in the latest requested state.
+Use 200–300 ms for finite entrances, exits, and state feedback. Default to the 220 ms `--siui-duration-normal` token for controls, with 200–220 ms for local feedback. Pair motion with non-linear easing such as `--siui-ease` so it responds promptly and settles smoothly. Use the shared overlay presets and their easing in overlay wrappers. Rapid toggles and dismissals must settle in the latest requested state.
+
+Measure the budget from the start of the visual transition. Request time follows the operation and hover intent follows the provider delay. Give a continuous pending indicator an easing curve with matching speeds at the start and end of each cycle. Choose a cycle length that keeps loading easy to recognize, keep the pending text available, and show a static indicator or label with reduced motion.
+
+## Staggered entrances
+
+- Stagger a related group when its reading order helps explain newly revealed content. Examples include a disclosed checklist or a group of results after an explicit action. Leave persistent navigation and unrelated page content steady on load.
+- Use a 220 ms entrance with 20 ms steps in reading order. Cap the delay at 80 ms so the full sequence settles within 300 ms. Use one brief fade and a small travel distance while laying out the complete group immediately.
+- For an inline group, apply `data-siui-stagger` to the parent when it is revealed. Clear it when focus enters so the group finishes immediately and stays steady after focus moves away. Reduced motion shows the full group at once. Use the overlay wrappers’ own group treatments inside overlays.
 
 ## Focus and feedback
 
@@ -25,7 +33,7 @@ Use the shared overlay presets and their easing in the UI wrappers. Entry should
 
 ## Direction and implementation
 
-Use logical insets and spacing, and mirror inline travel. The checked Switch thumb ends on the right in LTR and on the left in RTL. Let the primitive choose overlay placement after collision detection. Set the translation axis and direction from the resolved side so a flipped overlay still moves outward from its anchor on entry. Verify RTL arrow keys, visible focus, and alignment in portalled content. Vertical movement keeps its meaning in either direction.
+Use logical insets and spacing, and mirror inline travel. The checked Switch thumb ends on the right in LTR and on the left in RTL. Anchor menus to the actual trigger or the invocation pointer for a pointer-opened Context Menu. Let the primitive resolve the physical side after collision detection and use that side for the motion axis and direction. Verify RTL arrow keys, visible focus, and alignment in portalled content. Vertical movement keeps its meaning in either direction.
 
 Use CSS for state-driven feedback on a single control or surface. Style native states and Radix `data-state` and `data-side` attributes. Prefer opacity, color, and brief transforms that leave surrounding layout alone. Use `motion-safe:` (or `@media (prefers-reduced-motion: no-preference)`) to opt into movement. Keep final styles outside the media query so state remains visible with motion reduced. Use the shared overlay presets in `styles/motion.css`. When copying a wrapper, follow the [adoption steps](../docs/adoption.md) to include the stylesheet.
 
@@ -37,4 +45,5 @@ Consider the Motion library only when the interaction needs measured layout cont
 2. Keyboard-open the dialog, press Tab and Shift+Tab inside, then dismiss with Escape. Reopen and use Done. Focus should return to Review details each time. Open the sort menu and jurisdiction Select, select by arrow keys and Enter, and check focus and the new value. Focus and hover the tooltip, then dismiss it without moving focus.
 3. Hold and release Pin matter. Check that the fill responds while the label and geometry stay steady. Toggle Matter updates quickly, then change tabs by arrow key. Verify the current state remains clear after rapid reversals. Toggle **Right-to-left layout** and check switch travel, tab arrows, and popup alignment.
 4. Submit the empty matter reference, correct it, and resubmit. Check that the input retains focus when submitting from the field, the feedback is announced, and the action stays in place. Repeat at a narrow width and in dark mode. For the full validation flow, use the [Input specimen](/components/input) to check empty and malformed values, error focus, success, reset, and announcements.
-5. Run the focused browser checks with `pnpm test:e2e tests/guide.spec.ts -g "motion foundation"`. Use the DevTools Animations panel or computed styles to review the timing budgets on the integrated primitives. [Verification](../docs/verification.md)
+5. Reveal the review checklist, then Tab into it. Check reading order, immediate focus, and the same settled layout in both media modes. Verify that the list stays steady after focus leaves and only replays when revealed again.
+6. Run the focused browser checks with `pnpm test:e2e tests/guide.spec.ts -g "motion foundation"`. Use the DevTools Animations panel or computed styles to review the timing budgets on the integrated primitives. [Verification](../docs/verification.md)
