@@ -49,6 +49,15 @@
     filter: blur(0);
   }
 
+  .frame[data-scale] .layer {
+    scale: 0.25;
+    transition-property: opacity, filter, scale;
+  }
+
+  .frame[data-scale] .layer[data-visible="true"] {
+    scale: 1;
+  }
+
   .rotation {
     transition-property: transform;
   }

@@ -4,8 +4,9 @@ Use skeletons when a selected view is waiting for content and its layout is pred
 
 ## Layout and motion
 
-- Use the shared [Skeleton primitive](../components/ui/skeleton.tsx) with a neutral fill. Match the expected content structure and reserve its footprint, including action rows and space for wrapped text. Use logical spacing and verify the geometry at 320 CSS pixels in RTL and at desktop widths in both themes.
-- Keep placeholders decorative and static with reduced motion. Reveal the result in place with a short opacity transition using non-linear easing and the standard 220 ms duration. Keep the panel’s focus outline and hit targets steady. Show the result immediately in reduced motion.
+- Use the shared [Skeleton primitive](../components/ui/skeleton.tsx) and copy its [colocated stylesheet](../components/ui/skeleton.module.css) when adopting it. Match the expected content structure and reserve its footprint, including action rows and space for wrapped text. Use logical spacing and verify the geometry at 320 CSS pixels in RTL and at desktop widths in both themes.
+- Render related shapes together so one soft, neutral highlight runs from inline start to inline end. The sweep is aligned to the viewport and follows the theme. Its eased pass is followed by a brief rest. Reduced motion and forced colors show a static fill. The shared sweep takes inspiration from [affectUI Shimmer Loader](https://www.affectui.com/motion/shimmer-loader).
+- Reveal the result in place as soon as it arrives. A short, eased 220 ms opacity transition can mark the arrival while the panel’s focus outline and hit targets stay steady. Show the result immediately in reduced motion.
 
 ## Selection and loading
 
@@ -16,4 +17,4 @@ Use skeletons when a selected view is waiting for content and its layout is pred
 
 ## Review
 
-Compare panel, header, and action geometry before selection, during loading, and after the reveal. Switch rapidly in both directions and check that only the final destination appears. Verify pointer and arrow-key selection, focus during completion, and the loading announcement with a screen reader. Repeat in light and dark, narrow RTL, and reduced motion.
+Compare panel, header, and action geometry before selection, during loading, and after the reveal. Check that the highlight crosses neighboring shapes together and mirrors in RTL. Switch rapidly in both directions and check that only the final destination appears. Verify pointer and arrow-key selection, focus during completion, and the loading announcement with a screen reader. Repeat in light and dark, narrow RTL, reduced motion, and forced colors.

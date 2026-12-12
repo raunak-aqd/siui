@@ -15,7 +15,7 @@ The default light-mode keyboard focus perimeter mixes 64% logo gold with 36% whi
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
 | `--siui-switch-blue`, `--siui-switch-ink` | Optional checked tracks. Ink lightens in dark mode for visibility. |
 | `--muted`, `--border`, `--input` | Supporting surfaces, quiet separators, and identifiable control boundaries |
-| `--siui-field-border` | Resting Input, Textarea, and InputGroup border. Uses 75% of `--input` in light mode, 80% in dark mode, and full strength in light mode with `prefers-contrast: more`. |
+| `--siui-field-border` | Resting Input, Textarea, and InputGroup border. Uses 57% of `--input` in light mode (approximately `#B0B0B0` on white), 80% in dark mode, and full strength in light mode with `prefers-contrast: more`. |
 
 Start in [`styles/default.css`](../styles/default.css) for exact token values. [`app/globals.css`](../app/globals.css) imports it and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root. Use that boundary for an app-wide theme so body-level portals inherit the same values.
 
@@ -46,6 +46,22 @@ The default Switch takes its checked colors from the primary action tokens and f
 ```
 
 The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 220 ms. With reduced motion, both snap to their end states. Use a standalone `Input` or `Textarea` for a plain field. For a field with an addon, use `InputGroup` with `InputGroupInput` or `InputGroupTextarea`. The group draws one focus perimeter while its field keeps the caret and accessible name. The gold halo stays visible while the field matches `:focus-visible` and eases in and out over 220 ms. Reduced motion shows the halo immediately. Forced colors uses the system focus outline. Check focus in both modes, including an independently focusable action when a group has one.
+
+## Status badge palette
+
+Use the opt-in `neutral`, `info`, `success`, `warning`, and `danger` Badge variants for statuses that benefit from a color cue. Each uses its own light- and dark-mode foreground and background pair. Keep the status label visible and use an optional decorative Phosphor glyph or current-color dot. The default Badge and shared status tokens retain the base theme palette.
+
+| Variant | Example | Background and foreground tokens |
+| --- | --- | --- |
+| `neutral` | Queued | `--siui-badge-neutral-background`, `--siui-badge-neutral-foreground` |
+| `info` | Assigned | `--siui-badge-info-background`, `--siui-badge-info-foreground` |
+| `success` | Verified | `--siui-badge-success-background`, `--siui-badge-success-foreground` |
+| `warning` | Needs review | `--siui-badge-warning-background`, `--siui-badge-warning-foreground` |
+| `danger` | Rejected | `--siui-badge-danger-background`, `--siui-badge-danger-foreground` |
+
+Warning blends aqd logo gold into both members of the pair. If you override a pair, check the text against its fill for at least 4.5:1 contrast in each mode. Preview the pairs in the guide’s [Colors foundation](/design/colors).
+
+Use `shape="clean"` for compact corners or `shape="classic"` for the default pill. Both shapes wrap long labels and support Radix `asChild` for linked badges. SIUI keeps the vendored shadcn Radix Nova Badge and takes the compact shape, pill comparison, and tonal status treatment from Affect UI. [Clean registry source](https://www.affectui.com/r/badge-clean.json) · [Classic registry source](https://www.affectui.com/r/badge.json)
 
 ## Add a theme
 

@@ -1,4 +1,19 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
+
+function indicatorAlignmentError(list: Locator) {
+  return list.evaluate((element) => {
+    const indicator = element.querySelector('[data-slot="tabs-indicator"]')!
+    const tab = element.querySelector('[role="tab"][aria-selected="true"]')!
+    const line = indicator.getBoundingClientRect()
+    const target = tab.getBoundingClientRect()
+    const border = getComputedStyle(tab)
+    return Math.max(
+      Math.abs(line.left - (target.left + parseFloat(border.borderLeftWidth))),
+      Math.abs(line.right - (target.right - parseFloat(border.borderRightWidth))),
+      Math.abs(line.bottom - (target.bottom - parseFloat(border.borderBottomWidth) + 5)),
+    )
+  })
+}
 
 for (const direction of ["ltr", "rtl"] as const) {
   test(`moves focus and selection with the visual arrow direction in ${direction}`, async ({
@@ -70,24 +85,141 @@ test("announces reversible review feedback and retains it between panels", async
   await expect(workspace.getByRole("tabpanel")).not.toContainText("Liability cap marked reviewed")
 })
 
-test("keeps the selected indicator visible with reduced motion", async ({ page }) => {
+test("retargets one underline from its current position during rapid pointer selection", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/components/tabs")
-  const workspace = page.getByRole("region", { name: "Matter workspace" })
-  const review = workspace.getByRole("tab", { name: "Review" })
-  const indicatorTransition = () =>
-    review.evaluate((tab) => getComputedStyle(tab, "::after").transitionProperty)
+  const list = page.getByRole("tablist", { name: "Matter panels" })
+  const indicator = list.locator('[data-slot="tabs-indicator"]')
+  await expect(indicator).toHaveCount(1)
+  await expect(indicator).toHaveAttribute("aria-hidden", "true")
+  await expect(indicator).toHaveCSS("pointer-events", "none")
+  await expect(indicator).toHaveCSS("transition-property", "none")
+  await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
 
-  await expect.poll(indicatorTransition).toBe("opacity")
+  const motion = await list.evaluate(async (element) => {
+    const line = element.querySelector('[data-slot="tabs-indicator"]')!
+    const [overview, review, activity] = element.querySelectorAll('[role="tab"]')
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const select = (tab: Element) => tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
+    const left = () => line.getBoundingClientRect().left
+    function transformTransition() {
+      const transition = line.getAnimations().find((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty === "transform"
+      )
+      if (!transition) throw new Error("Expected an underline transform transition")
+      return transition
+    }
+
+    const start = left()
+    select(activity)
+    await frame()
+    // Sample the live transition at an exact time, independent of browser frame rate.
+    const travel = transformTransition()
+    travel.pause()
+    travel.currentTime = 80
+    const midFlight = left()
+    const timing = getComputedStyle(line)
+    const { transitionDuration, transitionTimingFunction } = timing
+    select(review)
+    await frame()
+    const retargeted = transformTransition()
+    // The first sampled frame can already include travel toward Review.
+    retargeted.pause()
+    retargeted.currentTime = 0
+    const retargetStart = left()
+    retargeted.play()
+    return {
+      start, midFlight, retargetStart, transitionDuration, transitionTimingFunction,
+      replacedTransition: retargeted !== travel,
+      activityX: activity.getBoundingClientRect().left,
+      overviewSelected: overview.getAttribute("aria-selected"),
+      reviewSelected: review.getAttribute("aria-selected"),
+    }
+  })
+  expect(motion.midFlight).toBeGreaterThan(motion.start + 1)
+  expect(motion.midFlight).toBeLessThan(motion.activityX - 1)
+  expect(motion.replacedTransition).toBe(true)
+  expect(Math.abs(motion.retargetStart - motion.midFlight)).toBeLessThan(1)
+  expect(motion.transitionDuration).toBe("0.22s, 0.22s")
+  expect(motion.transitionTimingFunction).toBe("cubic-bezier(0.2, 0.7, 0.3, 1), cubic-bezier(0.2, 0.7, 0.3, 1)")
+  expect(motion.overviewSelected).toBe("false")
+  expect(motion.reviewSelected).toBe("true")
+  await expect(page.getByRole("tabpanel", { name: "Review" })).toBeVisible()
+  await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
+})
+
+test("renders the selected underline and panel on the server", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
+  try {
+    await page.goto("/components/tabs")
+    const list = page.getByRole("tablist", { name: "Matter panels" })
+    const overview = list.getByRole("tab", { name: "Overview" })
+    await expect(list.locator('[data-slot="tabs-indicator"]')).toBeHidden()
+    await expect(overview).toHaveAttribute("aria-selected", "true")
+    await expect.poll(() => overview.evaluate((tab) => {
+      const line = getComputedStyle(tab, "::after")
+      return [line.content, line.opacity, line.transitionProperty]
+    })).toEqual(['""', "1", "none"])
+    await expect(page.getByRole("tabpanel", { name: "Overview" })).toContainText("Matter brief")
+  } finally {
+    await page.close()
+  }
+})
+
+test("snaps the underline on direction, viewport and font changes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/components/tabs")
+  const list = page.getByRole("tablist", { name: "Matter panels" })
+  const indicator = list.locator('[data-slot="tabs-indicator"]')
+  const review = list.getByRole("tab", { name: "Review" })
+  await expect(indicator).toHaveCSS("background-color", "rgb(23, 23, 23)")
+  await review.click()
+  await expect(indicator).toHaveCSS("transition-property", "transform, width")
+
+  await page.getByRole("button", { name: "Right-to-left layout" }).click()
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
+  await expect(indicator).toHaveCSS("transition-property", "none")
+  await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
+
+  await page.getByRole("button", { name: "Dark mode" }).click()
+  await expect(indicator).toHaveCSS("background-color", "rgb(252, 210, 24)")
+  await list.getByRole("tab", { name: "Activity" }).click()
+  await expect(indicator).toHaveCSS("transition-property", "transform, width")
+  await page.setViewportSize({ width: 320, height: 900 })
+  await expect(indicator).toHaveCSS("transition-property", "none")
+  await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
+
+  await review.click()
+  await expect(indicator).toHaveCSS("transition-property", "transform, width")
+  await list.evaluate((element) => {
+    element.style.fontFamily = "monospace"
+    document.fonts.dispatchEvent(new Event("loadingdone"))
+  })
+  await expect(indicator).toHaveCSS("transition-property", "none")
+  await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
+})
+
+test("keeps the selected indicator visible with reduced motion and forced colors", async ({ page }) => {
+  await page.goto("/components/tabs")
+  const list = page.getByRole("tablist", { name: "Matter panels" })
+  const indicator = list.locator('[data-slot="tabs-indicator"]')
+  const review = list.getByRole("tab", { name: "Review" })
+  await expect(indicator).toBeVisible()
   await page.emulateMedia({ reducedMotion: "reduce" })
   await review.click()
   await expect(review).toHaveAttribute("aria-selected", "true")
   await expect(review).toHaveCSS("transition-property", "none")
-  await expect.poll(indicatorTransition).toBe("none")
-  await expect.poll(() => review.evaluate((tab) => getComputedStyle(tab, "::after").opacity)).toBe("1")
-  await expect(workspace.getByRole("tabpanel", { name: "Review" })).toHaveCSS("animation-name", "none")
-})
+  await expect(indicator).toHaveCSS("transition-property", "none")
+  expect(await indicatorAlignmentError(list)).toBeLessThan(0.5)
+  await expect(page.getByRole("tabpanel", { name: "Review" })).toHaveCSS("animation-name", "none")
 
+  await page.emulateMedia({ forcedColors: "active" })
+  await expect(indicator).toBeHidden()
+  await expect.poll(() => review.evaluate((tab) => {
+    const line = getComputedStyle(tab, "::after")
+    return [line.content, line.opacity, line.forcedColorAdjust]
+  })).toEqual(['""', "1", "none"])
+})
 
 for (const viewport of [
   { width: 1440, height: 900, rtl: false, reducedMotion: "no-preference" },
@@ -109,6 +241,7 @@ for (const viewport of [
     const forward = viewport.rtl ? "ArrowLeft" : "ArrowRight"
     const backward = viewport.rtl ? "ArrowRight" : "ArrowLeft"
     const panel = workspace.getByRole("tabpanel", { name: "Review" })
+    const list = workspace.getByRole("tablist", { name: "Matter panels" })
     const header = workspace.locator("header")
     const loading = workspace.getByRole("status").filter({ hasText: "Loading" })
 
@@ -118,6 +251,8 @@ for (const viewport of [
     const footprint = await workspace.boundingBox()
     const headerBox = await header.boundingBox()
     const panelBox = await workspace.getByRole("tabpanel").boundingBox()
+    const triggerBoxes = await Promise.all([overview.boundingBox(), review.boundingBox(), activity.boundingBox()])
+    const scroll = await page.evaluate(() => window.scrollY)
 
     await page.clock.install()
     await page.clock.pauseAt(new Date(Date.now() + 1000))
@@ -131,11 +266,13 @@ for (const viewport of [
     await expect(workspace.getByRole("tabpanel")).toHaveCount(1)
     const skeleton = panel.locator('[data-slot="skeleton"]')
     await expect(skeleton.first()).toBeVisible()
-    await expect(skeleton.first()).toHaveCSS("animation-name", "none")
+    await expect(skeleton.first()).toHaveCSS("animation-name", viewport.rtl ? "none" : /sweep/)
     await expect(panel.getByRole("button")).toHaveCount(0)
     expect(await panel.boundingBox()).toEqual(panelBox)
     expect(await workspace.boundingBox()).toEqual(footprint)
     expect(await header.boundingBox()).toEqual(headerBox)
+    expect(await Promise.all([overview.boundingBox(), review.boundingBox(), activity.boundingBox()])).toEqual(triggerBoxes)
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
 
     await page.clock.runFor(160)
     await page.keyboard.press(forward)
@@ -171,6 +308,9 @@ for (const viewport of [
     expect(await panel.boundingBox()).toEqual(panelBox)
     expect(await workspace.boundingBox()).toEqual(footprint)
     expect(await header.boundingBox()).toEqual(headerBox)
+    expect(await Promise.all([overview.boundingBox(), review.boundingBox(), activity.boundingBox()])).toEqual(triggerBoxes)
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
+    await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
     await page.keyboard.press("Tab")
     await expect(action).toBeFocused()
   })

@@ -8,6 +8,7 @@ const blue = "rgb(37, 99, 235)";
 const ink = "rgb(23, 23, 23)";
 const logoGold = "rgb(252, 210, 24)";
 const lightFocus = [253, 226, 107, 255];
+const lightRestingBorder = [176, 176, 176, 255];
 const higherContrastFocus = [163, 137, 24, 255];
 const darkFocus = [252, 210, 24, 255];
 // SHA-256 of aqd-monorepo/app/public/aqd-circle.png.
@@ -26,8 +27,8 @@ function contrast(first: number[], second: number[]) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-async function readColors(element: Locator, properties: string[]) {
-  return element.evaluate((node, properties) => {
+async function readColors(element: Locator, properties: string[], backdrop?: string) {
+  return element.evaluate((node, { properties, backdrop }) => {
     const style = getComputedStyle(node);
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
@@ -35,12 +36,16 @@ async function readColors(element: Locator, properties: string[]) {
     return Object.fromEntries(properties.map((property) => {
       const value = style.getPropertyValue(property).trim();
       context.clearRect(0, 0, 1, 1);
+      if (backdrop) {
+        context.fillStyle = backdrop;
+        context.fillRect(0, 0, 1, 1);
+      }
       context.fillStyle = "transparent";
       context.fillStyle = value;
       context.fillRect(0, 0, 1, 1);
       return [property, [...context.getImageData(0, 0, 1, 1).data]];
     }));
-  }, properties);
+  }, { properties, backdrop });
 }
 
 test("uses the original aqd PNG for the guide mark and favicon", async ({ page, request }) => {
@@ -273,12 +278,13 @@ for (const { mode, contrastPreference, forcedColors, focus } of [
     const restingGeometry = await geometry();
     const restingBorder = mode === "dark"
       ? [136, 136, 136, 204]
-      : [117, 117, 117, contrastPreference === "more" ? 255 : 191];
+      : contrastPreference === "more" ? [117, 117, 117, 255] : lightRestingBorder;
     for (const field of [standalone, group]) {
       if (systemColors) {
         await expect(field).toHaveCSS("border-top-color", systemColors.buttonText);
       } else {
-        expect(await readColors(field, ["border-top-color"])).toEqual({ "border-top-color": restingBorder });
+        const backdrop = mode === "light" ? "#fff" : undefined;
+        expect(await readColors(field, ["border-top-color"], backdrop)).toEqual({ "border-top-color": restingBorder });
       }
       await expect(field).toHaveCSS("outline-style", "none");
     }
@@ -304,6 +310,35 @@ for (const { mode, contrastPreference, forcedColors, focus } of [
     expect(await geometry()).toEqual(restingGeometry);
   });
 }
+
+test("uses the lighter resting border across the light Input specimen", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: modeCookie, value: "light", url: baseURL }]);
+  await page.emulateMedia({ contrast: "no-preference", forcedColors: "none" });
+  await page.goto("/components/input");
+  const specimen = page.getByRole("region", { name: "Matter number entry" });
+  const group = specimen.locator('[data-slot="input-group"]');
+  const assigned = specimen.getByRole("textbox", { name: "Assigned matter number" });
+  const pending = specimen.getByRole("textbox", { name: "Pending matter number" });
+  const notes = specimen.getByRole("textbox", { name: "Intake notes" });
+
+  for (const field of [group, assigned, pending, notes]) {
+    expect(await readColors(field, ["border-top-color"], "#fff")).toEqual({
+      "border-top-color": lightRestingBorder,
+    });
+    const edge = await field.evaluate((node) => getComputedStyle(node).borderTopColor);
+    for (const side of ["top", "right", "bottom", "left"]) {
+      await expect(field).toHaveCSS(`border-${side}-color`, edge);
+      await expect(field).toHaveCSS(`border-${side}-style`, "solid");
+    }
+  }
+
+  const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
+  await number.press("Enter");
+  await expect(number).toHaveAttribute("aria-invalid", "true");
+  await number.press("Tab");
+  await expect(group).toHaveCSS("border-top-style", "dashed");
+  await expect(group).toHaveCSS("border-top-color", ink);
+});
 
 for (const mode of ["light", "dark"] as const) {
   test(`applies the shared theme to interactive states on all ten component routes in ${mode}`, async ({ page, context, baseURL }) => {
@@ -402,7 +437,9 @@ for (const mode of ["light", "dark"] as const) {
       await preview.getByRole("tab", { name: "Overview" }).press("ArrowRight");
       const review = preview.getByRole("tab", { name: "Review" });
       await expect(review).toHaveAttribute("aria-selected", "true");
-      await expect.poll(() => review.evaluate((tab) => getComputedStyle(tab, "::after").backgroundColor)).toBe(mode === "light" ? ink : logoGold);
+      const indicator = preview.getByRole("tablist", { name: "Matter panels" }).locator('[data-slot="tabs-indicator"]');
+      await expect(indicator).toBeVisible();
+      await expect(indicator).toHaveCSS("background-color", mode === "light" ? ink : logoGold);
     });
     await test.step("Tooltip, open on a pressed bookmark", async () => {
       await visit("tooltip");

@@ -9,6 +9,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CircleAlert, CircleCheck, FileText } from "@/lib/icons";
+import styles from "./input.module.css";
 
 const example = "2026-0042";
 const fieldClassName = "font-mono tabular-nums";
@@ -23,14 +24,25 @@ export default function InputSpecimen() {
   const input = useRef<HTMLInputElement>(null);
   const [number, setNumber] = useState("");
   const [checked, setChecked] = useState(false);
+  const [validationAttempt, setValidationAttempt] = useState(0);
   const valid = /^[0-9]{4}-[0-9]{4}$/.test(number);
   const invalid = checked && !valid;
   const feedback = checked ? (valid ? "valid" : number ? "format" : "empty") : null;
 
+  function validateNumber() {
+    setChecked(true);
+    setValidationAttempt((attempt) => attempt + 1);
+  }
+
   function checkNumber(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setChecked(true);
+    validateNumber();
     if (!valid) input.current?.focus();
+  }
+
+  function previewError(value: string) {
+    setNumber(value);
+    validateNumber();
   }
 
   function resetNumber() {
@@ -51,6 +63,14 @@ export default function InputSpecimen() {
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
           <InputGroup>
+            {invalid && (
+              <span
+                key={`${feedback}-${validationAttempt}`}
+                aria-hidden="true"
+                data-slot="field-error-glow"
+                className={styles.errorGlow}
+              />
+            )}
             <InputGroupAddon>
               {invalid ? (
                 <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-foreground" />
@@ -118,6 +138,18 @@ export default function InputSpecimen() {
             Reset
           </Button>
         </div>
+        <fieldset className="min-w-0 space-y-2 border-t border-border pt-3">
+          <legend className="pe-2 text-sm font-semibold">Validation examples</legend>
+          <p className="text-sm text-muted-foreground">Replay either error to see the field glow.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => previewError("")}>
+              Missing value
+            </Button>
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => previewError("2026-004")}>
+              Invalid format
+            </Button>
+          </div>
+        </fieldset>
       </form>
       <div className="min-w-0 space-y-5 border-bs border-border bg-muted/50 p-5 sm:border-bs-0 sm:border-s sm:p-7">
         <h4 className="text-sm font-semibold">Record states</h4>

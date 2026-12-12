@@ -52,13 +52,14 @@ export default function TabsSpecimen() {
           <TabsList
             aria-label="Matter panels"
             variant="line"
+            indicator="slide"
             className="max-w-full group-data-horizontal/tabs:h-12"
           >
             {panels.map(({ value, label }) => (
               <TabsTrigger
                 key={value}
                 value={value}
-                className="h-9 px-2 text-muted-foreground after:bg-primary sm:px-4"
+                className="h-9 px-2 text-muted-foreground sm:px-4"
               >
                 {label}
               </TabsTrigger>

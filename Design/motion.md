@@ -10,8 +10,9 @@ Use motion to show what responded, where a surface opened from, and which state 
 | Dropdown Menu, Context Menu, and anchored Select | **240 ms in / 200 ms out.** Fade and travel along the resolved side. An item-aligned Select fades in place so its selected row stays aligned. | Show or remove the popup in place. Keep alignment, selected mark, and active option. |
 | Tooltip | **240 ms in / 200 ms out.** Fade and travel along the resolved side. Start the entry duration once the tooltip opens. Hover intent delay belongs to the Tooltip provider. | Show and dismiss in place. Keep the accessible description and the same hover and focus behavior. |
 | Button and Switch | **220 ms.** A Button changes fill on press while keeping its label and geometry stable. The Switch thumb travels toward inline end and its color changes with the track. | Keep pressed fill, checked state, and the thumb’s final position. |
-| Selection and sorting | **220 ms.** Use color and opacity for Checkbox and Tabs feedback. Update the active tab, panel, checked state, and table sort order immediately. The sort glyph can rotate in place. | Apply the same selection and order with the glyphs in their final positions. |
+| Selection and sorting | **220 ms.** Use color and opacity for Checkbox and Tabs feedback. Line Tabs can opt into a measured sliding underline. Update the active tab, panel, checked state, and table sort order immediately. The sort glyph can rotate in place. | Apply the same selection and order with the glyphs in their final positions. |
 | Field and feedback | **220 ms.** Keep the field perimeter, caret, and focus indicator stable. A soft gold halo fades in around the outline, stays visible while the field has focus, and fades out on blur. Show a label and glyph in the reserved feedback area when the result arrives. | Show the outline, halo, and feedback immediately. Forced colors uses the system focus outline. |
+| Text reveal | **220 ms in / 200 ms out.** After an explicit action, bring in a heading and supporting line with a small rise and fade, 20 ms apart. A trace of blur can soften non-critical supporting copy. Fade out in place. | Show or hide both lines immediately in the same reserved slot. |
 
 Use 200–300 ms for finite entrances, exits, and state feedback. Default to the 220 ms `--siui-duration-normal` token for controls, with 200–220 ms for local feedback. Pair motion with non-linear easing such as `--siui-ease` so it responds promptly and settles smoothly. Use the shared overlay presets and their easing in overlay wrappers. Rapid toggles and dismissals must settle in the latest requested state.
 
@@ -22,6 +23,14 @@ Measure the budget from the start of the visual transition. Request time follows
 - Stagger a related group when its reading order helps explain newly revealed content. Examples include a disclosed checklist or a group of results after an explicit action. Leave persistent navigation and unrelated page content steady on load.
 - Use a 220 ms entrance with 20 ms steps in reading order. Cap the delay at 80 ms so the full sequence settles within 300 ms. Use one brief fade and a small travel distance while laying out the complete group immediately.
 - For an inline group, apply `data-siui-stagger` to the parent when it is revealed. Clear it when focus enters so the group finishes immediately and stays steady after focus moves away. Reduced motion shows the full group at once. Use the overlay wrappers’ own group treatments inside overlays.
+- For a text-only disclosure, use the actual wrapped copy to reserve space in both states. Keep the disclosure control and following content steady. Expose the text immediately on entry and remove it from the accessibility tree as soon as exit starts. Keep initial server-rendered content, errors, field values, and action labels legible throughout. [Text reveal source](../components/guide/motion-example.tsx)
+
+## Composing feedback
+
+- Apply the checked, selected, expanded, or sorted state, focus, and any live announcement as soon as the action occurs. When the state changes authored copy or result rows, give that content a brief visual transition inside its reserved area. Keep one current accessible state, even when outgoing visuals are still fading.
+- Use the shared press fill consistently through pointer and keyboard activation and keep the control at its resting scale. Ease disclosure chevrons between their open and closed positions. With reduced motion, apply the fill, chevron, and content changes immediately.
+- Try a quick click or tap and ordinary keyboard activation inside the actual demo. For example, toggle an option in [Matter filters](/components/popover) while the Popover stays open. Observe the changed count and results, confirm a perceptible intermediate frame with motion enabled, and compare the trigger, neighboring controls, and following content before, during, and after the change. Check the immediate final state with reduced motion. A held press and an overlay open or close exercise different states.
+- Tie pending visuals to the operation and keep their space reserved. For the shared soft shimmer and its reduced-motion behavior, see [Skeletons](skeletons.md).
 
 ## Focus and feedback
 
@@ -30,6 +39,18 @@ Measure the budget from the start of the visual transition. Request time follows
 - Show focus immediately at a fixed perimeter. Reserve the same border width in rest, focused, and invalid states. Associate field feedback with the field through `aria-describedby`, expose invalid state with `aria-invalid`, and preserve the entered value. Use a live region for results that need announcing. Use an alert for urgent errors and a polite status for routine updates.
 - Keep the action label and its footprint stable while a request is pending. Reserve room for a pending label or indicator, prevent duplicate submissions, and keep failure and retry feedback near the action. Show a static pending label in reduced motion.
 - Reserve space for the longest expected inline feedback at the supported width. A border color change, icon, or short fade fits inside that space. Avoid shaking fields and animating height, width, padding, or margins around active controls. Keep hit targets, adjacent content, and scroll position steady. Allow longer translated or zoomed text to wrap without clipping.
+
+## Input error feedback
+
+The Input specimen demonstrates a missing required value and an invalid matter-number format. Each error keeps the value in place, marks the field invalid, and shows a specific correction beside it. Submitting an invalid value returns focus to the field. The validation examples let you replay either error directly. [Input specimen](/components/input)
+
+Use one soft gold glow around the field group on validation failure. The glow peaks briefly and fades in place over 220 ms. Keep the field outline, caret, message, and surrounding controls steady. With reduced motion or forced colors, use the static error message, icon, and distinct field boundary.
+
+## Text state changes
+
+Use a text swap when authored UI text changes in place, such as a status, result, count, or state label. Within the reserved text area, fade the outgoing text upward with a slight blur as the next text rises from below and comes into focus. Use the shared 220 ms duration and easing for the whole swap. Leave room for the longest wrapped state and let rapid changes settle on the latest text. [Text states swap reference](https://transitions.dev/detail.html?t=text-states-swap)
+
+Update the accessible text and live announcement as soon as the state changes. Hide any decorative outgoing copy from assistive technology and show the new text in place immediately with reduced motion. Apply typing, caret movement, and selection immediately.
 
 ## Direction and implementation
 
@@ -46,4 +67,7 @@ Consider the Motion library only when the interaction needs measured layout cont
 3. Hold and release Pin matter. Check that the fill responds while the label and geometry stay steady. Toggle Matter updates quickly, then change tabs by arrow key. Verify the current state remains clear after rapid reversals. Toggle **Right-to-left layout** and check switch travel, tab arrows, and popup alignment.
 4. Submit the empty matter reference, correct it, and resubmit. Check that the input retains focus when submitting from the field, the feedback is announced, and the action stays in place. Repeat at a narrow width and in dark mode. For the full validation flow, use the [Input specimen](/components/input) to check empty and malformed values, error focus, success, reset, and announcements.
 5. Reveal the review checklist, then Tab into it. Check reading order, immediate focus, and the same settled layout in both media modes. Verify that the list stays steady after focus leaves and only replays when revealed again.
-6. Run the focused browser checks with `pnpm test:e2e tests/guide.spec.ts -g "motion foundation"`. Use the DevTools Animations panel or computed styles to review the timing budgets on the integrated primitives. [Verification](../docs/verification.md)
+6. Open and close **Review note** with a quick click or tap and the keyboard. Reverse it mid-entrance and mid-exit. Verify focus stays on the trigger, the heading and supporting text wrap in the reserved slot, and the following section holds its position.
+7. Run the focused browser checks with `pnpm test:e2e tests/guide.spec.ts -g "motion foundation"` and `pnpm test:e2e tests/guide/text-reveal.spec.ts`. Use the DevTools Animations panel or computed styles to review the timings and capture an intermediate frame on the actual demo. [Verification](../docs/verification.md)
+
+See the [Transitions.dev review](transitions-dev.md) for interaction families and the [SIUI motion skill](../.agents/skills/siui-motion/SKILL.md) for the implementation and review workflow.

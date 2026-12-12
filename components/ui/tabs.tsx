@@ -5,6 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Tabs as TabsPrimitive } from "radix-ui"
 
+import styles from "./tabs.module.css"
+
 function Tabs({
   className,
   orientation = "horizontal",
@@ -39,19 +41,126 @@ const tabsListVariants = cva(
 )
 
 function TabsList({
+  asChild,
+  children,
   className,
+  indicator,
   variant = "default",
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
-  VariantProps<typeof tabsListVariants>) {
+  VariantProps<typeof tabsListVariants> & { indicator?: "slide" }) {
+  const sliding = variant === "line" && indicator === "slide" && !asChild
+
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      asChild={asChild}
+      className={cn(tabsListVariants({ variant }), sliding && styles.slidingList, className)}
       {...props}
-    />
+    >
+      {sliding ? (
+        <>
+          {children}
+          <TabsLineIndicator />
+        </>
+      ) : children}
+    </TabsPrimitive.List>
   )
+}
+
+function TabsLineIndicator() {
+  const indicatorRef = React.useRef<HTMLSpanElement>(null)
+
+  React.useLayoutEffect(() => {
+    const node = indicatorRef.current
+    if (!node?.parentElement || typeof ResizeObserver === "undefined") return
+    const indicator = node
+    const list = node.parentElement
+
+    let triggers = new Set<HTMLElement>()
+    let position: { trigger: HTMLElement; direction: string; x: number; y: number; width: number } | undefined
+
+    function place(snap = false) {
+      const trigger = Array.from(triggers).find((tab) => tab.getAttribute("aria-selected") === "true")
+      const rect = trigger?.getBoundingClientRect()
+      if (!trigger || !rect?.width || !rect.height || list.getAttribute("aria-orientation") !== "horizontal") {
+        indicator.removeAttribute("data-positioned")
+        indicator.removeAttribute("data-sliding")
+        position = undefined
+        return
+      }
+
+      const listRect = list.getBoundingClientRect()
+      const direction = getComputedStyle(list).direction
+      const border = getComputedStyle(trigger)
+      const left = parseFloat(border.borderLeftWidth)
+      const x = rect.left + left - listRect.left - list.clientLeft + list.scrollLeft
+      const y = rect.bottom - parseFloat(border.borderBottomWidth) - listRect.top - list.clientTop + list.scrollTop
+      const width = rect.width - left - parseFloat(border.borderRightWidth)
+      const previous = position
+      if (!snap && previous?.trigger === trigger && previous.direction === direction &&
+        previous.x === x && previous.y === y && previous.width === width) return
+
+      // Animate only between committed selections in the same physical direction.
+      indicator.toggleAttribute("data-sliding", !snap && !!previous &&
+        previous.trigger !== trigger && previous.direction === direction)
+      indicator.style.setProperty("--siui-tabs-indicator-x", `${x}px`)
+      indicator.style.top = `${y}px`
+      indicator.style.width = `${width}px`
+      indicator.setAttribute("data-positioned", "")
+      position = { trigger, direction, x, y, width }
+    }
+
+    const snap = () => place(true)
+    const resize = new ResizeObserver(snap)
+    resize.observe(list, { box: "border-box" })
+
+    function observeTriggers() {
+      const next = new Set(
+        Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'))
+          .filter((trigger) => trigger.closest('[role="tablist"]') === list)
+      )
+      for (const trigger of triggers) {
+        if (!next.has(trigger)) resize.unobserve(trigger)
+      }
+      for (const trigger of next) {
+        if (!triggers.has(trigger)) resize.observe(trigger, { box: "border-box" })
+      }
+      triggers = next
+    }
+
+    // Radix owns selection, including controlled changes and manual activation.
+    const mutations = new MutationObserver((records) => {
+      if (records.every((record) => record.target === indicator)) return
+      if (records.some((record) => record.type === "childList")) observeTriggers()
+      place()
+    })
+    mutations.observe(list, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-selected", "aria-orientation", "dir", "class", "style"],
+    })
+    for (let ancestor = list.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      mutations.observe(ancestor, { attributeFilter: ["dir", "class", "style"] })
+    }
+
+    const fonts = list.ownerDocument.fonts
+    window.addEventListener("resize", snap)
+    fonts?.addEventListener("loadingdone", snap)
+    observeTriggers()
+    snap()
+
+    return () => {
+      mutations.disconnect()
+      resize.disconnect()
+      window.removeEventListener("resize", snap)
+      fonts?.removeEventListener("loadingdone", snap)
+    }
+  }, [])
+
+  return <span ref={indicatorRef} data-slot="tabs-indicator" className={styles.indicator} aria-hidden="true" />
 }
 
 function TabsTrigger({
