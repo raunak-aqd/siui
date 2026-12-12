@@ -63,7 +63,7 @@ export default function SelectSpecimen() {
               position="popper"
               align="start"
               collisionPadding={12}
-              className="w-(--radix-select-trigger-width) max-w-[calc(100vw-1.5rem)] text-start motion-reduce:animate-none"
+              className="w-(--radix-select-trigger-width) max-w-[calc(100vw-1.5rem)] text-start motion-reduce:animate-none!"
             >
               <SelectGroup>
                 {jurisdictions.map((jurisdiction) => (
