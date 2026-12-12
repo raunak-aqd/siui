@@ -1,0 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+  .estimate {
+    animation: estimate-in var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes estimate-in {
+  from {
+    opacity: 0.72;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
