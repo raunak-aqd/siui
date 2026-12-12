@@ -46,7 +46,7 @@ test("filters and assigns a matter owner using the keyboard", async ({ page }) =
 })
 
 for (const darkRtl of [false, true]) {
-  test(`passes full-page axe with the list open in ${darkRtl ? "dark RTL at 320px" : "desktop LTR"}`, async ({ page }) => {
+  test(`passes full-page axe on open and exit in ${darkRtl ? "dark RTL at 320px" : "desktop LTR"}`, async ({ page }) => {
     if (darkRtl) await page.setViewportSize({ width: 320, height: 760 })
     await page.goto("/components/combobox")
     if (darkRtl) {
@@ -58,20 +58,31 @@ for (const darkRtl of [false, true]) {
 
     const input = page.getByRole("combobox", { name: "Matter owner" })
     const list = page.getByRole("listbox", { name: "Matter owner" })
+    const popup = page.locator('[data-slot="combobox-content"]')
     const previousLink = page.locator('article a[href="/components"]').first()
+    const previousLinkIsInert = () => previousLink.evaluate((link) => Boolean(link.closest("[inert]")))
+    const scanPage = () => new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze()
+
     await input.press("ArrowDown")
     await expect(input).toBeFocused()
     await expect(list).toBeVisible()
-    await expect(previousLink).toHaveAttribute("inert", "")
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze()
-    expect(violations).toEqual([])
+    await expect.poll(previousLinkIsInert).toBe(true)
+    await expect(popup).toHaveCSS("opacity", "1")
+    expect((await scanPage()).violations).toEqual([])
 
     await input.press("Shift+Tab")
-    await expect(list).toBeHidden()
+    const exiting = page.locator('[data-slot="combobox-content"][data-ending-style]')
+    await exiting.evaluate((popup) => {
+      // Keep the exit frame in the DOM for the full axe scan.
+      popup.getAnimations().forEach((animation) => animation.pause())
+    })
+    expect((await scanPage()).violations).toEqual([])
     await expect(previousLink).toBeFocused()
-    await expect(previousLink).not.toHaveAttribute("inert", "")
+    await expect.poll(previousLinkIsInert).toBe(false)
+    await exiting.evaluate((popup) => popup.getAnimations().forEach((animation) => animation.play()))
+    await expect(popup).toHaveCount(0)
   })
 }
 
