@@ -92,10 +92,12 @@ for (const rtl of [false, true]) {
     await expect(panel).toHaveCSS("direction", rtl ? "rtl" : "ltr")
     if (rtl) await expect(panel).toHaveCSS("transition-property", "none")
     await expect(panel).toHaveCSS("opacity", "1")
+    await expect.poll(async () => {
+      const [popup, anchor] = await Promise.all([panel.boundingBox(), note.boundingBox()])
+      const side = await panel.getAttribute("data-side")
+      return side === "top" ? anchor!.y - popup!.y - popup!.height : popup!.y - anchor!.y - anchor!.height
+    }).toBeCloseTo(8, 0)
     const [popup, anchor] = await Promise.all([panel.boundingBox(), note.boundingBox()])
-    const side = await panel.getAttribute("data-side")
-    const gap = side === "top" ? anchor!.y - popup!.y - popup!.height : popup!.y - anchor!.y - anchor!.height
-    expect(gap).toBeCloseTo(8, 0)
     expect(popup!.x).toBeGreaterThanOrEqual(0)
     expect(popup!.x + popup!.width).toBeLessThanOrEqual(width)
     if (!rtl) expect(popup!.x - anchor!.x).toBeCloseTo(0, 0)

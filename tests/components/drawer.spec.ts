@@ -77,6 +77,24 @@ test("records and reverses a review in place, with stable actions and saved stat
   const action = drawer.getByRole("button", { name: /^(Mark reviewed|Undo review)$/ })
   const landmarks = [action, close, documents, adjacent]
   const restingBounds = await Promise.all(landmarks.map(bounds))
+  const feedback = await status.evaluateHandle((region) => ({
+    midpoint: new Promise<number>((resolve) => {
+      function sample(event: Event) {
+        if (!(event instanceof TransitionEvent) || event.propertyName !== "opacity") return
+        const node = event.target
+        if (!(node instanceof HTMLElement) || node.dataset.active !== "true") return
+        const transition = node.getAnimations().find((animation) =>
+          animation instanceof CSSTransition && animation.transitionProperty === "opacity"
+        )
+        if (!transition) return
+        region.removeEventListener("transitionrun", sample)
+        transition.pause()
+        transition.currentTime = Number(transition.effect!.getTiming().duration) / 2
+        resolve(Number(getComputedStyle(node).opacity))
+      }
+      region.addEventListener("transitionrun", sample)
+    }),
+  }))
 
   await action.focus()
   await page.keyboard.press("Space")
@@ -85,7 +103,8 @@ test("records and reverses a review in place, with stable actions and saved stat
   const recorded = status.locator('[data-active="true"]')
   await expect(recorded).toHaveText("Review recorded")
   await expect(recorded).not.toHaveAttribute("aria-hidden")
-  const opacityDuringFeedback = await recorded.evaluate((node) => Number(getComputedStyle(node).opacity))
+  const opacityDuringFeedback = await feedback.evaluate(({ midpoint }) => midpoint)
+  await feedback.dispose()
   expect(opacityDuringFeedback).toBeGreaterThan(0)
   expect(opacityDuringFeedback).toBeLessThan(1)
   expect(await Promise.all(landmarks.map(bounds))).toEqual(restingBounds)
