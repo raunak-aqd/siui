@@ -1,0 +1,98 @@
+.handle::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 0.5px);
+  inline-size: 1px;
+  background-color: var(--border);
+  pointer-events: none;
+  content: "";
+}
+
+.handle[aria-orientation="horizontal"]::before {
+  inset-block: calc(50% - 0.5px) auto;
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: 1px;
+}
+
+.grip {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 12px;
+  block-size: 36px;
+  border: 1px solid var(--input);
+  border-radius: 999px;
+  background-color: var(--background);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.grip::before {
+  inline-size: 2px;
+  block-size: 14px;
+  border-radius: inherit;
+  background-color: currentColor;
+  content: "";
+}
+
+.handle[aria-orientation="horizontal"] > .grip {
+  rotate: 90deg;
+}
+
+.handle:is([data-separator="hover"], [data-separator="active"])::before {
+  background-color: var(--siui-state-indicator);
+}
+
+.handle[data-separator="hover"] > .grip {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.handle[data-separator="active"] > .grip {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.handle:focus-visible {
+  z-index: 1;
+  outline-offset: 0;
+}
+
+.handle:has(> .grip):focus-visible {
+  outline: none;
+}
+
+.handle:focus-visible > .grip {
+  outline: var(--siui-focus-width) solid var(--ring);
+  outline-offset: var(--siui-focus-offset);
+  box-shadow: 0 0 8px 1px var(--siui-focus-halo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .handle::before,
+  .grip {
+    transition: background-color var(--siui-duration-normal) var(--siui-ease),
+      color var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle::before,
+  .grip {
+    transition-property: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .handle::before,
+  .grip::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .handle:focus-visible > .grip {
+    outline-color: Highlight;
+  }
+}
