@@ -193,9 +193,11 @@ function ComboboxContent({
             "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10",
             "*:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
             "data-ending-style:pointer-events-none",
-            "motion-safe:transition-[opacity,translate] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.2,0.75,0.25,1)] motion-safe:data-ending-style:duration-200 motion-safe:data-ending-style:ease-[cubic-bezier(0.4,0,1,1)]",
+            // 180 ms in / 140 ms out with ease-out, growing from the
+            // positioner's RTL-aware transform origin at the anchor.
+            "origin-(--transform-origin) motion-safe:transition-[opacity,translate,scale] motion-safe:duration-(--siui-duration-fast) motion-safe:ease-siui-out motion-safe:will-change-[transform,opacity] motion-safe:data-ending-style:duration-(--siui-duration-exit-small)",
             "data-[side=bottom]:[--combobox-y:-4px] data-[side=top]:[--combobox-y:4px] data-[side=left]:[--combobox-x:4px] data-[side=right]:[--combobox-x:-4px]",
-            "motion-safe:[&:is([data-starting-style],[data-ending-style])]:opacity-0 motion-safe:[&:is([data-starting-style],[data-ending-style])]:[translate:var(--combobox-x,0px)_var(--combobox-y,0px)]",
+            "motion-safe:[&:is([data-starting-style],[data-ending-style])]:opacity-0 motion-safe:[&:is([data-starting-style],[data-ending-style])]:scale-96 motion-safe:[&:is([data-starting-style],[data-ending-style])]:[translate:var(--combobox-x,0px)_var(--combobox-y,0px)]",
             className
           )}
           {...props}

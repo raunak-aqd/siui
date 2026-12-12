@@ -17,7 +17,8 @@ test("announces delivery feedback and supports keyboard retry and dismissal", as
   await expect(failure).toBeVisible();
   await expect(preview.getByText("Retry needed", { exact: true })).toBeVisible();
   await expect(send).toBeFocused();
-  await expect(failure).toHaveCSS("transition-duration", "0.2s, 0.2s");
+  await expect(failure).toHaveCSS("transition-duration", "0.22s, 0.22s");
+  await expect(failure).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1), cubic-bezier(0.23, 1, 0.32, 1)");
   await page.clock.fastForward(30_000);
   await expect(failure).toBeVisible();
 

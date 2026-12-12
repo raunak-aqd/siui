@@ -8,17 +8,21 @@
   .siui-sheet-content[data-side="top"] { --sheet-offset: 0 -16px; }
   .siui-sheet-content[data-side="bottom"] { --sheet-offset: 0 16px; }
 
+  /* Dialog tier: 240 ms in / 180 ms out, ease-out both ways. */
   .siui-sheet-overlay,
   .siui-sheet-content {
     animation-duration: 240ms;
-    animation-timing-function: var(--siui-ease);
+    animation-timing-function: var(--siui-ease-out);
     animation-fill-mode: both;
+  }
+
+  .siui-sheet-content {
+    will-change: transform, opacity;
   }
 
   .siui-sheet-overlay[data-state="closed"],
   .siui-sheet-content[data-state="closed"] {
-    animation-duration: 200ms;
-    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    animation-duration: var(--siui-duration-exit);
   }
 
   .siui-sheet-overlay[data-state="open"] { animation-name: siui-sheet-fade-in; }

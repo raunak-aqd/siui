@@ -24,21 +24,23 @@
   height: 2rem;
 }
 
-/* Keep Vaul's directional keyframes and live drag offsets. Vaul sets the
-   release transitions inline, so only override their timing longhands. */
+/* Keep Vaul's directional keyframes and live drag offsets. Dialog tier:
+   240 ms in / 180 ms out, ease-out both ways. Vaul sets the release
+   transitions inline, so only override their timing longhands: a released
+   drag continues the hand's motion and settles over 280 ms with ease-out.
+   Vaul already promotes the panel with will-change. */
 .siui-drawer-content[data-vaul-drawer],
 .siui-drawer-overlay[data-vaul-overlay][data-vaul-snap-points] {
   animation-duration: 240ms;
-  animation-timing-function: var(--siui-ease);
+  animation-timing-function: var(--siui-ease-out);
   animation-fill-mode: both;
-  transition-duration: var(--siui-duration-normal) !important;
-  transition-timing-function: var(--siui-ease-in-out) !important;
+  transition-duration: var(--siui-duration-slow) !important;
+  transition-timing-function: var(--siui-ease-out) !important;
 }
 
 .siui-drawer-content[data-vaul-drawer][data-state="closed"],
 .siui-drawer-overlay[data-vaul-overlay][data-state="closed"] {
-  animation-duration: var(--siui-duration-fast);
-  animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  animation-duration: var(--siui-duration-exit);
 }
 
 /* A finished entrance must release the transform and opacity to Vaul. */

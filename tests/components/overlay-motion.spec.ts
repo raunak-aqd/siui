@@ -12,6 +12,10 @@ const overlaySlots = [
   "context-menu-sub-content",
 ]
 const sidebar = '[data-slot="sidebar-wrapper"]'
+const easeOut = "cubic-bezier(0.23, 1, 0.32, 1)"
+// Locked tiers: anchored overlays 180 ms in / 140 ms out, dialogs 240 ms in / 180 ms out.
+const anchored = { enter: 180, exit: 140 }
+const dialogTier = { enter: 240, exit: 180 }
 const overlays = overlaySlots.map((slot) => `[data-slot="${slot}"]`).join(", ")
 
 async function expectNoAxeViolations(page: Page) {
@@ -33,7 +37,7 @@ function matterSaveStatus(page: Page) {
 
 async function freezeMotion(page: Page) {
   // Pause the CSS transitions as they start and the Presence keyframe from its first frame.
-  await page.addStyleTag({ content: `@media (prefers-reduced-motion: no-preference) {
+  const pause = await page.addStyleTag({ content: `@media (prefers-reduced-motion: no-preference) {
     :is(${overlays})[data-state="closed"] { animation-play-state: paused; }
   }` })
   await page.evaluate((selector) => {
@@ -48,6 +52,7 @@ async function freezeMotion(page: Page) {
       }
     })
   }, `${overlays}, [data-slot="dialog-header"], [data-slot="dialog-footer"], [data-slot$="-menu-group"]`)
+  return pause
 }
 
 async function frame(surface: Locator, progress: number, exit = false) {
@@ -129,31 +134,63 @@ function expectMenuPivot(start: Awaited<ReturnType<typeof frame>>, sample: Await
   expect(frameY).toBeCloseTo(y, 0)
 }
 
-async function expectEntry(surface: Locator) {
+async function expectEntry(surface: Locator, tier = anchored) {
   const start = await frame(surface, 0)
   const middle = await frame(surface, 0.5)
   expect(start.opacity).toBe(0)
   expect(middle.opacity).toBeGreaterThan(0.5)
   expect(middle.opacity).toBeLessThan(1)
   expect(middle.durations).not.toHaveLength(0)
-  expect(middle.durations.every((value) => value === 240)).toBe(true)
-  expect(middle.easing).toBe("cubic-bezier(0.2, 0.75, 0.25, 1)")
+  expect(middle.durations.every((value) => value === tier.enter)).toBe(true)
+  expect(middle.easing).toBe(easeOut)
   return { start, middle }
 }
 
-async function expectExit(surface: Locator) {
+// Ease-out front-loads the change, so sample early in the exit.
+async function expectExit(surface: Locator, tier = anchored) {
   await expect(surface).toHaveAttribute("data-state", "closed")
-  const middle = await frame(surface, 0.5, true)
+  const middle = await frame(surface, 0.1, true)
   expect(middle.opacity).toBeGreaterThan(0.5)
   expect(middle.opacity).toBeLessThan(1)
   expect(middle.visibility).toBe("visible")
   expect(middle.pointerEvents).toBe("none")
   expect(middle.interactivity).toBe("inert")
-  expect(middle.exitDuration).toBe(200)
-  expect(middle.durations.every((value) => value === 200)).toBe(true)
-  expect(middle.easing).toBe("cubic-bezier(0.4, 0, 1, 1)")
-  expect(middle.exitEasing).toBe(middle.easing)
+  expect(middle.exitDuration).toBe(tier.exit)
+  expect(middle.durations.every((value) => value === tier.exit)).toBe(true)
+  expect(middle.easing).toBe(easeOut)
+  expect(middle.exitEasing).toBe(easeOut)
   return middle
+}
+
+// Constantly used surfaces appear in place without an entrance.
+async function expectInstantEntry(surface: Locator) {
+  await expect(surface).toBeVisible()
+  const state = await surface.evaluate((node) => {
+    const css = getComputedStyle(node)
+    const rect = node.getBoundingClientRect()
+    return {
+      transitions: node.getAnimations().filter((animation) => animation instanceof CSSTransition).length,
+      opacity: css.opacity,
+      scale: css.scale,
+      translate: css.translate,
+      side: node.getAttribute("data-side"),
+      box: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+    }
+  })
+  expect(state).toMatchObject({ transitions: 0, opacity: "1" })
+  expect(["none", "1"]).toContain(state.scale)
+  expect(state.translate.split(" ").every((value) => value === "none" || Number.parseFloat(value) === 0)).toBe(true)
+  return state
+}
+
+function expectFadeOnly(closing: Awaited<ReturnType<typeof frame>>) {
+  expect(closing.scale).toBe("none")
+  expect(closing.translate).toBe("none")
+}
+
+// The pointer-facing edge of a context menu, offset by its 2 px sideOffset.
+function contextAnchor({ box, side }: { box: { x: number; y: number; width: number }; side: string | null }) {
+  return [side === "right" ? box.x - 2 : box.x + box.width + 2, box.y]
 }
 
 test("dialog scales about its center and fades with its backdrop in narrow RTL", async ({ page }) => {
@@ -171,8 +208,10 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await expect(name).toBeFocused()
   await expect(panel).toHaveCSS("direction", "rtl")
 
-  const entry = await expectEntry(panel)
-  await expectEntry(backdrop)
+  const entry = await expectEntry(panel, dialogTier)
+  await expectEntry(backdrop, dialogTier)
+  await expect(panel).toHaveCSS("will-change", "transform, opacity")
+  await expect(backdrop).toHaveCSS("will-change", "auto")
   expect(Number(entry.middle.scale)).toBeGreaterThan(0.98)
   expect(Number(entry.middle.scale)).toBeLessThan(1)
   for (const { center } of [entry.start, entry.middle]) {
@@ -193,8 +232,8 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await page.keyboard.press("Tab")
   await expect(name).toBeFocused()
   await page.keyboard.press("Escape")
-  const closing = await expectExit(panel)
-  const backdropClosing = await expectExit(backdrop)
+  const closing = await expectExit(panel, dialogTier)
+  const backdropClosing = await expectExit(backdrop, dialogTier)
   await expect(panel).toHaveAttribute("inert", "")
   await expectMatterTriggerIsolation(trigger, true)
   await expect(matterSaveStatus(page)).toHaveAttribute("aria-live", "polite")
@@ -219,7 +258,7 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await finish(backdrop)
 
   await footer.getByRole("button", { name: "Save changes" }).press("Enter")
-  await expectExit(panel)
+  await expectExit(panel, dialogTier)
   await expectMatterTriggerIsolation(trigger, true)
   const status = matterSaveStatus(page)
   await expect(status).toHaveText("Matter details saved.")
@@ -233,20 +272,17 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
 })
 
 for (const direction of ["ltr", "rtl"] as const) {
-  test(`Select, menu, submenu and tooltip travel from their resolved sides in ${direction}`, async ({ page }) => {
+  test(`Select, menu and submenu grow from their triggers along their resolved sides in ${direction}`, async ({ page }) => {
     for (const { route, slot, triggerSlot, key } of [
       { route: "select", slot: "select-content", triggerSlot: "select-trigger", key: "ArrowDown" },
       { route: "dropdown-menu", slot: "dropdown-menu-content", triggerSlot: "dropdown-menu-trigger", key: "ArrowDown" },
-      { route: "tooltip", slot: "tooltip-content", triggerSlot: "tooltip-trigger", key: null },
     ]) {
       await page.goto(`/components/${route}`)
       if (direction === "rtl" && await page.locator("html").getAttribute("dir") !== "rtl") {
         await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
       }
       await freezeMotion(page)
-      const trigger = route === "tooltip"
-        ? page.getByRole("button", { name: "Bookmark field notes" })
-        : page.locator(`[data-slot="${triggerSlot}"]`).first()
+      const trigger = page.locator(`[data-slot="${triggerSlot}"]`).first()
       const surface = page.locator(`[data-slot="${slot}"]`).first()
 
       if (route === "select") {
@@ -255,11 +291,20 @@ for (const direction of ["ltr", "rtl"] as const) {
           Object.assign(node.style, { position: "fixed", bottom: "24px", width: "240px" })
         })
       }
-      if (key) await trigger.press(key)
-      else await trigger.focus()
+      await trigger.press(key)
       await expect(surface).toHaveCSS("direction", direction)
       const { start, middle } = await expectEntry(surface)
-      if (route === "select") expect(start.side).toBe("top")
+      await expect(surface).toHaveCSS("will-change", "transform, opacity")
+      if (route === "select") {
+        // Popper Select scales from the trigger-facing edge.
+        expect(start.side).toBe("top")
+        expectMenuPivot(start, middle)
+        const anchor = (await trigger.boundingBox())!
+        const [x, y] = popupPivot(start)
+        expect(x).toBeGreaterThanOrEqual(anchor.x - 1)
+        expect(x).toBeLessThanOrEqual(anchor.x + anchor.width + 1)
+        expect(y).toBeCloseTo(anchor.y - 4, 0)
+      }
       if (route === "dropdown-menu") {
         // The dropdown specimen deliberately uses modal=false.
         await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
@@ -313,7 +358,7 @@ for (const direction of ["ltr", "rtl"] as const) {
         expect(await trigger.evaluate((node) => node === document.activeElement)).toBe(false)
       }
       expectPopupTravel(closing)
-      if (route === "dropdown-menu") expectMenuPivot(start, closing)
+      expectMenuPivot(start, closing)
       const focusedItem = route === "select"
         ? page.getByRole("option", { name: "Abu Dhabi Global Market" })
         : page.getByRole("menuitem", { name: "More actions" })
@@ -322,12 +367,9 @@ for (const direction of ["ltr", "rtl"] as const) {
         await trigger.dispatchEvent("keydown", { key })
         await expect(focusedItem).toBeFocused()
         await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
-      } else if (key) {
+      } else {
         await trigger.press(key)
         await expect(focusedItem).toBeFocused()
-      } else {
-        await trigger.blur()
-        await trigger.focus()
       }
       expect((await frame(surface, 0)).opacity).toBeCloseTo(closing.opacity)
       await finish(surface)
@@ -367,7 +409,7 @@ for (const direction of ["ltr", "rtl"] as const) {
     }
   })
 
-  test(`Context Menu follows right-click and Shift+F10 anchors in ${direction}`, async ({ page }) => {
+  test(`Context Menu appears at right-click and Shift+F10 anchors without an entrance in ${direction}`, async ({ page }) => {
     await page.goto("/components/dropdown-menu")
     if (direction === "rtl") {
       await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
@@ -384,15 +426,13 @@ for (const direction of ["ltr", "rtl"] as const) {
       const anchor = (await trigger.boundingBox())!
       await trigger.click({ button: "right", position })
       await expect(surface).toHaveCSS("direction", direction)
-      const { start, middle } = await expectEntry(surface)
-      expectPopupTravel(start, true, 2)
-      expectMenuPivot(start, middle)
-      const [x, y] = popupPivot(start)
-      expect(x + (start.side === "right" ? -2 : 2)).toBeCloseTo(anchor.x + position.x + 1, 0)
+      const start = await expectInstantEntry(surface)
+      await expect(surface).toHaveCSS("will-change", "opacity")
+      const [x, y] = contextAnchor(start)
+      expect(x).toBeCloseTo(anchor.x + position.x + 1, 0)
       expect(y).toBeCloseTo(anchor.y + position.y + 1, 0)
-      await finish(surface)
       await page.keyboard.press("Escape")
-      expectMenuPivot(start, await expectExit(surface))
+      expectFadeOnly(await expectExit(surface))
       await finish(surface)
       await expect(surface).toHaveCount(0)
       await expect(trigger).toBeFocused()
@@ -400,22 +440,19 @@ for (const direction of ["ltr", "rtl"] as const) {
 
     await trigger.press("Shift+F10")
     await expect(option).toBeFocused()
-    const { start } = await expectEntry(surface)
+    const start = await expectInstantEntry(surface)
     const anchor = (await trigger.boundingBox())!
-    const [x, y] = popupPivot(start)
-    expect(Math.abs(x + (start.side === "right" ? -2 : 2) - anchor.x - anchor.width / 2)).toBeLessThan(1)
+    const [x, y] = contextAnchor(start)
+    expect(Math.abs(x - anchor.x - anchor.width / 2)).toBeLessThan(1)
     expect(Math.abs(y - anchor.y - anchor.height)).toBeLessThan(1)
-    await finish(surface)
 
     await page.keyboard.press("End")
     await expect(surface.getByRole("menuitem", { name: "Review options" })).toBeFocused()
     await page.keyboard.press(direction === "rtl" ? "ArrowLeft" : "ArrowRight")
     await expect(submenu.getByRole("menuitem", { name: "Mark reviewed" })).toBeFocused()
-    const subEntry = await expectEntry(submenu)
-    expectMenuPivot(subEntry.start, subEntry.middle)
-    await finish(submenu)
+    await expectInstantEntry(submenu)
     await page.keyboard.press(direction === "rtl" ? "ArrowRight" : "ArrowLeft")
-    expectMenuPivot(subEntry.start, await expectExit(submenu))
+    expectFadeOnly(await expectExit(submenu))
     await finish(submenu)
     await expect(submenu).toHaveCount(0)
 
@@ -440,19 +477,17 @@ test("modal Context Menu keeps a collision-flipped pointer anchor and passes axe
   await trigger.scrollIntoViewIfNeeded()
   const anchor = (await trigger.boundingBox())!
   await trigger.click({ button: "right", position: { x: anchor.width - 5, y: anchor.height - 3 } })
-  const { start } = await expectEntry(surface)
+  const start = await expectInstantEntry(surface)
   expect(start.side).toBe("left")
-  const [pivotX] = popupPivot(start)
-  expect(Math.abs(pivotX + 2 - (anchor.x + anchor.width - 5))).toBeLessThan(2)
-  await finish(surface)
+  const [pivotX] = contextAnchor(start)
+  expect(Math.abs(pivotX - (anchor.x + anchor.width - 5))).toBeLessThan(2)
   await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
   await expectNoAxeViolations(page)
 
   await page.keyboard.press("End")
   await page.keyboard.press("ArrowLeft")
   await expect(submenu.getByRole("menuitem", { name: "Mark reviewed" })).toBeFocused()
-  await expectEntry(submenu)
-  await finish(submenu)
+  await expectInstantEntry(submenu)
   await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
   await expectNoAxeViolations(page)
 
@@ -525,14 +560,14 @@ test("switching to reduced motion during an exit releases the dialog and restore
   const panel = page.locator("[data-matter-editor]")
   const backdrop = page.locator('[data-slot="dialog-overlay"]')
   await trigger.press("Enter")
-  await expectEntry(panel)
-  await expectEntry(backdrop)
+  await expectEntry(panel, dialogTier)
+  await expectEntry(backdrop, dialogTier)
   await finish(panel)
   await finish(backdrop)
 
   await page.keyboard.press("Escape")
-  await expectExit(panel)
-  await expectExit(backdrop)
+  await expectExit(panel, dialogTier)
+  await expectExit(backdrop, dialogTier)
   await page.evaluate(() => {
     document.addEventListener("animationend", (event) => {
       const target = event.target as HTMLElement
@@ -563,12 +598,115 @@ test("reopening a retained dialog focuses the first available field when the old
   const reference = panel.getByRole("textbox", { name: "Reference" })
   await trigger.press("Enter")
   await expect(name).toBeFocused()
-  await expectEntry(panel)
+  await expectEntry(panel, dialogTier)
   await finish(panel)
 
   await page.keyboard.press("Escape")
-  await expectExit(panel)
+  await expectExit(panel, dialogTier)
   await name.evaluate((input) => input.remove())
   await trigger.dispatchEvent("click")
   await expect(reference).toBeFocused({ timeout: 2000 })
+})
+
+for (const direction of ["ltr", "rtl"] as const) {
+  test(`delayed-open Tooltip grows from its trigger and keyboard focus opens it in place in ${direction}`, async ({ page }) => {
+    await page.goto("/components/tooltip")
+    if (direction === "rtl") {
+      await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
+    }
+    await page.mouse.move(0, 0)
+    // Let the toolbar click's skip window lapse so the next hover is a delayed open.
+    await page.waitForTimeout(400)
+    const pause = await freezeMotion(page)
+    const trigger = page.getByRole("button", { name: "Bookmark field notes" })
+    const surface = page.locator('[data-slot="tooltip-content"]').filter({ hasText: "Bookmark" })
+
+    await trigger.hover()
+    await expect(surface).toHaveAttribute("data-state", "delayed-open")
+    await expect(surface).toHaveCSS("direction", direction)
+    const { start, middle } = await expectEntry(surface)
+    await expect(surface).toHaveCSS("will-change", "transform, opacity")
+    expectPopupTravel(start, true)
+    expectPopupTravel(middle)
+    expectMenuPivot(start, middle)
+    // The pivot sits at the arrow tip above the trigger.
+    const anchor = (await trigger.boundingBox())!
+    const [x, y] = popupPivot(start)
+    expect(start.side).toBe("top")
+    expect(Math.abs(x - anchor.x - anchor.width / 2)).toBeLessThan(1)
+    // The specimen's 8 px sideOffset ends at the arrow tip.
+    expect(Math.abs(y - (anchor.y - 8))).toBeLessThan(1)
+    await finish(surface)
+
+    await page.mouse.move(0, 0, { steps: 4 })
+    await page.mouse.move(1, 1)
+    const closing = await expectExit(surface)
+    expectPopupTravel(closing)
+    expectMenuPivot(start, closing)
+    await finish(surface)
+    await expect(surface).toHaveCount(0)
+
+    // Radix opens a focused tooltip as instant-open: it appears and leaves without motion.
+    await pause.evaluate((node) => node.parentNode?.removeChild(node))
+    await page.waitForTimeout(400)
+    await trigger.focus()
+    await expect(surface).toHaveAttribute("data-state", "instant-open")
+    await expect(surface).toHaveAttribute("data-siui-instant", "")
+    await expectInstantEntry(surface)
+    await page.keyboard.press("Escape")
+    await expect(surface).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
+}
+
+test("a follow-on Tooltip swaps in without motion and its predecessor leaves at once", async ({ page }) => {
+  await page.goto("/components/tooltip")
+  const mode = page.getByRole("button", { name: "Dark mode", exact: true })
+  const direction = page.getByRole("button", { name: /^Right-to-left layout\b/ })
+  const first = page.locator('[data-slot="tooltip-content"]').filter({ hasText: /dark mode/ })
+  const next = page.locator('[data-slot="tooltip-content"]').filter({ hasText: /right-to-left/ })
+  await page.evaluate(() => {
+    const runs: string[] = []
+    Object.assign(window, { tooltipTransitions: runs })
+    document.addEventListener("transitionrun", (event) => {
+      const target = event.target as HTMLElement
+      if (target.dataset.slot === "tooltip-content") runs.push(`${target.textContent}:${event.propertyName}`)
+    })
+  })
+
+  await mode.hover()
+  await expect(first).toHaveAttribute("data-state", "delayed-open")
+  await expect(first).toHaveCSS("opacity", "1")
+  await expect(first).not.toHaveAttribute("data-siui-instant")
+
+  // Move like a pointer so Radix's hover grace area resolves onto the next trigger.
+  const target = (await direction.boundingBox())!
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 })
+  await page.mouse.move(target.x + target.width / 2 + 1, target.y + target.height / 2)
+  await expect(next).toBeVisible()
+  // Sample right after the handoff: no frame of the old tooltip lingers.
+  const handoff = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip-content"]')]
+    .map((node) => ({
+      text: node.textContent,
+      state: node.dataset.state,
+      instant: node.hasAttribute("data-siui-instant"),
+      opacity: getComputedStyle(node).opacity,
+      transitions: node.getAnimations().filter((animation) => animation instanceof CSSTransition).length,
+    })))
+  for (const tooltip of handoff.filter(({ state }) => state === "closed")) {
+    expect(tooltip).toMatchObject({ instant: true, opacity: "0", transitions: 0 })
+  }
+  await expect(first).toHaveCount(0)
+  await expect(next).toHaveAttribute("data-state", "instant-open")
+  await expect(next).toHaveCSS("opacity", "1")
+  expect(await next.evaluate((node) => node.getAnimations().length)).toBe(0)
+  const runs = await page.evaluate(() => (window as unknown as { tooltipTransitions: string[] }).tooltipTransitions)
+  expect(runs.filter((run) => run.includes("right-to-left"))).toEqual([])
+
+  // A follow-on tooltip also leaves without an exit.
+  await page.mouse.move(0, 0, { steps: 4 })
+  await page.mouse.move(1, 1)
+  await expect(next).toHaveCount(0)
+  expect((await page.evaluate(() => (window as unknown as { tooltipTransitions: string[] }).tooltipTransitions))
+    .filter((run) => run.includes("right-to-left"))).toEqual([])
 })
