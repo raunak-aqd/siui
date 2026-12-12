@@ -16,7 +16,10 @@ function Separator({
       decorative={decorative}
       orientation={orientation}
       className={cn(
-        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
+        "shrink-0 data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
+        decorative
+          ? "bg-border"
+          : "bg-[color:var(--input)] forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none]",
         className
       )}
       {...props}
