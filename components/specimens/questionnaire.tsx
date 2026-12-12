@@ -84,7 +84,7 @@ export default function QuestionnaireSpecimen() {
   }
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-xl">
+    <div className="@container mx-auto w-full min-w-0 max-w-xl">
       <header className="flex items-start gap-3 rounded-lg border border-border bg-muted/40 p-3 sm:p-4">
         <span className="grid size-9 shrink-0 place-items-center rounded-md border border-border bg-background">
           <FileCheck2 aria-hidden="true" className="size-5" weight="duotone" />
