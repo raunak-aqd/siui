@@ -283,6 +283,30 @@ export const catalog = [
       rtl: "Start at the root on inline start, mirror directional separators, and let long labels wrap.",
     },
   },
+  {
+    slug: "attachment",
+    name: "Attachment",
+    group: "Data display",
+    summary: "Show an attached file with its name, metadata, status, and actions.",
+    guidance: {
+      usage: "Give every icon action a name that identifies its file. Keep retry and undo available beside the affected file.",
+      keyboard: "Tab reaches preview, download, and removal actions. After removal, move focus to Undo. Escape closes the preview and returns focus to its opener.",
+      motion: "Expose status and focus immediately. Keep pending indicators static and show feedback in place with reduced motion.",
+      rtl: "Put actions at inline end and isolate each file name and matter ID to preserve its reading order.",
+    },
+  },
+  {
+    slug: "avatar",
+    name: "Avatar",
+    group: "Data display",
+    summary: "Identify a matter owner or teammate with a photo and a text fallback.",
+    guidance: {
+      usage: "Show the person’s name beside the avatar, or give a standalone avatar an accessible name. Provide initials or a meaningful fallback.",
+      keyboard: "A static avatar stays out of the tab order. Keep focus on the surrounding link or selection control.",
+      motion: "Give the photo and fallback the same footprint. Show the photo immediately when reduced motion is enabled.",
+      rtl: "Put badges at inline end and keep grouped avatars in logical order. Isolate mixed-direction names.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];
