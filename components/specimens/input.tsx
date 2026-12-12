@@ -1,16 +1,22 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText } from "@/lib/icons";
+import { CircleAlert, CircleCheck, FileText } from "@/lib/icons";
 
 const example = "2026-0042";
 const fieldClassName = "font-mono tabular-nums";
+const messages = {
+  empty: "Enter a matter number.",
+  format: "Enter four digits on each side of the hyphen.",
+  valid: "Matter number format is valid.",
+};
 
 export default function InputSpecimen() {
   const id = useId();
@@ -19,13 +25,7 @@ export default function InputSpecimen() {
   const [checked, setChecked] = useState(false);
   const valid = /^[0-9]{4}-[0-9]{4}$/.test(number);
   const invalid = checked && !valid;
-  const feedback = invalid
-    ? number
-      ? "Enter four digits on each side of the hyphen."
-      : "Enter a matter number."
-    : checked
-      ? "Matter number format is valid."
-      : "";
+  const feedback = checked ? (valid ? "valid" : number ? "format" : "empty") : null;
 
   function checkNumber(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,19 +33,31 @@ export default function InputSpecimen() {
     if (!valid) input.current?.focus();
   }
 
+  function resetNumber() {
+    setNumber("");
+    setChecked(false);
+    input.current?.focus();
+  }
+
   return (
     <section
       aria-labelledby={`${id}-title`}
       className="mx-auto grid min-w-0 max-w-3xl overflow-hidden rounded-xl border border-border bg-card text-start text-card-foreground sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
-      <form className="min-w-0 space-y-5 p-5 sm:p-7" noValidate onSubmit={checkNumber}>
+      <form className="min-w-0 space-y-5 p-5 sm:p-7" noValidate onSubmit={checkNumber} onReset={resetNumber}>
         <h3 id={`${id}-title`} className="font-serif text-2xl leading-tight">
           Matter number entry
         </h3>
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
           <InputGroup>
-            <InputGroupAddon><FileText aria-hidden="true" /></InputGroupAddon>
+            <InputGroupAddon>
+              {invalid ? (
+                <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-foreground" />
+              ) : (
+                <FileText aria-hidden="true" />
+              )}
+            </InputGroupAddon>
             <InputGroupInput
               ref={input}
               id={`${id}-number`}
@@ -64,19 +76,47 @@ export default function InputSpecimen() {
           <p id={`${id}-help`} className="text-sm text-muted-foreground">
             Example <bdi className="font-mono" dir="ltr">{example}</bdi>
           </p>
+          <div className="relative">
+            <p id={`${id}-feedback`} role="status" aria-atomic="true" className="sr-only">
+              {feedback && messages[feedback]}
+            </p>
+            {/* Overlapping grid items reserve the height of the longest wrapped message. */}
+            <div aria-hidden="true" data-slot="matter-number-feedback" className="grid min-w-0">
+              {Object.entries(messages).map(([state, message]) => {
+                const success = state === "valid";
+
+                return (
+                  <p
+                    key={state}
+                    data-feedback={state}
+                    data-current={state === feedback}
+                    className={cn(
+                      "invisible col-start-1 row-start-1 -my-1.5 flex min-w-0 items-start gap-2 self-start rounded-sm border-s-2 px-2.5 py-1.5 text-sm text-foreground opacity-0 data-[current=true]:visible data-[current=true]:opacity-100",
+                      "motion-safe:translate-y-0.5 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[current=true]:translate-y-0 motion-reduce:transition-none",
+                      success
+                        ? "border-transparent"
+                        : "border-foreground/45 bg-muted font-medium forced-colors:border-[CanvasText]",
+                    )}
+                  >
+                    {success && (
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted">
+                        <CircleCheck className="size-4" />
+                      </span>
+                    )}
+                    <span className="min-w-0 wrap-anywhere">{message}</span>
+                  </p>
+                );
+              })}
+            </div>
+          </div>
         </div>
-        <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
           <Button type="submit" className="min-h-11 max-w-full">
             Check format
           </Button>
-          <p
-            id={`${id}-feedback`}
-            role="status"
-            aria-atomic="true"
-            className={invalid ? "min-h-5 text-sm text-destructive" : "min-h-5 text-sm text-foreground"}
-          >
-            {feedback}
-          </p>
+          <Button type="reset" variant="ghost" className="min-h-11">
+            Reset
+          </Button>
         </div>
       </form>
       <div className="min-w-0 space-y-5 border-bs border-border bg-muted/50 p-5 sm:border-bs-0 sm:border-s sm:p-7">
