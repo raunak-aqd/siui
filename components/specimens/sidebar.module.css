@@ -1,0 +1,121 @@
+.frame {
+  container-type: inline-size;
+  flex-direction: column;
+  min-block-size: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.frame > :first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.toggle:focus-visible {
+  border-color: transparent;
+  box-shadow: 0 0 0 5px var(--siui-focus-halo);
+}
+
+.split {
+  --sidebar-width: clamp(7.5rem, 28cqi, 11rem);
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* Keep the desktop rail in the specimen's flex layout. */
+.split > [data-slot="sidebar"] > [data-slot="sidebar-gap"] {
+  display: none;
+}
+
+.split > [data-slot="sidebar"] > [data-slot="sidebar-container"] {
+  position: static;
+  block-size: 100%;
+  padding: 0;
+}
+
+.split [data-slot="sidebar-inner"] {
+  border-end-start-radius: var(--radius-xl);
+}
+
+.navigation {
+  text-align: start;
+}
+
+.navigation .groupLabel {
+  margin-block-start: 0;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.navigation .menuButton {
+  position: relative;
+  width: 100% !important;
+  min-block-size: 2rem;
+  padding-inline: 0.5rem;
+}
+
+.menuButton[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: 0;
+  border-inline-start: 2px solid var(--siui-state-indicator);
+  border-radius: 2px;
+}
+
+.menuButton:focus-visible {
+  outline-offset: calc(-1 * var(--siui-focus-width));
+}
+
+.navigation .menuButton:active {
+  background-color: color-mix(in oklch, var(--sidebar-accent), var(--sidebar-foreground) 12%);
+}
+
+.split [data-collapsible="icon"] .menuLabel {
+  opacity: 0;
+}
+
+.worklist {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  padding: clamp(0.75rem, 3cqi, 1.5rem);
+}
+
+.queue {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.queue[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+@media (min-width: 48rem) {
+  .worklist {
+    min-block-size: 16rem;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .navigation .menuButton {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation .menuButton {
+    transition: background-color var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .menuLabel {
+    transition: opacity var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@media (forced-colors: active) {
+  .menuButton[data-active="true"]::before {
+    border-color: Highlight;
+  }
+}

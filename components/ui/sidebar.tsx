@@ -59,12 +59,14 @@ function SidebarProvider({
   className,
   style,
   children,
+  onKeyDown,
   ...props
 }: React.ComponentProps<"div"> & {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
+  const nested = React.useContext(SidebarContext) !== null
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
@@ -81,10 +83,12 @@ function SidebarProvider({
         _setOpen(openState)
       }
 
-      // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      // The page-wide preference belongs to the outer sidebar.
+      if (!nested) {
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      }
     },
-    [setOpenProp, open]
+    [setOpenProp, open, nested]
   )
 
   // Helper to toggle the sidebar.
@@ -92,21 +96,26 @@ function SidebarProvider({
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
   }, [isMobile, setOpen, setOpenMobile])
 
-  // Adds a keyboard shortcut to toggle the sidebar.
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+  const handleShortcut = React.useCallback(
+    (event: KeyboardEvent | React.KeyboardEvent) => {
       if (
+        !event.defaultPrevented &&
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)
       ) {
         event.preventDefault()
         toggleSidebar()
       }
-    }
+    },
+    [toggleSidebar]
+  )
 
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [toggleSidebar])
+  // Nested providers receive keys from their own descendants, including portals.
+  React.useEffect(() => {
+    if (nested) return
+    window.addEventListener("keydown", handleShortcut)
+    return () => window.removeEventListener("keydown", handleShortcut)
+  }, [nested, handleShortcut])
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
@@ -140,6 +149,10 @@ function SidebarProvider({
           "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
           className
         )}
+        onKeyDown={nested ? (event) => {
+          onKeyDown?.(event)
+          handleShortcut(event)
+        } : onKeyDown}
         {...props}
       >
         {children}
@@ -541,16 +554,15 @@ function SidebarMenuButton({
       children: tooltip,
     }
   }
+  const hideTooltip = tooltip.hidden ?? (state !== "collapsed" || isMobile)
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      {/* Keep hidden tooltips out of the dismissal stack, including inside the mobile Sheet. */}
+      {!hideTooltip && (
+        <TooltipContent side="right" align="center" {...tooltip} />
+      )}
     </Tooltip>
   )
 }
