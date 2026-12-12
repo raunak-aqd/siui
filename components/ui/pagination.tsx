@@ -49,7 +49,11 @@ function PaginationLink({
       asChild
       variant={isActive ? "outline" : "ghost"}
       size={size}
-      className={cn(className)}
+      className={cn(
+        "focus-visible:border-transparent aria-disabled:cursor-default aria-disabled:opacity-55 aria-disabled:hover:bg-transparent dark:aria-disabled:hover:bg-transparent",
+        isActive && "border-(--siui-state-indicator) bg-accent font-semibold text-accent-foreground hover:bg-accent dark:border-(--siui-state-indicator) dark:bg-accent dark:hover:bg-accent dark:focus-visible:border-transparent",
+        className
+      )}
     >
       <a
         aria-current={isActive ? "page" : undefined}
@@ -73,7 +77,7 @@ function PaginationPrevious({
       className={cn("ps-1.5!", className)}
       {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
+      <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" className="rtl:rotate-180" />
       <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   )
@@ -92,7 +96,7 @@ function PaginationNext({
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
-      <ChevronRightIcon data-icon="inline-end" className="rtl:rotate-180" />
+      <ChevronRightIcon aria-hidden="true" data-icon="inline-end" className="rtl:rotate-180" />
     </PaginationLink>
   )
 }
