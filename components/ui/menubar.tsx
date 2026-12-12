@@ -13,7 +13,7 @@ const selectedItemClass =
 
 // Also used by submenus, which consumers can place in MenubarPortal.
 const surfaceClass =
-  "z-50 max-h-(--radix-menubar-content-available-height) max-w-(--radix-menubar-content-available-width) origin-[var(--siui-menu-origin,var(--radix-menubar-content-transform-origin))] overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 wrap-anywhere text-popover-foreground ring-1 ring-foreground/10"
+  "z-50 max-h-(--radix-menubar-content-available-height) max-w-(--radix-menubar-content-available-width) origin-[var(--siui-overlay-origin,var(--radix-menubar-content-transform-origin))] overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 wrap-anywhere text-popover-foreground ring-1 ring-foreground/10"
 
 function Menubar({
   className,

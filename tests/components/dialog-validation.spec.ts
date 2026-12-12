@@ -142,8 +142,8 @@ for (const { theme, reducedMotion } of [
       if (reducedMotion === "reduce") {
         expect(timing).toEqual([])
       } else {
-        expect(timing).toContainEqual({ property: "border-right-color", duration: 250 })
-        expect(timing.every(({ property, duration }) => property.endsWith("-color") && duration === 250)).toBe(true)
+        expect(timing).toContainEqual({ property: "border-right-color", duration: 220 })
+        expect(timing.every(({ property, duration }) => property.endsWith("-color") && duration === 220)).toBe(true)
       }
       const [first, early, final] = text
       expect(first.slice(0, 3)).toEqual(["1", "1", "visible"])

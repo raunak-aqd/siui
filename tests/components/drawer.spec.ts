@@ -54,7 +54,7 @@ test("contains keyboard focus, scrolls the packet and keeps the workspace steady
 
   await page.addStyleTag({ content: '[data-slot="drawer-content"][data-state="closed"] { animation-play-state: paused; }' })
   await page.keyboard.press("Escape")
-  await expect(surface).toHaveCSS("animation-duration", "0.2s")
+  await expect(surface).toHaveCSS("animation-duration", "0.18s")
   await expect(surface).toHaveAttribute("inert", "")
   await trigger.evaluate((node) => node.focus())
   await expect(trigger).not.toBeFocused()
@@ -147,8 +147,9 @@ test("settles an incomplete drag with an eased release", async ({ page }) => {
   await expect.poll(() => Date.now() - startedDragging).toBeGreaterThan(100)
   await page.mouse.up()
 
-  await expect(surface).toHaveCSS("transition-duration", "0.22s")
-  await expect(overlay).toHaveCSS("transition-duration", "0.22s")
+  await expect(surface).toHaveCSS("transition-duration", "0.28s")
+  await expect(overlay).toHaveCSS("transition-duration", "0.28s")
+  await expect(surface).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect(surface).toHaveAttribute("data-state", "open")
   await expect.poll(() => surface.evaluate((node) => getComputedStyle(node).transform)).toBe("matrix(1, 0, 0, 1, 0, 0)")
 })

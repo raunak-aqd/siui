@@ -1,4 +1,18 @@
+/* Popover: 180 ms in / 140 ms out with --siui-ease-out both ways. The surface
+   scales from 0.96 around the Radix transform origin, which points at the
+   trigger, and travels a few pixels from its resolved side. */
 @layer components {
+  .siui-popover-motion {
+    /* Radix's arrowless fallback uses physical percentages for start/end.
+       Mirror that alignment for vertical placements in RTL. */
+    --siui-overlay-origin: initial;
+
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="top"][data-align="start"] { --siui-overlay-origin: right bottom; }
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="top"][data-align="end"] { --siui-overlay-origin: left bottom; }
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="bottom"][data-align="start"] { --siui-overlay-origin: right top; }
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="bottom"][data-align="end"] { --siui-overlay-origin: left top; }
+  }
+
   .siui-popover-motion[data-state="closed"] {
     pointer-events: none !important;
     interactivity: inert;
@@ -15,9 +29,11 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .siui-popover-motion {
-      --siui-popover-exit: 200ms;
-      transition: opacity 240ms, translate 240ms, scale 240ms;
-      transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+      --siui-popover-exit: var(--siui-duration-exit-small);
+      transition-property: opacity, translate, scale;
+      transition-duration: var(--siui-duration-fast);
+      transition-timing-function: var(--siui-ease-out);
+      will-change: transform, opacity;
 
       &[data-side="top"] { --siui-popover-y: 6px; }
       &[data-side="bottom"] { --siui-popover-y: -6px; }
@@ -26,16 +42,15 @@
 
       &[data-state="closed"] {
         transition-duration: var(--siui-popover-exit);
-        transition-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
         translate: var(--siui-popover-x, 0px) var(--siui-popover-y, 0px);
-        scale: 0.98;
+        scale: 0.96;
       }
 
       @starting-style {
         &[data-state="open"] {
           opacity: 0;
           translate: var(--siui-popover-x, 0px) var(--siui-popover-y, 0px);
-          scale: 0.98;
+          scale: 0.96;
         }
       }
     }

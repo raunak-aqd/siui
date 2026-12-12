@@ -116,7 +116,7 @@ test("pointer opening animates from the trigger with steady neighbors", async ({
     }
     return { duration: style.transitionDuration, opacity: Number(style.opacity), translate: style.translate }
   })
-  expect(entry.duration).toBe("0.24s, 0.24s")
+  expect(entry.duration).toBe("0.18s")
   expect(entry.opacity).toBeGreaterThan(0)
   expect(entry.opacity).toBeLessThan(1)
   expect(entry.translate).not.toBe("none")
@@ -131,7 +131,8 @@ test("pointer opening animates from the trigger with steady neighbors", async ({
   await page.keyboard.press("Escape")
   await expect(surface).toHaveAttribute("data-state", "closed")
   await expect(surface).toHaveCSS("interactivity", "inert")
-  await expect(surface).toHaveCSS("animation-duration", "0.2s")
+  await expect(surface).toHaveCSS("animation-duration", "0.14s")
+  await expect(surface).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect(surface).toHaveCount(0)
   expect(await landmarks(page)).toEqual(before)
 })

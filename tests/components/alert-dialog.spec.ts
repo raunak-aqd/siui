@@ -61,7 +61,8 @@ test("keeps the draft on Escape and safe activation, then publishes completion o
   await page.mouse.click(5, 5)
   await expect(dialog).toBeVisible()
   await page.keyboard.press("Escape")
-  await expect(scrim).toHaveCSS("animation-duration", "0.2s")
+  await expect(scrim).toHaveCSS("animation-duration", "0.18s")
+  await expect(scrim).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect(trigger).toBeFocused()
   await expect(preview.getByText(note)).toBeVisible()
 

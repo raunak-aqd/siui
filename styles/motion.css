@@ -4,6 +4,15 @@
   initial-value: 0;
 }
 
+/* Overlay timing follows the locked tiers in Design/motion.md:
+   - Anchored overlays (Select, menus, Menubar, Tooltip, Hover Card) enter
+     over 180 ms and exit over 140 ms.
+   - Dialogs enter over 240 ms and exit over 180 ms.
+   - Every enter and exit uses --siui-ease-out.
+   - A Context Menu appears at the pointer without an entrance and fades out
+     over 140 ms. A follow-on tooltip (instant-open) appears and leaves
+     without motion; only a delayed-open tooltip animates. */
+
 @layer components {
   :where(
     [data-slot="dialog-content"],
@@ -21,7 +30,36 @@
     interactivity: inert;
     opacity: 0;
 
-    animation: siui-overlay-exit var(--siui-overlay-exit, 200ms) var(--siui-overlay-exit-ease, ease-in) forwards;
+    animation: siui-overlay-exit var(--siui-overlay-exit, var(--siui-duration-exit-small)) var(--siui-ease-out) forwards;
+  }
+
+  /* Anchored overlays scale from the Radix transform origin, which points at
+     the trigger. Radix's arrowless fallback uses physical percentages for
+     start/end alignment, so mirror vertical placements in RTL. Tooltip keeps
+     Radix's arrow-based origin, which is already physical. */
+  :where(
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="hover-card-content"]
+  )[data-side] {
+    --siui-overlay-origin: initial;
+
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="top"][data-align="start"] { --siui-overlay-origin: right bottom; }
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="top"][data-align="end"] { --siui-overlay-origin: left bottom; }
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="bottom"][data-align="start"] { --siui-overlay-origin: right top; }
+    &:is([dir="rtl"], [dir="rtl"] *):not([dir="ltr"])[data-side="bottom"][data-align="end"] { --siui-overlay-origin: left top; }
+  }
+
+  /* A follow-on tooltip, or one its successor replaced, leaves at once. The
+     wrapper marks it; a fresh keyframe still gives Presence an animationend. */
+  [data-slot="tooltip-content"][data-siui-instant][data-state="closed"] {
+    transition-property: none;
+    animation: siui-overlay-reduced-exit 0.01ms forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -41,7 +79,7 @@
       &[data-state="closed"] {
         /* Start a fresh animation so Presence receives its own animationend
            even when a preference change interrupts a paused or running exit. */
-        animation: siui-overlay-reduced-exit 0.01ms ease-in forwards;
+        animation: siui-overlay-reduced-exit 0.01ms forwards;
       }
     }
   }
@@ -62,25 +100,57 @@
       [data-slot="tooltip-content"],
       [data-slot="hover-card-content"]
     ) {
-      --siui-overlay-enter: 240ms;
-      --siui-overlay-exit: 200ms;
-      --siui-overlay-enter-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
-      --siui-overlay-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+      --siui-overlay-enter: var(--siui-duration-fast);
+      --siui-overlay-exit: var(--siui-duration-exit-small);
 
       transition-property: opacity, scale, --siui-overlay-travel;
       transition-duration: var(--siui-overlay-enter);
-      transition-timing-function: var(--siui-overlay-enter-ease);
+      transition-timing-function: var(--siui-ease-out);
 
       &[data-state="closed"] {
         transition-duration: var(--siui-overlay-exit);
-        transition-timing-function: var(--siui-overlay-exit-ease);
       }
 
       @starting-style {
-        &:is([data-state="open"], [data-state$="-open"]) {
+        &:is([data-state="open"], [data-state="delayed-open"]) {
           opacity: 0;
         }
       }
+    }
+
+    /* Dialog tier: 240 ms in, 180 ms out. */
+    :where([data-slot="dialog-content"], [data-slot="dialog-overlay"]) {
+      --siui-overlay-enter: 240ms;
+      --siui-overlay-exit: var(--siui-duration-exit);
+    }
+
+    /* Promote only the surfaces that scale or travel. Scrims only fade. */
+    :where(
+      [data-slot="dialog-content"],
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="menubar-content"],
+      [data-slot="menubar-sub-content"],
+      [data-slot="tooltip-content"],
+      [data-slot="hover-card-content"]
+    ) {
+      will-change: transform, opacity;
+    }
+
+    /* Constantly used surfaces skip the entrance. A Context Menu appears in
+       place at the pointer and only fades out; a follow-on tooltip appears
+       without motion. */
+    :where([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"]) {
+      will-change: opacity;
+
+      &[data-state="open"] {
+        transition-duration: 0s;
+      }
+    }
+
+    [data-slot="tooltip-content"][data-state="instant-open"] {
+      transition-property: none;
     }
 
     [data-slot="dialog-content"] {
@@ -91,29 +161,22 @@
       }
     }
 
-    /* Scale the inner surface around the origin provided by Radix's positioner. */
+    /* Scale the inner surface around the origin provided by the positioner.
+       Item-aligned Select has no side and fades in place. */
     :where(
+      [data-slot="select-content"],
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="menubar-content"],
       [data-slot="menubar-sub-content"],
-      [data-slot="context-menu-content"],
-      [data-slot="context-menu-sub-content"]
+      [data-slot="tooltip-content"],
+      [data-slot="hover-card-content"]
     )[data-side] {
-      --siui-menu-origin: initial;
-
       &[data-state="closed"] { scale: 0.96; }
 
       @starting-style {
-        &[data-state="open"] { scale: 0.96; }
+        &:is([data-state="open"], [data-state="delayed-open"]) { scale: 0.96; }
       }
-
-      /* Radix's arrowless fallback uses physical percentages for start/end.
-         Mirror that alignment for vertical placements in RTL. */
-      &[dir="rtl"][data-side="top"][data-align="start"] { --siui-menu-origin: right bottom; }
-      &[dir="rtl"][data-side="top"][data-align="end"] { --siui-menu-origin: left bottom; }
-      &[dir="rtl"][data-side="bottom"][data-align="start"] { --siui-menu-origin: right top; }
-      &[dir="rtl"][data-side="bottom"][data-align="end"] { --siui-menu-origin: left top; }
     }
 
     /* A retained focus scope does not run Radix's mount autofocus again.
@@ -126,19 +189,16 @@
     )[data-state="open"] {
       animation-name: siui-overlay-enter;
       animation-duration: 1ms;
-      animation-timing-function: var(--siui-overlay-enter-ease);
+      animation-timing-function: var(--siui-ease-out);
     }
 
-    /* Radix reports the final physical side after collision handling.
-       Item-aligned Select has no side and fades in place. */
+    /* Radix reports the final physical side after collision handling. */
     :where(
       [data-slot="select-content"],
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="menubar-content"],
       [data-slot="menubar-sub-content"],
-      [data-slot="context-menu-content"],
-      [data-slot="context-menu-sub-content"],
       [data-slot="tooltip-content"],
       [data-slot="hover-card-content"]
     )[data-side] {
@@ -150,11 +210,6 @@
       --siui-overlay-x: 0px;
       --siui-overlay-y: 0px;
 
-      /* Travel the distance from the context menu's virtual pointer anchor. */
-      &[data-slot="context-menu-content"] {
-        --siui-overlay-distance: var(--siui-context-menu-offset, 2px);
-      }
-
       &[data-side="top"] { --siui-overlay-y: var(--siui-overlay-distance); }
       &[data-side="bottom"] { --siui-overlay-y: calc(-1 * var(--siui-overlay-distance)); }
       &[data-side="left"] { --siui-overlay-x: var(--siui-overlay-distance); }
@@ -162,7 +217,7 @@
       &[data-state="closed"] { --siui-overlay-travel: 1; }
 
       @starting-style {
-        &:is([data-state="open"], [data-state$="-open"]) {
+        &:is([data-state="open"], [data-state="delayed-open"]) {
           --siui-overlay-travel: 1;
         }
       }
@@ -174,11 +229,9 @@
       :where([data-slot="dialog-header"], [data-slot="dialog-footer"]),
     :where(
       [data-slot="dropdown-menu-content"],
-      [data-slot="dropdown-menu-sub-content"],
-      [data-slot="context-menu-content"],
-      [data-slot="context-menu-sub-content"]
+      [data-slot="dropdown-menu-sub-content"]
     )[data-state="open"] > :where([data-slot$="-menu-group"], [data-slot$="-menu-radio-group"]) {
-      transition: opacity var(--siui-overlay-enter) var(--siui-overlay-enter-ease) var(--siui-group-delay, 0ms);
+      transition: opacity var(--siui-overlay-enter) var(--siui-ease-out) var(--siui-group-delay, 0ms);
 
       &:is(:focus-within, :hover) {
         transition-property: none;
@@ -195,9 +248,7 @@
 
     :where(
       [data-slot="dropdown-menu-content"],
-      [data-slot="dropdown-menu-sub-content"],
-      [data-slot="context-menu-content"],
-      [data-slot="context-menu-sub-content"]
+      [data-slot="dropdown-menu-sub-content"]
     ) {
       > :where([data-slot$="-menu-group"], [data-slot$="-menu-radio-group"]) {
         --siui-group-delay: 20ms;
