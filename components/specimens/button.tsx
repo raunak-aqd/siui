@@ -65,9 +65,9 @@ export default function ButtonSpecimen() {
           />
           <div className="mt-2 flex items-center justify-between gap-3 border-border pt-4 [border-block-start-width:1px]">
             <p role="status" aria-atomic="true" className="min-w-0 flex-1 text-sm text-muted-foreground">
-              <span key={status} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
+              <bdi key={status} lang="en" dir="ltr" className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
                 {status}
-              </span>
+              </bdi>
             </p>
             <Button
               type="submit"

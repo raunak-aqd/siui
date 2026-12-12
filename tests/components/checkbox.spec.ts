@@ -60,15 +60,21 @@ test("selects available evidence by keyboard and announces the current count", a
 });
 
 test.describe("narrow RTL with reduced motion", () => {
-  test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+  test.use({ viewport: { width: 320, height: 812 }, reducedMotion: "reduce" });
 
   test("mirrors checkbox placement and updates from its label without a transition", async ({ page }) => {
     await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click();
+    await page.getByRole("button", { name: "Dark mode" }).click();
     const evidence = page.getByRole("group", { name: "Select evidence documents" });
     const statement = evidence.getByRole("checkbox", { name: "Witness statement" });
     const label = evidence.getByText("Witness statement", { exact: true });
+    const status = page.getByRole("region", { name: "Live preview" }).getByRole("status");
+    const count = status.locator('bdi[lang="en"][dir="ltr"]');
 
+    await expect(page.locator("html")).toContainClass("dark");
     await expect(evidence).toHaveCSS("direction", "rtl");
+    await expect(status).toHaveCSS("direction", "rtl");
+    await expect(count).toHaveText("1 of 2 available selected");
     const checkboxBounds = await statement.boundingBox();
     const labelBounds = await label.boundingBox();
     expect(checkboxBounds!.x).toBeGreaterThan(labelBounds!.x + labelBounds!.width);
@@ -77,9 +83,7 @@ test.describe("narrow RTL with reduced motion", () => {
     await label.click();
     await expect(statement).toBeChecked();
     await expect(evidence.getByRole("checkbox", { name: "Select all available documents" })).toBeChecked();
-    await expect(page.getByRole("region", { name: "Live preview" }).getByRole("status")).toHaveText(
-      "2 of 2 available selected",
-    );
+    await expect(count).toHaveText("2 of 2 available selected");
   });
 });
 

@@ -127,9 +127,9 @@ export default function TableSpecimen() {
       </Table>
 
       <p role="status" aria-atomic="true" className="min-h-16 px-5 py-3 text-sm text-muted-foreground sm:min-h-11 sm:px-6">
-        <span key={feedback} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
+        <bdi key={feedback} lang="en" dir="ltr" className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
           {feedback || `${followed.size} following`}
-        </span>
+        </bdi>
       </p>
     </section>
   )
