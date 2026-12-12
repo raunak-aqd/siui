@@ -1,0 +1,27 @@
+# Component verification
+
+Run the suite from the repository root with pnpm and Google Chrome installed.
+
+```sh
+pnpm install
+pnpm test:e2e
+```
+
+Playwright starts Next.js on `http://127.0.0.1:3197`. Set `PLAYWRIGHT_PORT` to use a different local port or set the base URL to check an already running instance.
+
+```sh
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
+```
+
+```sh
+pnpm test:e2e tests/catalog.spec.ts
+pnpm test:e2e tests/components/tabs.spec.ts
+```
+
+The shared suite opens the directory and each of the ten component pages in light desktop LTR and in dark RTL at 375 CSS pixels with reduced motion. It checks page rendering, inherited direction, horizontal overflow, and full-page axe results against WCAG A and AA tags through 2.2. It verifies that reduced motion disables the directory arrow transition, that the toolbar direction preference persists, and that the directory and adjacent links can be followed with the keyboard.
+
+Open the **Upstream source only** disclosure on the directory to see the vendored files without a live specimen. The shared suite checks keyboard operation and compares the GitHub links with the current `components/ui` inventory. It scans the directory with the disclosure open.
+
+Component specs in `tests/components/<slug>.spec.ts` own the keyboard and state assertions for each interactive specimen. Locate preview controls inside the region named **Live preview** and query portaled controls from `page`. Test open overlays, focus restoration where applicable, and state changes under reduced motion. Playwright retains traces for failures in `test-results/`.
+
+For manual review, repeat the interactions in light and dark appearance. Check focus visibility and announcements with a keyboard and screen reader, confirm popup placement and mixed-direction text in RTL, and exercise open, close, and other animated states with the system motion preference enabled. Axe scans cover the rendered state at the time of each scan.
