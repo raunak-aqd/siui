@@ -1,0 +1,19 @@
+@media (forced-colors: none) {
+  .field:is([data-validation="empty"], [data-validation="format"]) {
+    --validation-color: var(--siui-badge-danger-foreground);
+  }
+
+  .field[data-validation="valid"] {
+    --validation-color: var(--siui-badge-success-foreground);
+  }
+
+  .field[data-validation] {
+    --siui-field-focus: var(--validation-color);
+    border-color: var(--validation-color);
+    box-shadow: 0 0 8px 1px color-mix(in srgb, var(--validation-color) 18%, transparent);
+  }
+
+  .field[data-validation]:is(:focus-visible, :has(> [data-input-group-control]:focus-visible)) {
+    box-shadow: 0 0 8px 1px color-mix(in srgb, var(--validation-color) 36%, transparent);
+  }
+}
