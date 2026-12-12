@@ -195,7 +195,8 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   expect(frames.some(({ count }) => count && count.translateY > 0 && count.translateY < 4)).toBe(true)
   expect(final.count?.translateY).toBe(0)
   expect(final.count?.duration).toContain("0.22s")
-  expect(final.count?.easing).toContain(ease)
+  // The filter name swaps in place on screen, so it uses the ease-in-out token.
+  expect(final.count?.easing).toContain("cubic-bezier(0.645, 0.045, 0.355, 1)")
   // The count rolls its digit down from 3 to 2 while the filter name swaps beside it.
   expect(frames.every(({ roll }) => roll?.text === "2")).toBe(true)
   expect(frames.some(({ roll }) => roll && roll.cells > 2.05 && roll.cells < 2.95)).toBe(true)

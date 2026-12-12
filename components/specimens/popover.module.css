@@ -21,8 +21,9 @@
   .results > :nth-child(4) { --siui-stagger-delay: 60ms; }
   .results > :nth-child(n+5) { --siui-stagger-delay: 80ms; }
 
+  /* A text swap moves on screen, so it uses ease-in-out. */
   .count {
-    transition: translate var(--siui-duration-normal) var(--siui-ease);
+    transition: translate var(--siui-duration-normal) var(--siui-ease-in-out);
   }
 
   .count[data-current="false"],

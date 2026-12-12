@@ -12,8 +12,10 @@ const pressScale =
 // Every Button size is under 40px tall, so a centered ::after extends the hit
 // area to at least 40 x 40 without changing layout. Controls that touch their
 // neighbours (groups, toolbars, input groups, calendar days) turn it off.
+// Attachment action clusters keep the block-axis extension only, so Retry and
+// Remove never overlap.
 const hitArea =
-  "after:absolute after:inset-[min(0px,calc(50%-20px))] in-data-[slot=button-group]:after:hidden in-data-[slot=input-group]:after:hidden in-data-[slot=calendar]:after:hidden in-data-[slot=toggle-group]:after:hidden in-[[role=toolbar]]:after:hidden"
+  "after:absolute after:inset-[min(0px,calc(50%-20px))] in-data-[slot=button-group]:after:hidden in-data-[slot=input-group]:after:hidden in-data-[slot=calendar]:after:hidden in-data-[slot=toggle-group]:after:hidden in-[[role=toolbar]]:after:hidden in-data-[slot=attachment-actions]:after:inset-x-0"
 
 const buttonVariants = cva(
   [
