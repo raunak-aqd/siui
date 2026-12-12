@@ -29,6 +29,8 @@ Component specs in `tests/components/<slug>.spec.ts` own the keyboard and state 
 
 For manual review, repeat the interactions in light and dark appearance. Check focus visibility and announcements with a keyboard and screen reader, confirm popup placement and mixed-direction text in RTL, and exercise open, close, and other animated states with the system motion preference enabled. Axe scans cover the rendered state at the time of each scan.
 
+Use the [component audit](component-audit.md) for revision-specific evidence, reproduction steps, and coverage limits.
+
 ## Motion foundation
 
 Open `/design/motion` to compare the live wrappers with the normal and reduced browser settings. Use the tab-local emulation recipe and the keyboard, layout, and feedback cases in the [Motion guide](../Design/motion.md).
