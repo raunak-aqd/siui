@@ -319,6 +319,66 @@ export const catalog = [
       rtl: "Put the status glyph at inline start and let the action wrap below the message in narrow alerts.",
     },
   },
+  {
+    slug: "bubble",
+    name: "Bubble",
+    group: "Feedback",
+    summary: "Frame short messages, handoff notes, and reactions within a conversation.",
+    guidance: {
+      usage: "Name each author and group consecutive turns from the same person. Attach reactions to the message they acknowledge.",
+      keyboard: "Tab reaches the reaction and note. Enter or Space activates them. Escape closes the note and returns focus to its trigger.",
+      motion: "Ease the reaction fill and icon in place. Show the anchored note and the final reaction state immediately with reduced motion.",
+      rtl: "Place incoming turns at inline start and outgoing turns at inline end. Preserve chronological order and isolate mixed-direction references.",
+    },
+  },
+  {
+    slug: "button-group",
+    name: "Button Group",
+    group: "Actions and inputs",
+    summary: "Group independently reachable actions for a selected item.",
+    guidance: {
+      usage: "Name each group and put frequent actions beside a labeled menu trigger for related commands.",
+      keyboard: "Tab between buttons and activate with Enter or Space. Inside the menu, use arrows to move and Escape to return focus.",
+      motion: "Use local press feedback and reserve space for changing results. Show the result in place with reduced motion.",
+      rtl: "Use logical corners and seams, mirror navigation arrows, and anchor the menu at the trigger’s inline end.",
+    },
+  },
+  {
+    slug: "calendar",
+    name: "Calendar",
+    group: "Actions and inputs",
+    summary: "Browse months and choose an available day from a calendar grid.",
+    guidance: {
+      usage: "Give the calendar a name, explain unavailable dates, and show the selected date in text as well as on the day button.",
+      keyboard: "Tab into the grid. Use arrows to move by day or week, Page Up and Page Down to change months, and Enter or Space to choose.",
+      motion: "Apply focus and selection immediately. Reveal the date readout in its reserved space and show it in place with reduced motion.",
+      rtl: "Mirror the month controls and horizontal day navigation while keeping each date label readable.",
+    },
+  },
+  {
+    slug: "carousel",
+    name: "Carousel",
+    group: "Data display",
+    summary: "Browse an ordered set of evidence pages one at a time.",
+    guidance: {
+      usage: "Label Previous and Next, show the current position, and let the reviewer control when pages advance.",
+      keyboard: "Tab to either paging control. Enter and Space activate it. Use the horizontal arrow keys to page while focus stays in place.",
+      motion: "Reveal each page in its reserved space with a brief eased entrance. Show the new page immediately with reduced motion.",
+      rtl: "Mirror the controls and horizontal arrow keys. Preserve the reading order of exhibit references and source text.",
+    },
+  },
+  {
+    slug: "chart",
+    name: "Chart",
+    group: "Data display",
+    summary: "Compare changes across a series while keeping the exact values available.",
+    guidance: {
+      usage: "Label the axes and series. Pair color with distinct line styles and provide the exact values in a text or table view.",
+      keyboard: "Tab to the plot, use the horizontal arrow keys to inspect weeks, and press Escape to dismiss the tooltip. The exact values are also in the named table.",
+      motion: "Keep data marks in place as the tooltip changes. Show tooltip details immediately with reduced motion.",
+      rtl: "Place the first time period and value axis at inline start, and isolate date abbreviations and numerals.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

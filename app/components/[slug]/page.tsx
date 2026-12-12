@@ -12,8 +12,13 @@ import AttachmentSpecimen from "../../../components/specimens/attachment";
 import AvatarSpecimen from "../../../components/specimens/avatar";
 import BadgeSpecimen from "../../../components/specimens/badge";
 import BreadcrumbSpecimen from "../../../components/specimens/breadcrumb";
+import BubbleSpecimen from "../../../components/specimens/bubble";
+import ButtonGroupSpecimen from "../../../components/specimens/button-group";
 import ButtonSpecimen from "../../../components/specimens/button";
+import CalendarSpecimen from "../../../components/specimens/calendar";
 import CardSpecimen from "../../../components/specimens/card";
+import CarouselSpecimen from "../../../components/specimens/carousel";
+import ChartSpecimen from "../../../components/specimens/chart";
 import CheckboxSpecimen from "../../../components/specimens/checkbox";
 import ComboboxSpecimen from "../../../components/specimens/combobox";
 import DialogSpecimen from "../../../components/specimens/dialog";
@@ -57,6 +62,11 @@ const specimens = {
   attachment: AttachmentSpecimen,
   avatar: AvatarSpecimen,
   alert: AlertSpecimen,
+  bubble: BubbleSpecimen,
+  "button-group": ButtonGroupSpecimen,
+  calendar: CalendarSpecimen,
+  carousel: CarouselSpecimen,
+  chart: ChartSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
