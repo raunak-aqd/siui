@@ -67,6 +67,7 @@ test.describe("narrow RTL with reduced motion", () => {
     await page.getByRole("button", { name: "Dark mode" }).click();
     const evidence = page.getByRole("group", { name: "Select evidence documents" });
     const statement = evidence.getByRole("checkbox", { name: "Witness statement" });
+    const bulk = evidence.getByRole("checkbox", { name: "Select all available documents" });
     const label = evidence.getByText("Witness statement", { exact: true });
     const status = page.getByRole("region", { name: "Live preview" }).getByRole("status");
     const count = status.locator('bdi[lang="en"][dir="ltr"]');
@@ -81,16 +82,17 @@ test.describe("narrow RTL with reduced motion", () => {
     await expect(statement).toHaveCSS("transition-property", "none");
     const check = statement.locator('[data-slot="checkbox-check-icon"]');
     await expect(check).toHaveCSS("transition-property", "none");
+    await expect(bulk.locator('[data-slot="checkbox-mixed-icon"]')).toHaveCSS("transition-property", "none");
     await expect(check.locator(":scope > path")).toHaveCSS("mask-image", "none");
     await label.click();
     await expect(statement).toBeChecked();
     await expect(check).toHaveCSS("opacity", "1");
-    await expect(evidence.getByRole("checkbox", { name: "Select all available documents" })).toBeChecked();
+    await expect(bulk).toBeChecked();
     await expect(count).toHaveText("2 of 2 available selected");
   });
 });
 
-test("draws the check on Space while applying the checked state immediately", async ({ page }) => {
+test("hands off between the mixed dash and the check as keyboard changes apply immediately", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click();
   await page.getByRole("button", { name: "Dark mode" }).click();
@@ -98,6 +100,7 @@ test("draws the check on Space while applying the checked state immediately", as
   const bulk = page.getByRole("checkbox", { name: "Select all available documents" });
   const agreement = page.getByRole("checkbox", { name: "Executed services agreement" });
   const check = bulk.locator('[data-slot="checkbox-check-icon"]');
+  const mixed = bulk.locator('[data-slot="checkbox-mixed-icon"]');
   const draw = check.locator("mask path");
   await expect(agreement.locator("mask path")).toHaveCSS("stroke-dashoffset", "0px");
   await expect(bulk).toHaveAttribute("aria-checked", "mixed");
@@ -105,11 +108,10 @@ test("draws the check on Space while applying the checked state immediately", as
   await bulk.focus();
 
   // Sample the actual transitions at fixed times even if browser frames are slow.
-  await draw.evaluate((path: SVGPathElement) => {
+  await draw.evaluate((path) => {
     path.addEventListener("transitionrun", () => {
-      for (const transition of path.ownerSVGElement!.getAnimations({ subtree: true })) {
+      for (const transition of path.closest('[data-slot="checkbox-indicator"]')!.getAnimations({ subtree: true })) {
         transition.pause();
-        transition.currentTime = 90;
       }
     }, { once: true });
   });
@@ -117,29 +119,65 @@ test("draws the check on Space while applying the checked state immediately", as
 
   await expect(bulk).toHaveAttribute("aria-checked", "true");
   await expect(bulk).toBeFocused();
-  await expect(bulk.locator('[data-slot="checkbox-mixed-icon"]')).toHaveCSS("opacity", "0");
   await expect.poll(() => draw.evaluate((path) => path.getAnimations()[0]?.playState)).toBe("paused");
   const stroke = await check.evaluate((icon) => {
     const path = icon.querySelector("mask path")!;
-    const offset = () => parseFloat(getComputedStyle(path).strokeDashoffset);
-    const early = offset();
-    const rotation = parseFloat(getComputedStyle(icon).rotate);
-    const transitions = icon.getAnimations({ subtree: true });
+    const indicator = icon.parentElement!;
+    const dash = indicator.querySelector('[data-slot="checkbox-mixed-icon"]')!;
+    const transitions = indicator.getAnimations({ subtree: true });
     const duration = path.getAnimations()[0].effect!.getComputedTiming().duration;
-    for (const transition of transitions) transition.currentTime = 165;
-    const late = offset();
+    const dashDuration = dash.getAnimations()[0].effect!.getComputedTiming().duration;
+    const sample = (time: number) => {
+      for (const transition of transitions) transition.currentTime = time;
+      return {
+        offset: parseFloat(getComputedStyle(path).strokeDashoffset),
+        rotation: parseFloat(getComputedStyle(icon).rotate),
+        checkOpacity: parseFloat(getComputedStyle(icon).opacity),
+        dashOpacity: parseFloat(getComputedStyle(dash).opacity),
+      };
+    };
+    const start = sample(32);
+    const early = sample(90);
+    const late = sample(165);
     for (const transition of transitions) transition.finish();
-    return { early, late, rotation, duration };
+    return { start, early, late, duration, dashDuration };
   });
   await expect(check.locator(":scope > path")).toHaveCSS("mask-image", /url\(/);
-  expect(stroke.early).toBeGreaterThan(0.4);
-  expect(stroke.early).toBeLessThan(0.9);
-  expect(stroke.late).toBeGreaterThan(0);
-  expect(stroke.late).toBeLessThan(stroke.early);
-  expect(stroke.rotation).toBeGreaterThan(0);
+  expect(stroke.start.checkOpacity).toBe(0);
+  expect(stroke.start.dashOpacity).toBeGreaterThan(0.2);
+  expect(stroke.start.dashOpacity).toBeLessThan(1);
+  expect(stroke.early.checkOpacity).toBeGreaterThan(0.5);
+  expect(stroke.early.dashOpacity).toBeLessThan(0.1);
+  expect(stroke.early.offset).toBeGreaterThan(0.4);
+  expect(stroke.early.offset).toBeLessThan(0.9);
+  expect(stroke.late.offset).toBeGreaterThan(0);
+  expect(stroke.late.offset).toBeLessThan(stroke.early.offset);
+  expect(stroke.early.rotation).toBeGreaterThan(0);
   expect(stroke.duration).toBe(280);
+  expect(stroke.dashDuration).toBe(200);
   await expect(draw).toHaveCSS("stroke-dashoffset", "0px");
   await expect(check).toHaveCSS("rotate", "0deg");
+
+  await mixed.evaluate((dash) => {
+    dash.addEventListener("transitionrun", () => dash.getAnimations()[0].pause(), { once: true });
+  });
+  await agreement.focus();
+  await page.keyboard.press("Space");
+  await expect(bulk).toHaveAttribute("aria-checked", "mixed");
+  await expect(check).toHaveCSS("opacity", "0");
+  await expect.poll(() => mixed.evaluate((dash) => dash.getAnimations()[0]?.playState)).toBe("paused");
+  const fadeIn = await mixed.evaluate((dash) => {
+    const transition = dash.getAnimations()[0];
+    transition.currentTime = 80;
+    const opacity = parseFloat(getComputedStyle(dash).opacity);
+    const duration = transition.effect!.getComputedTiming().duration;
+    transition.finish();
+    return { opacity, duration };
+  });
+  expect(fadeIn.opacity).toBeGreaterThan(0);
+  expect(fadeIn.opacity).toBeLessThan(1);
+  expect(fadeIn.duration).toBe(200);
+  await expect(mixed).toHaveCSS("opacity", "1");
 });
 
 test("retargets the stroke during rapid pointer clicks with stable control bounds", async ({ page }) => {
@@ -198,6 +236,7 @@ test("shows distinct static mixed and checked glyphs in forced colors", async ({
   await expect(check).toHaveCSS("opacity", "0");
   await expect(bulk).toHaveCSS("transition-property", "none");
   await expect(check).toHaveCSS("transition-property", "none");
+  await expect(mixed).toHaveCSS("transition-property", "none");
   await expect(check.locator(":scope > path")).toHaveCSS("mask-image", "none");
   await bulk.focus();
   await expect(bulk).toHaveCSS("outline-style", "solid");

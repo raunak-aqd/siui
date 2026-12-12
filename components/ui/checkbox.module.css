@@ -30,9 +30,19 @@
     transition: stroke-dashoffset var(--siui-duration-slow) cubic-bezier(0.35, 0, 0.22, 1);
   }
 
+  .mixed {
+    transition: opacity var(--siui-duration-fast) var(--siui-ease);
+  }
+
+  /* Fade the dash early in the draw so it is faint by the time the check reaches its elbow. */
+  .indicator[data-state="checked"] .mixed {
+    transition-timing-function: cubic-bezier(0.12, 0.8, 0.22, 1);
+  }
+
   .indicator[data-state="checked"] .check {
     translate: 0 0;
     rotate: 0deg;
+    transition-delay: 48ms, 0ms, 0ms;
   }
 
   .indicator[data-state="checked"] .draw {
