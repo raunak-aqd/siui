@@ -15,11 +15,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Check, User } from "@/lib/icons";
 
-function portrait(background: string, skin: string, hair: string, cloth: string) {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='${background}'/><path d='M8 64c2-15 12-22 24-22s22 7 24 22z' fill='${cloth}'/><circle cx='32' cy='27' r='12' fill='${skin}'/><path d='M19 26c0-10 6-15 13-15s13 5 13 14c-4-5-8-7-13-7s-9 3-13 8z' fill='${hair}'/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
 // A PNG signature without image data. The browser rejects it, like an expired photo URL.
 const FAILED_PHOTO = "data:image/png;base64,iVBORw0KGgo=";
 
@@ -44,7 +39,7 @@ const people = {
     role: "Lead counsel, Disputes",
     availability: "Available",
     available: true,
-    photo: portrait("#E8E4DA", "#B07A55", "#2B2118", "#3A3A3A"),
+    photo: "/specimens/avatar/priya.jpg",
     photoNote: "Profile photo",
   },
   marcus: {
@@ -75,7 +70,7 @@ const people = {
     role: "Paralegal, Litigation support",
     availability: "Available",
     available: true,
-    photo: portrait("#DADDE2", "#6B4A35", "#151515", "#5B5B5B"),
+    photo: "/specimens/avatar/oluwaseun.jpg",
     photoNote: "Profile photo",
   },
 } satisfies Record<string, Person>;
