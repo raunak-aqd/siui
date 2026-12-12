@@ -41,8 +41,8 @@
   --destructive-foreground: var(--background);
   --border: #E8E8E8;
   --input: #757575;
-  /* Keep at least 3.1:1 on the workspace, gold wash, rail, and muted fill. */
-  --ring: color-mix(in srgb, var(--siui-logo-gold) 61%, var(--siui-ink));
+  --siui-field-border: color-mix(in oklab, var(--input) 75%, transparent);
+  --ring: color-mix(in srgb, var(--siui-logo-gold) 64%, var(--siui-white));
   --sidebar: #F7F7F7;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -89,6 +89,14 @@
   --siui-layer-overlay: 50;
 }
 
+@media (prefers-contrast: more) {
+  :root {
+    --siui-field-border: var(--input);
+    /* Keep at least 3.1:1 on the workspace, gold wash, rail, and muted fill. */
+    --ring: color-mix(in srgb, var(--siui-logo-gold) 61%, var(--siui-ink));
+  }
+}
+
 .dark {
   --background: #181818;
   --foreground: #F5F5F5;
@@ -99,6 +107,7 @@
   --accent: #3A321C;
   --border: #353535;
   --input: #888888;
+  --siui-field-border: color-mix(in oklab, var(--input) 80%, transparent);
   --ring: var(--siui-logo-gold);
   --siui-state-indicator: var(--siui-logo-gold);
   --warning-surface: #303030;
