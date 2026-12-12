@@ -1,0 +1,50 @@
+.viewGroup {
+  flex-direction: row;
+}
+
+@container (width < 26rem) {
+  .viewGroup > button {
+    flex-direction: column;
+  }
+}
+
+@container (width < 14rem) {
+  .matter,
+  .viewGroup {
+    flex-direction: column;
+  }
+
+  .viewGroup > button {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+}
+
+/* Both readings reserve space for their actual wrapped copy. */
+.excerpt[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+/* Keep visibility changes immediate under the guide's reduced-motion reset. */
+.excerpt,
+.excerpt * {
+  transition-property: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-interacted="true"] > .excerpt[aria-hidden="false"] {
+    animation: excerpt-enter var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes excerpt-enter {
+  from {
+    opacity: 0.72;
+    translate: 0 3px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
