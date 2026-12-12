@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,13 @@ export default function InputSpecimen() {
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
           <InputGroup>
-            <InputGroupAddon><FileText aria-hidden="true" /></InputGroupAddon>
+            <InputGroupAddon>
+              {invalid ? (
+                <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-foreground" />
+              ) : (
+                <FileText aria-hidden="true" />
+              )}
+            </InputGroupAddon>
             <InputGroupInput
               ref={input}
               id={`${id}-number`}
@@ -76,16 +83,26 @@ export default function InputSpecimen() {
             {/* Overlapping grid items reserve the height of the longest wrapped message. */}
             <div aria-hidden="true" data-slot="matter-number-feedback" className="grid min-w-0">
               {Object.entries(messages).map(([state, message]) => {
-                const Icon = state === "valid" ? CircleCheck : CircleAlert;
+                const success = state === "valid";
 
                 return (
                   <p
                     key={state}
                     data-feedback={state}
                     data-current={state === feedback}
-                    className="invisible col-start-1 row-start-1 flex min-w-0 items-start gap-2 self-start text-sm font-medium text-foreground opacity-0 data-[current=true]:visible data-[current=true]:opacity-100 motion-safe:translate-y-0.5 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[current=true]:translate-y-0 motion-reduce:transition-none"
+                    className={cn(
+                      "invisible col-start-1 row-start-1 -my-1.5 flex min-w-0 items-start gap-2 self-start rounded-sm border-s-2 px-2.5 py-1.5 text-sm text-foreground opacity-0 data-[current=true]:visible data-[current=true]:opacity-100",
+                      "motion-safe:translate-y-0.5 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[current=true]:translate-y-0 motion-reduce:transition-none",
+                      success
+                        ? "border-transparent"
+                        : "border-foreground/45 bg-muted font-medium forced-colors:border-[CanvasText]",
+                    )}
                   >
-                    <Icon className="mt-0.5 size-4 shrink-0" />
+                    {success && (
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted">
+                        <CircleCheck className="size-4" />
+                      </span>
+                    )}
                     <span className="min-w-0 wrap-anywhere">{message}</span>
                   </p>
                 );

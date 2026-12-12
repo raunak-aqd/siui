@@ -10,6 +10,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   const check = specimen.getByRole("button", { name: "Check format" });
   const feedback = specimen.getByRole("status");
   const group = specimen.locator('[data-slot="input-group"]');
+  const errorIcon = group.locator('[data-slot="field-error-icon"]');
 
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(number).toHaveJSProperty("required", true);
@@ -24,6 +25,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await page.keyboard.press("Space");
   await expect(number).toBeFocused();
   await expect(number).toHaveAttribute("aria-invalid", "true");
+  await expect(errorIcon).toBeVisible();
   await expect(group).toHaveCSS("border-top-style", "dashed");
   await expect(group).toHaveCSS("outline-style", "solid");
   await expect(group).toHaveCSS("outline-width", "2px");
@@ -40,6 +42,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await page.keyboard.type("2");
   await expect(number).toHaveValue("2026-0042");
   await expect(number).not.toHaveAttribute("aria-invalid", "true");
+  await expect(errorIcon).toHaveCount(0);
   await expect(group).toHaveCSS("border-top-style", "solid");
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(feedback).toHaveText("Matter number format is valid.");
@@ -174,6 +177,7 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "opacity, translate, visibility");
     await expect(status).toHaveText("Enter four digits on each side of the hyphen.");
     await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
+    await expect(invalid).toHaveCSS("border-right-width", "2px");
     expect(await geometry()).toEqual(initial);
     await expect(invalid).toHaveCSS("opacity", "1");
     expect(await invalid.evaluate((row) => {
@@ -209,6 +213,7 @@ for (const mode of ["reduce", "no-preference"] as const) {
     expect(await geometry()).toEqual(initial);
     await expect(invalid).toHaveCSS("visibility", "hidden");
     await expect(valid).toHaveCSS("opacity", "1");
+    await expect(valid.locator("svg")).toBeVisible();
     await specimen.getByRole("button", { name: "Reset" }).click();
     await expect(status).toBeEmpty();
     expect(await geometry()).toEqual(initial);
