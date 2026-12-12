@@ -15,7 +15,7 @@ const selectableIds = documents.filter((document) => !document.disabled).map(({ 
 type DocumentId = (typeof documents)[number]["id"];
 
 const checkboxClass =
-  "size-5 border-muted-foreground motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "size-5 border-muted-foreground motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 // Radix exposes the mixed state, but the registry indicator always renders a check.
 const mixedIndicatorClass =

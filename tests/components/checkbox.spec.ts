@@ -54,7 +54,7 @@ test.describe("narrow RTL with reduced motion", () => {
   test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
 
   test("mirrors checkbox placement and updates from its label without a transition", async ({ page }) => {
-    await page.getByRole("button", { name: "RTL", exact: true }).click();
+    await page.getByRole("button", { name: "Right-to-left layout", exact: true }).click();
     const evidence = page.getByRole("group", { name: "Select evidence documents" });
     const statement = evidence.getByRole("checkbox", { name: "Witness statement" });
     const label = evidence.getByText("Witness statement", { exact: true });
