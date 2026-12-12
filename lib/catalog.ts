@@ -799,6 +799,18 @@ export const catalog = [
       rtl: "Align icons and details at inline start and mirror the closed caret.",
     },
   },
+  {
+    slug: "typography",
+    name: "Typeset",
+    group: "Data display",
+    summary: "Give legal notes, clauses, and citations a readable hierarchy with one CSS wrapper.",
+    guidance: {
+      usage: "Wrap semantic HTML or rendered Markdown in typeset. Set the reading width in the layout and match heading levels to the page.",
+      keyboard: "Tab reaches citations. Enter follows the citation to its clause. The return link restores focus to the citation.",
+      motion: "Focus moves immediately and the target highlight eases in over 220 ms. Reduced motion shows the final highlight immediately.",
+      rtl: "Set language and direction on each excerpt. Use logical spacing and isolate mixed-direction references.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

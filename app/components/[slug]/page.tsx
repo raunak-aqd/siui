@@ -69,6 +69,7 @@ import ToggleGroupSpecimen from "../../../components/specimens/toggle-group";
 import ToggleSpecimen from "../../../components/specimens/toggle";
 import TooltipSpecimen from "../../../components/specimens/tooltip";
 import TraceSpecimen from "../../../components/specimens/trace";
+import TypographySpecimen from "../../../components/specimens/typography";
 import { catalog, componentHref, type ComponentSlug } from "../../../lib/catalog";
 
 const specimens = {
@@ -137,6 +138,7 @@ const specimens = {
   toggle: ToggleSpecimen,
   "toggle-group": ToggleGroupSpecimen,
   trace: TraceSpecimen,
+  typography: TypographySpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
