@@ -33,6 +33,33 @@ test.describe("mobile guide", () => {
     await expect(open).toBeFocused();
     await expect(page.getByRole("heading", { name: "Typography", level: 1 })).toBeVisible();
   });
+
+  test("restores focus inside the sidebar when reopening interrupts its exit", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/design/overview");
+    const open = page.getByRole("button", { name: "Open sidebar" });
+    const sidebar = page.locator('[data-slot="sidebar"][data-mobile="true"]');
+    // Leave the exit running long enough for the browser to blur the inert panel.
+    const exit = await page.addStyleTag({
+      content: '[data-slot="sidebar"][data-mobile="true"][data-state="closed"] { animation-duration: 10s; }',
+    });
+
+    await open.tap();
+    await expect(sidebar.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(sidebar).toHaveAttribute("data-state", "closed");
+    await expect(sidebar.locator(":focus")).toHaveCount(0);
+    await page.keyboard.press("Control+b");
+    await expect(sidebar).toHaveAttribute("data-state", "open");
+    await expect.poll(() => sidebar.evaluate((panel) => panel.contains(document.activeElement))).toBe(true);
+    await exit.evaluate((style) => style.parentNode?.removeChild(style));
+
+    await page.keyboard.press("Tab");
+    await expect(sidebar.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(sidebar).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
 });
 
 test("collapses and reopens the desktop rail by keyboard", async ({ page }) => {

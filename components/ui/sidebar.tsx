@@ -155,13 +155,29 @@ function Sidebar({
   className,
   children,
   dir,
+  onMobileCloseAutoFocus,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
+  onMobileCloseAutoFocus?: React.ComponentProps<typeof SheetContent>["onCloseAutoFocus"]
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const mobileContent = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    if (!isMobile || !openMobile || collapsible === "none") return
+
+    // An interrupted exit can reuse the focus scope after the inert panel blurred.
+    const frame = requestAnimationFrame(() => {
+      const content = mobileContent.current
+      if (content?.dataset.state === "open" && !content.contains(content.ownerDocument.activeElement)) {
+        content.focus({ preventScroll: true })
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [collapsible, isMobile, openMobile])
 
   if (collapsible === "none") {
     return (
@@ -182,7 +198,9 @@ function Sidebar({
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
+          ref={mobileContent}
           dir={dir}
+          onCloseAutoFocus={onMobileCloseAutoFocus}
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
