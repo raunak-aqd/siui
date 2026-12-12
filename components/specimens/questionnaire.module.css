@@ -1,0 +1,93 @@
+.segment {
+  block-size: 0.25rem;
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background-color: var(--border);
+}
+
+.segment[data-reached="true"] {
+  background-color: var(--siui-state-indicator);
+}
+
+.steps {
+  display: grid;
+}
+
+.steps > fieldset {
+  grid-area: 1 / 1;
+}
+
+.description {
+  margin-block-start: -0.25rem;
+}
+
+.error {
+  display: flex;
+  gap: 0.375rem;
+  align-items: flex-start;
+  margin-block-start: 0;
+}
+
+.actions {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 1rem;
+}
+
+@layer base {
+  .steps > fieldset[hidden] {
+    /* Inactive steps stay inert and reserve their actual wrapped size. */
+    display: flex !important;
+    opacity: 0;
+  }
+
+  .error[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+
+  .actions > button[hidden] {
+    /* Next and Save intake share the width of the longer action. */
+    display: inline-flex !important;
+    opacity: 0;
+  }
+}
+
+.receipt {
+  display: grid;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.receipt > * {
+  grid-area: 1 / 1;
+}
+
+.reserve,
+.saved {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.reserve {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    transition: background-color var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+
+  .steps[data-navigated="true"] > [data-active] .description,
+  .error:not([hidden]),
+  .saved {
+    animation: appear var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0.72;
+    translate: 0 3px;
+  }
+}
