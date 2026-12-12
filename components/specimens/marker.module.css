@@ -32,6 +32,10 @@
   background: var(--siui-action-pressed);
 }
 
+.citation[aria-pressed="true"]:focus-visible {
+  border-color: transparent;
+}
+
 .citation[aria-pressed="false"] .check {
   opacity: 0;
 }

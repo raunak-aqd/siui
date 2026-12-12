@@ -129,7 +129,7 @@ export default function MessageSpecimen() {
               variant="ghost"
               aria-label="Save message"
               aria-pressed={saved}
-              className={actionClass}
+              className={`${actionClass} focus-visible:border-transparent`}
               onClick={() => setSaveState((current) => current === "saved" ? "removed" : "saved")}
             >
               <IconTransition active={saved} inactiveIcon={<Bookmark />} activeIcon={<Bookmark weight="fill" />} />
