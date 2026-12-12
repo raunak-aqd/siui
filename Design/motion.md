@@ -44,7 +44,7 @@ Measure the budget from the start of the visual transition. Request time follows
 
 Show a red **Error** label with a warning glyph and a specific correction for a missing or malformed value. Show a green **Valid format** label with a check glyph once the format is verified. Use the danger and success Badge foreground and surface pairs. After the first check, update the visible result in its reserved space as the user edits. Clear it on Reset and announce changes through one status region. Associate errors with their field, preserve the value, and focus the field after an invalid submission. [Input specimen](/components/input) · [Validation feedback](/design/motion)
 
-In the Input specimen, replay either error to see a soft red glow peak and fade around the field group over 220 ms. The gold focus cue stays tied to keyboard focus. Keep the field outline, caret, message, and surrounding controls steady. With reduced motion, show feedback in place immediately. In forced colors, keep the label, glyph, and distinct invalid field boundary visible in system colors.
+Match the border and halo to the current result. Use a dashed red border for errors and a solid green border for valid formats. Keep a subtle halo in the same tone after blur, and strengthen it with a thicker outline for keyboard focus. Unchecked fields use the default border and gold focus cue. In the Input specimen, replay either error to see a brief red pulse over the current halo. With reduced motion, apply the final treatment immediately. In forced colors, preserve the system focus outline, dashed error border, label, and glyph.
 
 ## Text state changes
 

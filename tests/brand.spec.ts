@@ -337,7 +337,7 @@ test("uses the lighter resting border across the light Input specimen", async ({
   await expect(number).toHaveAttribute("aria-invalid", "true");
   await number.press("Tab");
   await expect(group).toHaveCSS("border-top-style", "dashed");
-  await expect(group).toHaveCSS("border-top-color", ink);
+  await expect(group).toHaveCSS("border-top-color", "rgb(161, 34, 39)");
 });
 
 for (const mode of ["light", "dark"] as const) {

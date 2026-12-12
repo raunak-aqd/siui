@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { CaretDown, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
 
 import styles from "./text-reveal.module.css"
+import validationStyles from "./validation-field.module.css"
 
 function SpecimenLink({ slug, children }: { slug: string; children: ReactNode }) {
   return (
@@ -141,6 +142,8 @@ function FeedbackPattern() {
         <Input
           ref={field}
           id={`${id}-reference`}
+          className={validationStyles.field}
+          data-validation={result ?? undefined}
           dir="ltr"
           required
           aria-invalid={invalid}

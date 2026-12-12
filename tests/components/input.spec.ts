@@ -1,6 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const halo = / 0px 0px 8px 1px$/;
+
+async function expectValidationHalo(field: Locator, color: string, strength: number) {
+  const shadow = await field.evaluate((element, { color, strength }) => {
+    const sample = document.createElement("span");
+    sample.hidden = true;
+    sample.style.boxShadow = `0 0 8px 1px color-mix(in srgb, ${color} ${strength}%, transparent)`;
+    element.append(sample);
+    const computed = getComputedStyle(sample).boxShadow;
+    sample.remove();
+    return computed;
+  }, { color, strength });
+  await expect(field).toHaveCSS("box-shadow", shadow);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/components/input");
@@ -17,11 +30,13 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
 
   await expect(group).toHaveCSS("transition-property", "box-shadow");
   await expect(group).toHaveCSS("box-shadow", "none");
+  const restingBorder = await group.evaluate((field) => getComputedStyle(field).borderTopColor);
 
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(number).toHaveJSProperty("required", true);
   await expect(number).not.toHaveAttribute("aria-invalid", "true");
   await number.focus();
+  const uncheckedOutline = await group.evaluate((field) => getComputedStyle(field).outlineColor);
   await page.keyboard.press("Enter");
   await expect(feedback).toHaveCount(1);
   await expect(feedback).toHaveText("Error. Enter a matter number.");
@@ -40,7 +55,9 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(group).toHaveCSS("outline-style", "solid");
   await expect(group).toHaveCSS("outline-width", "2px");
   await expect(group).toHaveCSS("outline-offset", "-1px");
-  await expect(group).toHaveCSS("box-shadow", halo);
+  await expect(group).toHaveCSS("border-top-color", "rgb(161, 34, 39)");
+  await expect(group).toHaveCSS("outline-color", "rgb(161, 34, 39)");
+  await expectValidationHalo(group, "#A12227", 36);
   await expect(number).toHaveCSS("border-top-width", "0px");
   await expect(number).toHaveCSS("outline-style", "none");
   await expect(number).toHaveCSS("box-shadow", "none");
@@ -58,6 +75,9 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(activeResult.getByText("Valid format", { exact: true })).toBeVisible();
   await expect(activeResult).toHaveCSS("color", "rgb(33, 99, 63)");
   await expect(activeResult).toHaveCSS("background-color", "rgb(231, 245, 236)");
+  await expect(group).toHaveCSS("border-top-color", "rgb(33, 99, 63)");
+  await expect(group).toHaveCSS("outline-color", "rgb(33, 99, 63)");
+  await expectValidationHalo(group, "#21633F", 36);
 
   await page.keyboard.press("Backspace");
   await expect(number).toHaveAttribute("aria-invalid", "true");
@@ -72,6 +92,11 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(feedback).toBeEmpty();
   await expect(activeResult).toHaveCount(0);
+  await expect(group).not.toHaveAttribute("data-validation");
+  await expect(group).toHaveCSS("outline-color", uncheckedOutline);
+  await number.press("Tab");
+  await expect(group).toHaveCSS("border-top-color", restingBorder);
+  await expect(group).toHaveCSS("box-shadow", "none");
   await number.fill("2026-0042");
   await expect(feedback).toBeEmpty();
   await number.press("Enter");
@@ -80,7 +105,8 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(check).toBeFocused();
   await expect(group).toHaveCSS("outline-style", "none");
   await expect(group).toHaveCSS("transition-duration", "0.22s");
-  await expect(group).toHaveCSS("box-shadow", "none");
+  await expect(group).toHaveCSS("border-top-color", "rgb(33, 99, 63)");
+  await expectValidationHalo(group, "#21633F", 18);
   await expect(activeResult.getByText("Valid format", { exact: true })).toBeVisible();
 });
 
@@ -198,7 +224,8 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await number.fill("invalid");
     await number.press("Enter");
     await expect(number).toBeFocused();
-    await expect(group).toHaveCSS("box-shadow", halo);
+    await expect(group).toHaveCSS("border-top-color", "rgb(255, 173, 168)");
+    await expectValidationHalo(group, "#FFADA8", 36);
     await expect(group).toHaveCSS("transition-property", mode === "reduce" ? "none" : "box-shadow");
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "translate");
     if (mode === "no-preference") {
@@ -256,6 +283,7 @@ for (const mode of ["reduce", "no-preference"] as const) {
       });
       await number.fill(value);
       await expect(status).toHaveText(message);
+      await expect(group).toHaveCSS("border-top-color", incoming === valid ? "rgb(136, 212, 166)" : "rgb(255, 173, 168)");
       const samples = await swap.jsonValue();
       expect(samples).toHaveLength(1);
       const [sample] = samples;
@@ -280,6 +308,7 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await expect(valid).toHaveCSS("color", "rgb(136, 212, 166)");
     await expect(valid).toHaveCSS("background-color", "rgb(25, 54, 40)");
     await expect(valid.locator("svg")).toBeVisible();
+    await expectValidationHalo(group, "#88D4A6", 36);
     await specimen.getByRole("button", { name: "Reset" }).click();
     await expect(status).toBeEmpty();
     expect(await geometry()).toEqual(initial);
@@ -323,6 +352,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     const specimen = page.getByRole("region", { name: "Matter number entry" });
     const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
     const status = specimen.getByRole("status");
+    const group = specimen.locator('[data-slot="input-group"]');
     const glow = specimen.locator('[data-slot="field-error-glow"]');
     const result = specimen.locator('[data-slot="validation-feedback"] [data-current="true"]');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -369,6 +399,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       });
       await expect(result.getByText("Error", { exact: true })).toBeVisible();
       await expect(result.getByText(message, { exact: true })).toBeVisible();
+      await expect(group).toHaveCSS("border-top-color", "rgb(161, 34, 39)");
+      await expectValidationHalo(group, "#A12227", 18);
       expect(await geometry()).toEqual(before);
     }
     await previousGlow?.dispose();
