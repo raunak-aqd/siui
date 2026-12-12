@@ -1,3 +1,5 @@
+import { catalog } from "../../lib/catalog"
+
 export const foundations = [
   { slug: "overview", title: "Overview", description: "How navigation, work surfaces, and workflow states fit together." },
   { slug: "colors", title: "Colors", description: "Ink-and-gold actions and switches, blue field focus, and neutral states." },
@@ -11,18 +13,7 @@ export const foundations = [
   { slug: "layers", title: "Layers", description: "Stacking order for work surfaces, navigation, and portalled UI." },
 ] as const
 
-export const componentPages = [
-  { slug: "button", title: "Button" },
-  { slug: "input", title: "Input" },
-  { slug: "checkbox", title: "Checkbox" },
-  { slug: "switch", title: "Switch" },
-  { slug: "select", title: "Select" },
-  { slug: "tabs", title: "Tabs" },
-  { slug: "dialog", title: "Dialog" },
-  { slug: "dropdown-menu", title: "Dropdown Menu" },
-  { slug: "tooltip", title: "Tooltip" },
-  { slug: "table", title: "Table" },
-] as const
+export const componentPages = catalog.map(({ slug, name }) => ({ slug, title: name }))
 
 export const guideGroups = [
   { title: "Foundations", items: foundations.map((item) => ({ ...item, href: `/design/${item.slug}` })) },

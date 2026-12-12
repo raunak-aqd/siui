@@ -4,15 +4,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 
+import AccordionSpecimen from "../../../components/specimens/accordion";
+import AlertDialogSpecimen from "../../../components/specimens/alert-dialog";
+import BadgeSpecimen from "../../../components/specimens/badge";
 import ButtonSpecimen from "../../../components/specimens/button";
+import CardSpecimen from "../../../components/specimens/card";
 import CheckboxSpecimen from "../../../components/specimens/checkbox";
+import ComboboxSpecimen from "../../../components/specimens/combobox";
 import DialogSpecimen from "../../../components/specimens/dialog";
 import DropdownMenuSpecimen from "../../../components/specimens/dropdown-menu";
 import InputSpecimen from "../../../components/specimens/input";
+import PopoverSpecimen from "../../../components/specimens/popover";
+import RadioGroupSpecimen from "../../../components/specimens/radio-group";
 import SelectSpecimen from "../../../components/specimens/select";
+import SheetSpecimen from "../../../components/specimens/sheet";
+import SonnerSpecimen from "../../../components/specimens/sonner";
 import SwitchSpecimen from "../../../components/specimens/switch";
 import TableSpecimen from "../../../components/specimens/table";
 import TabsSpecimen from "../../../components/specimens/tabs";
+import TextareaSpecimen from "../../../components/specimens/textarea";
 import TooltipSpecimen from "../../../components/specimens/tooltip";
 import { catalog, componentHref, type ComponentSlug } from "../../../lib/catalog";
 
@@ -27,6 +37,16 @@ const specimens = {
   "dropdown-menu": DropdownMenuSpecimen,
   tooltip: TooltipSpecimen,
   table: TableSpecimen,
+  badge: BadgeSpecimen,
+  card: CardSpecimen,
+  textarea: TextareaSpecimen,
+  "radio-group": RadioGroupSpecimen,
+  popover: PopoverSpecimen,
+  sheet: SheetSpecimen,
+  "alert-dialog": AlertDialogSpecimen,
+  accordion: AccordionSpecimen,
+  combobox: ComboboxSpecimen,
+  sonner: SonnerSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
