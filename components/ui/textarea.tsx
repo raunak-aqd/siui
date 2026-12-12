@@ -11,7 +11,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
         data-slot="textarea"
         className={cn(
           textFieldClassName,
-          "block field-sizing-content min-h-20 py-2.5",
+          "block field-sizing-content min-h-20 max-w-full resize-y overflow-auto py-2.5 [animation-duration:250ms]!",
           className
         )}
         {...props}
