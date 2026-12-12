@@ -307,6 +307,18 @@ export const catalog = [
       rtl: "Put badges at inline end and keep grouped avatars in logical order. Isolate mixed-direction names.",
     },
   },
+  {
+    slug: "alert",
+    name: "Alert",
+    group: "Feedback",
+    summary: "Call attention to a deadline, risk, or change with a clear next step.",
+    guidance: {
+      usage: "Use a visible title and concise action. Use a polite status for routine updates and an alert for urgent changes that arrive after load.",
+      keyboard: "Static text stays out of the tab order. Tab reaches the named action, and Enter or Space activates it.",
+      motion: "Keep the new text fully readable as the alert enters. With reduced motion, show it immediately in its reserved space.",
+      rtl: "Put the status glyph at inline start and let the action wrap below the message in narrow alerts.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

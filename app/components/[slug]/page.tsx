@@ -6,6 +6,7 @@ import type { ComponentType } from "react";
 
 import AccordionSpecimen from "../../../components/specimens/accordion";
 import AlertDialogSpecimen from "../../../components/specimens/alert-dialog";
+import AlertSpecimen from "../../../components/specimens/alert";
 import AspectRatioSpecimen from "../../../components/specimens/aspect-ratio";
 import AttachmentSpecimen from "../../../components/specimens/attachment";
 import AvatarSpecimen from "../../../components/specimens/avatar";
@@ -55,6 +56,7 @@ const specimens = {
   breadcrumb: BreadcrumbSpecimen,
   attachment: AttachmentSpecimen,
   avatar: AvatarSpecimen,
+  alert: AlertSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
