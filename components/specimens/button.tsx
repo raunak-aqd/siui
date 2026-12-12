@@ -80,7 +80,6 @@ export default function ButtonSpecimen() {
               <span data-icon="inline-start" aria-hidden="true" className="grid size-4 place-items-center">
                 <IconTransition
                   active={isSaved}
-                  scaleOnSwap
                   inactiveIcon={phase === "idle" ? <BookmarkIcon /> : (
                     <span className="block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
                       <Spinner style={{ animationPlayState: isSaved ? "paused" : undefined }} />

@@ -6,8 +6,6 @@ type IconTransitionProps = {
   active: boolean
   inactiveIcon: ReactElement
   activeIcon: ReactElement
-  /** @deprecated Every swap now scales from 0.8. Kept so existing callers still compile. */
-  scaleOnSwap?: boolean
 }
 
 export function IconTransition({ active, inactiveIcon, activeIcon }: IconTransitionProps) {
