@@ -679,6 +679,66 @@ export const catalog = [
       rtl: "Align questions, choices, and actions to the reading direction and isolate mixed-direction matter references.",
     },
   },
+  {
+    slug: "resizable",
+    name: "Resizable",
+    group: "Data display",
+    summary: "Adjust the space between related panes while keeping both in view.",
+    guidance: {
+      usage: "Pair a document with its notes. Give each pane a readable minimum and stack them when space is tight.",
+      keyboard: "Tab to the named divider. Use Left and Right for side-by-side panes or Up and Down for stacked panes. Home and End move to the limits.",
+      motion: "Resize directly with the pointer or keys. Ease the divider’s color feedback in place and apply it immediately with reduced motion.",
+      rtl: "Mirror side-by-side panes and let arrow keys move the divider in their physical direction. Preserve the order of stacked panes.",
+    },
+  },
+  {
+    slug: "scroll-area",
+    name: "Scroll Area",
+    group: "Navigation and overlays",
+    summary: "Browse long content in a bounded pane while surrounding context stays in place.",
+    guidance: {
+      usage: "Give the pane a visible name and keep persistent context, such as deadlines, outside it.",
+      keyboard: "Tab into the pane. Use arrows or Page Up and Page Down to scroll, and Home or End to reach either edge.",
+      motion: "Ease the focus halo and scrollbar color. Show both immediately with reduced motion.",
+      rtl: "Place the vertical scrollbar at inline end and preserve the content’s reading order.",
+    },
+  },
+  {
+    slug: "separator",
+    name: "Separator",
+    group: "Data display",
+    summary: "Group related details and mark a meaningful boundary in a record.",
+    guidance: {
+      usage: "Use decorative lines between details. Set decorative to false for a rule that communicates a content boundary.",
+      keyboard: "Tab moves directly between nearby controls. Static separators have no keyboard commands.",
+      motion: "Keep separators stationary. Reserve space for adjacent feedback and show it in place with reduced motion.",
+      rtl: "Lay out metadata in reading order and let labels wrap beside the vertical rule.",
+    },
+  },
+  {
+    slug: "sidebar",
+    name: "Sidebar",
+    group: "Navigation and overlays",
+    summary: "Keep workspace destinations within reach as users move between legal work queues.",
+    guidance: {
+      usage: "Group destinations, mark the current view, and provide a named toggle. Use an icon rail on desktop and a dismissible panel on narrow screens.",
+      keyboard: "Tab reaches the toggle and destinations. Control+B or Command+B toggles this specimen while focus is inside. Escape closes the panel and returns focus.",
+      motion: "Ease the rail and panel movement within their intended areas. Show final states immediately with reduced motion.",
+      rtl: "Place the rail and panel at inline start, open collapsed tooltips toward the workspace, and isolate case identifiers.",
+    },
+  },
+  {
+    slug: "skeleton",
+    name: "Skeleton",
+    group: "Feedback",
+    summary: "Reserve the shape and space of content while it loads.",
+    guidance: {
+      usage: "Match placeholders to the loaded view. Mark the affected region busy and place the loading status outside it.",
+      keyboard: "Keep focus on the initiating control. Loaded actions join the tab order when ready.",
+      motion: "Sweep a soft highlight across placeholders and keep the content footprint steady. Use static placeholders with reduced motion.",
+      rtl: "Align skeleton pieces to the same logical edges as the final content.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

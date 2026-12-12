@@ -51,8 +51,13 @@ import PopoverSpecimen from "../../../components/specimens/popover";
 import ProgressSpecimen from "../../../components/specimens/progress";
 import QuestionnaireSpecimen from "../../../components/specimens/questionnaire";
 import RadioGroupSpecimen from "../../../components/specimens/radio-group";
+import ResizableSpecimen from "../../../components/specimens/resizable";
+import ScrollAreaSpecimen from "../../../components/specimens/scroll-area";
 import SelectSpecimen from "../../../components/specimens/select";
+import SeparatorSpecimen from "../../../components/specimens/separator";
 import SheetSpecimen from "../../../components/specimens/sheet";
+import SidebarSpecimen from "../../../components/specimens/sidebar";
+import SkeletonSpecimen from "../../../components/specimens/skeleton";
 import SonnerSpecimen from "../../../components/specimens/sonner";
 import SwitchSpecimen from "../../../components/specimens/switch";
 import TableSpecimen from "../../../components/specimens/table";
@@ -117,6 +122,11 @@ const specimens = {
   pagination: PaginationSpecimen,
   progress: ProgressSpecimen,
   questionnaire: QuestionnaireSpecimen,
+  resizable: ResizableSpecimen,
+  "scroll-area": ScrollAreaSpecimen,
+  separator: SeparatorSpecimen,
+  sidebar: SidebarSpecimen,
+  skeleton: SkeletonSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
