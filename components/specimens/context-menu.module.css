@@ -1,0 +1,14 @@
+.status[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status {
+    transition: translate var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .status[aria-hidden="true"] {
+    transition: none;
+    translate: 0 2px;
+  }
+}
