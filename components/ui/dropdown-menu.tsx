@@ -3,13 +3,21 @@
 import * as React from "react"
 import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { useRetainedOverlayFocus } from "@/components/ui/dialog"
 import { CheckIcon, ChevronRightIcon, MinusIcon } from "@/lib/icons"
 
+const DropdownMenuModalContext = React.createContext(true)
+
 function DropdownMenu({
+  modal = true,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  return (
+    <DropdownMenuModalContext value={modal}>
+      <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
+    </DropdownMenuModalContext>
+  )
 }
 
 function DropdownMenuPortal({
@@ -33,6 +41,7 @@ function DropdownMenuTrigger({
 
 function DropdownMenuContent({
   className,
+  ref,
   onFocus,
   onAnimationStart,
   onInteractOutside,
@@ -42,9 +51,12 @@ function DropdownMenuContent({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   const focusHandlers = useRetainedOverlayFocus(onFocus, onAnimationStart, undefined, onInteractOutside)
 
+  const contentRef = useInertOverlayBackground(ref, React.useContext(DropdownMenuModalContext))
+
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        ref={contentRef}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
