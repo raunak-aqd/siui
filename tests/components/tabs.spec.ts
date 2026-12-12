@@ -85,7 +85,7 @@ test("announces reversible review feedback and retains it between panels", async
   await expect(workspace.getByRole("tabpanel")).not.toContainText("Liability cap marked reviewed")
 })
 
-test("retargets one underline from its current position during rapid pointer selection", async ({ page }) => {
+test("reverses one underline from its current position during rapid pointer selection", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/components/tabs")
   const list = page.getByRole("tablist", { name: "Matter panels" })
@@ -98,7 +98,7 @@ test("retargets one underline from its current position during rapid pointer sel
 
   const motion = await list.evaluate(async (element) => {
     const line = element.querySelector('[data-slot="tabs-indicator"]')!
-    const [overview, review, activity] = element.querySelectorAll('[role="tab"]')
+    const [overview, , activity] = element.querySelectorAll('[role="tab"]')
     const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     const select = (tab: Element) => tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
     const left = () => line.getBoundingClientRect().left
@@ -120,10 +120,10 @@ test("retargets one underline from its current position during rapid pointer sel
     const midFlight = left()
     const timing = getComputedStyle(line)
     const { transitionDuration, transitionTimingFunction } = timing
-    select(review)
+    select(overview)
     await frame()
     const retargeted = transformTransition()
-    // The first sampled frame can already include travel toward Review.
+    // The first sampled frame can already include travel back toward Overview.
     retargeted.pause()
     retargeted.currentTime = 0
     const retargetStart = left()
@@ -133,7 +133,7 @@ test("retargets one underline from its current position during rapid pointer sel
       replacedTransition: retargeted !== travel,
       activityX: activity.getBoundingClientRect().left,
       overviewSelected: overview.getAttribute("aria-selected"),
-      reviewSelected: review.getAttribute("aria-selected"),
+      activitySelected: activity.getAttribute("aria-selected"),
     }
   })
   expect(motion.midFlight).toBeGreaterThan(motion.start + 1)
@@ -141,10 +141,14 @@ test("retargets one underline from its current position during rapid pointer sel
   expect(motion.replacedTransition).toBe(true)
   expect(Math.abs(motion.retargetStart - motion.midFlight)).toBeLessThan(1)
   expect(motion.transitionDuration).toBe("0.22s, 0.22s")
-  expect(motion.transitionTimingFunction).toBe("cubic-bezier(0.2, 0.7, 0.3, 1), cubic-bezier(0.2, 0.7, 0.3, 1)")
-  expect(motion.overviewSelected).toBe("false")
-  expect(motion.reviewSelected).toBe("true")
-  await expect(page.getByRole("tabpanel", { name: "Review" })).toBeVisible()
+  expect(motion.transitionTimingFunction).toBe("cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1)")
+  expect(motion.overviewSelected).toBe("true")
+  expect(motion.activitySelected).toBe("false")
+  await expect(page.getByRole("tabpanel", { name: "Overview" })).toBeVisible()
+  await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
+
+  await list.getByRole("tab", { name: "Activity" }).click()
+  await expect(page.getByRole("tabpanel", { name: "Activity" })).toBeVisible()
   await expect.poll(() => indicatorAlignmentError(list)).toBeLessThan(0.5)
 })
 

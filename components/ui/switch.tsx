@@ -26,7 +26,7 @@ function Switch({
         "data-[tone=blue]:[--switch-on:var(--siui-switch-blue,var(--foreground))] data-[tone=ink]:[--switch-on:var(--siui-switch-ink,var(--siui-ink,#171717))]",
         "after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2",
         "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:ring-3 focus-visible:ring-ring/50 group-has-[:focus-visible]/field-label:ring-0 aria-invalid:inset-ring-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        "transition-[background-color] duration-(--siui-duration-normal) ease-siui motion-reduce:transition-none",
+        "transition-[background-color] duration-(--siui-duration-normal) ease-siui-in-out motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -36,7 +36,7 @@ function Switch({
         className={cn(
           "pointer-events-none absolute start-[2px] top-[2px] size-(--switch-thumb-size) rounded-full bg-[var(--siui-switch-thumb,var(--background))] data-checked:start-[calc(100%-var(--switch-thumb-size)-2px)]",
           "group-data-[tone=default]/switch:data-checked:bg-[color:var(--siui-action-foreground,#FCD218)]",
-          "transition-[inset-inline-start,background-color] duration-(--siui-duration-normal) ease-siui motion-reduce:transition-none"
+          "transition-[inset-inline-start,background-color] duration-(--siui-duration-normal) ease-siui-in-out motion-reduce:transition-none"
         )}
       />
     </SwitchPrimitive.Root>

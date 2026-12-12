@@ -141,12 +141,13 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   const label = panel.getByText("Open matters only", { exact: true })
   const matters = preview.getByRole("list", { name: "Matters" })
   const ease = "cubic-bezier(0.2, 0.7, 0.3, 1)"
+  const caretEase = "cubic-bezier(0.4, 0, 0.2, 1)"
 
   await trigger.scrollIntoViewIfNeeded()
   const triggerBox = await trigger.boundingBox()
   const opening = await clickAndSample(page, trigger)
   expect(opening.some(({ caret }) => caret && caret.rotate > 0 && caret.rotate < 180)).toBe(true)
-  expect(opening.at(-1)?.caret).toMatchObject({ rotate: 180, duration: "0.22s", easing: ease })
+  expect(opening.at(-1)?.caret).toMatchObject({ rotate: 180, duration: "0.22s", easing: caretEase })
   expect(await trigger.boundingBox()).toEqual(triggerBox)
 
   const frames = await clickAndSample(page, label)
@@ -187,7 +188,7 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
 
   const closing = await clickAndSample(page, trigger)
   expect(closing.some(({ caret }) => caret && caret.rotate > 0 && caret.rotate < 180)).toBe(true)
-  expect(closing.at(-1)?.caret?.rotate).toBe(0)
+  expect(closing.at(-1)?.caret).toMatchObject({ rotate: 0, duration: "0.22s", easing: caretEase })
   await expect(trigger).toBeFocused()
 })
 

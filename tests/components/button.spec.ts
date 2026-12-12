@@ -140,6 +140,13 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expect(spinner).toHaveCSS("animation-duration", "1s")
       await expect(spinner).toHaveCSS("animation-iteration-count", "infinite")
     }
+    for (const layer of [outgoing, incoming]) {
+      if (reducedMotion === "reduce") {
+        await expect(layer).toHaveCSS("transition-property", "none")
+      } else {
+        await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)")
+      }
+    }
     const swap = await icon.evaluateHandle((frame) => {
       const layers = [...frame.children]
       const motions: { property: string; duration: number | null }[][] = []
