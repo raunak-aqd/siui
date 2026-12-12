@@ -39,6 +39,11 @@ import InputOtpSpecimen from "../../../components/specimens/input-otp";
 import InputSpecimen from "../../../components/specimens/input";
 import ItemSpecimen from "../../../components/specimens/item";
 import KbdSpecimen from "../../../components/specimens/kbd";
+import LabelSpecimen from "../../../components/specimens/label";
+import MarkerSpecimen from "../../../components/specimens/marker";
+import MenubarSpecimen from "../../../components/specimens/menubar";
+import MessageScrollerSpecimen from "../../../components/specimens/message-scroller";
+import MessageSpecimen from "../../../components/specimens/message";
 import PopoverSpecimen from "../../../components/specimens/popover";
 import RadioGroupSpecimen from "../../../components/specimens/radio-group";
 import SelectSpecimen from "../../../components/specimens/select";
@@ -97,6 +102,11 @@ const specimens = {
   "input-otp": InputOtpSpecimen,
   item: ItemSpecimen,
   kbd: KbdSpecimen,
+  label: LabelSpecimen,
+  marker: MarkerSpecimen,
+  menubar: MenubarSpecimen,
+  message: MessageSpecimen,
+  "message-scroller": MessageScrollerSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [

@@ -559,6 +559,66 @@ export const catalog = [
       rtl: "Let the hint align to the surrounding content. Keep the order of keys and modifiers intact.",
     },
   },
+  {
+    slug: "label",
+    name: "Label",
+    group: "Actions and inputs",
+    summary: "Keep a field’s name visible and associate it with its control.",
+    guidance: {
+      usage: "Match the label’s htmlFor to the control’s id. Connect help with aria-describedby and explain unavailable fields nearby.",
+      keyboard: "Tab reaches enabled controls. Clicking a label focuses its field or toggles its checkbox.",
+      motion: "Keep labels and neighboring controls steady. Apply focus and checked state immediately and show final feedback with reduced motion.",
+      rtl: "Align the label and help at inline start, allow text to wrap, and keep email addresses left to right.",
+    },
+  },
+  {
+    slug: "marker",
+    name: "Marker",
+    group: "Data display",
+    summary: "Mark a review milestone, document note, or cited clause in context.",
+    guidance: {
+      usage: "Give each marker a readable label. Pair a citation with its clause reference and source excerpt.",
+      keyboard: "Tab reaches marker buttons. Enter or Space shows the cited excerpt and keeps focus on the button.",
+      motion: "Reserve space for the longest wrapped excerpt. Show the selection immediately with reduced motion.",
+      rtl: "Set icons at inline start and isolate clause references so they read in order.",
+    },
+  },
+  {
+    slug: "menubar",
+    name: "Menubar",
+    group: "Navigation and overlays",
+    summary: "Group frequently used document commands in an application menu bar.",
+    guidance: {
+      usage: "Use short menu names and group related commands. Keep the current mode visible when a menu choice changes it.",
+      keyboard: "Use horizontal arrows to move between menus, vertical arrows to browse items, and Escape to close and restore focus.",
+      motion: "Flyouts enter from their resolved side. Dismiss them immediately to keep keyboard focus predictable when switching menus. Show results in place with reduced motion.",
+      rtl: "Mirror horizontal menu navigation and submenu arrows. Align labels to inline start.",
+    },
+  },
+  {
+    slug: "message",
+    name: "Message",
+    group: "Feedback",
+    summary: "Present a conversation turn with its sender, timestamp, and related actions.",
+    guidance: {
+      usage: "Use a Bubble for the message text and keep follow-up actions below the turn they affect.",
+      keyboard: "Tab reaches actions in reading order. Enter or Space activates them. Escape closes the clause preview and returns focus to its trigger.",
+      motion: "Reserve space for wrapped feedback and anchor the clause preview to its trigger. Reduced motion shows both in place.",
+      rtl: "Place incoming turns at inline start and outgoing turns at inline end. Isolate mixed-direction references and timestamps.",
+    },
+  },
+  {
+    slug: "message-scroller",
+    name: "Message Scroller",
+    group: "Feedback",
+    summary: "Follow a conversation while keeping earlier messages easy to review.",
+    guidance: {
+      usage: "Keep readers at their current position when new messages arrive. Offer a visible way to jump to the latest turn.",
+      keyboard: "Tab to the named transcript to scroll with standard navigation keys. Enter or Space on Jump to latest moves to the newest reply and returns focus to the transcript.",
+      motion: "Reserve the scroll viewport and preserve its position while messages arrive. With reduced motion, jump directly to the latest turn.",
+      rtl: "Keep chronological order and mirror row alignment. Let each message use its own text direction.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];
