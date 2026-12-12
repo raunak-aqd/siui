@@ -6,7 +6,9 @@ import type { ComponentType } from "react";
 
 import AccordionSpecimen from "../../../components/specimens/accordion";
 import AlertDialogSpecimen from "../../../components/specimens/alert-dialog";
+import AspectRatioSpecimen from "../../../components/specimens/aspect-ratio";
 import BadgeSpecimen from "../../../components/specimens/badge";
+import BreadcrumbSpecimen from "../../../components/specimens/breadcrumb";
 import ButtonSpecimen from "../../../components/specimens/button";
 import CardSpecimen from "../../../components/specimens/card";
 import CheckboxSpecimen from "../../../components/specimens/checkbox";
@@ -47,6 +49,8 @@ const specimens = {
   accordion: AccordionSpecimen,
   combobox: ComboboxSpecimen,
   sonner: SonnerSpecimen,
+  "aspect-ratio": AspectRatioSpecimen,
+  breadcrumb: BreadcrumbSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [

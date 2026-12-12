@@ -259,6 +259,30 @@ export const catalog = [
       rtl: "Align messages at inline start, keep actions reachable, and mirror inline placement when the stack is corner-aligned.",
     },
   },
+  {
+    slug: "aspect-ratio",
+    name: "Aspect Ratio",
+    group: "Data display",
+    summary: "Reserve a fixed-proportion frame for media and document previews.",
+    guidance: {
+      usage: "Choose the ratio from the source format and describe the content beside the frame.",
+      keyboard: "The frame stays out of the tab order. Tab reaches the labeled preview and page controls in their visual order.",
+      motion: "Swap loading, fallback, and loaded content in place. Show the final state immediately with reduced motion.",
+      rtl: "Let captions and controls follow the page direction and keep the source document in its own reading direction.",
+    },
+  },
+  {
+    slug: "breadcrumb",
+    name: "Breadcrumb",
+    group: "Navigation and overlays",
+    summary: "Show the current location in a hierarchy and link to its parent levels.",
+    guidance: {
+      usage: "Name the breadcrumb navigation and mark the current page. If intermediate levels are collapsed, keep them available in a labeled menu.",
+      keyboard: "Tab reaches parent links and the overflow trigger. Enter follows a link. Inside the menu, use arrow keys to browse and Escape to return focus.",
+      motion: "Keep the links and current page steady. Show the anchored overflow menu in place with reduced motion.",
+      rtl: "Start at the root on inline start, mirror directional separators, and let long labels wrap.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];
