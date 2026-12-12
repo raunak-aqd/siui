@@ -62,7 +62,7 @@ export default function SkeletonSpecimen() {
         </div>
         <Button
           type="button"
-          className={actionClassName}
+          className={`${actionClassName} focus-visible:border-transparent`}
           aria-controls={indexId}
           aria-disabled={pending || undefined}
           onClick={() => { if (!pending) setPhase("loading") }}

@@ -73,7 +73,7 @@ export default function SeparatorSpecimen() {
           type="button"
           aria-pressed={pinned === true}
           onClick={() => setPinned((current) => !current)}
-          className="h-auto min-h-11 justify-self-start whitespace-normal px-3 py-2.5 text-start"
+          className="h-auto min-h-11 justify-self-start whitespace-normal px-3 py-2.5 text-start focus-visible:border-transparent"
         >
           <IconTransition active={pinned === true} inactiveIcon={<Pin />} activeIcon={<Pin weight="fill" />} />
           <span>Pin matter</span>
