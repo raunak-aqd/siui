@@ -3,12 +3,20 @@
 import * as React from "react"
 import { cn } from "cn"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { ChevronRightIcon, CheckIcon } from "@/lib/icons"
 
+const ContextMenuModalContext = React.createContext(true)
+
 function ContextMenu({
+  modal = true,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
+  return (
+    <ContextMenuModalContext value={modal}>
+      <ContextMenuPrimitive.Root data-slot="context-menu" modal={modal} {...props} />
+    </ContextMenuModalContext>
+  )
 }
 
 function ContextMenuTrigger({
@@ -59,15 +67,23 @@ function ContextMenuRadioGroup({
 
 function ContextMenuContent({
   className,
+  ref,
+  sideOffset = 2,
+  style,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
+  const contentRef = useInertOverlayBackground(ref, React.useContext(ContextMenuModalContext))
+
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
+        ref={contentRef}
         data-slot="context-menu-content"
-        className={cn("z-50 max-h-(--radix-context-menu-content-available-height) min-w-36 origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+        sideOffset={sideOffset}
+        style={{ "--siui-context-menu-offset": `${sideOffset}px`, ...style } as React.CSSProperties}
+        className={cn("z-50 max-h-(--radix-context-menu-content-available-height) min-w-36 origin-[var(--siui-menu-origin,var(--radix-context-menu-content-transform-origin))] overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10", className )}
         {...props}
       />
     </ContextMenuPrimitive.Portal>
@@ -128,7 +144,7 @@ function ContextMenuSubContent({
   return (
     <ContextMenuPrimitive.SubContent
       data-slot="context-menu-sub-content"
-      className={cn("z-50 min-w-32 origin-(--radix-context-menu-content-transform-origin) overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      className={cn("z-50 min-w-32 origin-[var(--siui-menu-origin,var(--radix-context-menu-content-transform-origin))] overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg", className )}
       {...props}
     />
   )

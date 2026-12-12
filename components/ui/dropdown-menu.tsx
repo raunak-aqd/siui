@@ -3,13 +3,21 @@
 import * as React from "react"
 import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { useRetainedOverlayFocus } from "@/components/ui/dialog"
 import { CheckIcon, ChevronRightIcon, MinusIcon } from "@/lib/icons"
 
+const DropdownMenuModalContext = React.createContext(true)
+
 function DropdownMenu({
+  modal = true,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  return (
+    <DropdownMenuModalContext value={modal}>
+      <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
+    </DropdownMenuModalContext>
+  )
 }
 
 function DropdownMenuPortal({
@@ -33,6 +41,7 @@ function DropdownMenuTrigger({
 
 function DropdownMenuContent({
   className,
+  ref,
   onFocus,
   onAnimationStart,
   onInteractOutside,
@@ -42,13 +51,16 @@ function DropdownMenuContent({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   const focusHandlers = useRetainedOverlayFocus(onFocus, onAnimationStart, undefined, onInteractOutside)
 
+  const contentRef = useInertOverlayBackground(ref, React.useContext(DropdownMenuModalContext))
+
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        ref={contentRef}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
-        className={cn("z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10", className )}
+        className={cn("z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-[var(--siui-menu-origin,var(--radix-dropdown-menu-content-transform-origin))] overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10", className )}
         {...focusHandlers}
         {...props}
       />
@@ -255,7 +267,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("z-50 min-w-[96px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10", className )}
+      className={cn("z-50 min-w-[96px] origin-[var(--siui-menu-origin,var(--radix-dropdown-menu-content-transform-origin))] overflow-hidden rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10", className )}
       onFocus={rememberFocus}
       onAnimationStart={restoreFocus}
       {...props}
