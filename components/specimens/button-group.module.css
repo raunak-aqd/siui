@@ -1,0 +1,36 @@
+.swap {
+  display: grid;
+}
+
+/* Overlap the real copy so even the longest wrapped state sizes the shared row. */
+.swap > [data-current] {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.swap > [data-current="false"] {
+  visibility: hidden;
+}
+
+[aria-expanded="true"] > .caret {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swap > [data-current="true"] {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--siui-duration-normal) var(--siui-ease),
+      translate var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .swap > [data-current="false"] {
+    opacity: 0.72;
+    translate: 0 3px;
+  }
+
+  .caret {
+    transition: rotate var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+}
