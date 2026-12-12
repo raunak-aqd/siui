@@ -1,6 +1,8 @@
 # Theming SIUI
 
-The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Aqd logo gold is the shared accent. Keyboard focus uses an ink perimeter in light mode and a gold perimeter in dark mode, with a soft gold halo. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
+The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Aqd logo gold is the shared accent. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original aqd circle is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. [Aqd circle](../public/aqd-circle.png) · [Brand sources](../Design/REFERENCES.md)
+
+The light-mode keyboard focus perimeter mixes 61% logo gold with 39% ink in sRGB (approximately `#A38918`). It provides at least 3.1:1 contrast on the workspace, card, popover, gold wash, rail, and muted fill. Dark mode and inset focus on ink-filled options and menu items use logo gold. Both modes use a soft gold halo.
 
 | Token | Default role |
 | --- | --- |

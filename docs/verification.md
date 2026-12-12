@@ -25,7 +25,7 @@ pnpm test:e2e tests/brand.spec.ts
 pnpm test:e2e tests/components/tabs.spec.ts
 ```
 
-The brand suite checks the rendered primary Button and its link form in normal, hover, and pressed states in both modes. It also verifies logo bytes, aqd gold accent contrast, mode-aware field focus, the three supported Switch tones, neutral semantic states, and the shared Phosphor import boundary. The Input suite checks the persistent halo, reduced motion, and the forced-colors focus perimeter. See [Brand sources](../Design/REFERENCES.md).
+The brand suite checks the rendered primary Button and its link form in normal, hover, and pressed states in both modes. It also verifies logo bytes, aqd gold accent contrast, focus perimeter contrast across the workspace, card, popover, gold wash, rail, and muted fill, and steady control geometry during keyboard focus changes. It covers the three supported Switch tones, neutral semantic states, and the shared Phosphor import boundary. The Input suite checks the persistent halo, reduced motion, and the forced-colors focus perimeter. [Brand sources](../Design/REFERENCES.md)
 
 The shared suite opens the directory and each of the ten component pages in light desktop LTR and in dark RTL at 375 CSS pixels with reduced motion. It checks page rendering, inherited direction, horizontal overflow, and full-page axe results against WCAG A and AA tags through 2.2. It verifies that reduced motion disables the directory arrow transition, that the toolbar direction preference persists, and that the directory and adjacent links can be followed with the keyboard.
 

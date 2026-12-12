@@ -41,7 +41,8 @@
   --destructive-foreground: var(--background);
   --border: #E8E8E8;
   --input: #757575;
-  --ring: var(--siui-ink);
+  /* Keep at least 3.1:1 on the workspace, gold wash, rail, and muted fill. */
+  --ring: color-mix(in srgb, var(--siui-logo-gold) 61%, var(--siui-ink));
   --sidebar: #F7F7F7;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);

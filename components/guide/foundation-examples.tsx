@@ -203,7 +203,7 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
     case "focus":
       return (
         <Panel title="Keyboard focus">
-          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The <code>--ring</code> indicator uses ink in light mode and gold in dark mode. A soft gold halo stays around the single perimeter of a focused field or group. A separate action keeps its own keyboard focus.</p>
+          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The <code>--ring</code> indicator uses a blend of aqd gold and ink in light mode and logo gold in dark mode. A soft gold halo stays around the single perimeter of a focused field or group. A separate action keeps its own keyboard focus.</p>
           <div className="siui-focus-row">
             <div className="siui-focus-field"><Label htmlFor="focus-reference">Matter reference</Label><Input id="focus-reference" placeholder="MAT-0248" /></div>
             <div className="siui-focus-field">
