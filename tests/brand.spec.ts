@@ -111,7 +111,7 @@ test("keeps the shared gold accent readable and status colors neutral in both mo
   await page.goto("/");
   const root = page.locator("html");
   const matter = page.getByRole("region", { name: "Interactive matter preview" });
-  const status = matter.getByRole("status");
+  const status = matter.getByRole("status").filter({ hasText: /^(In review|Reviewed)$/ });
   const neutralRoles = [
     "--card", "--popover", "--muted", "--sidebar", "--border", "--input",
     "--success", "--success-surface", "--warning", "--warning-surface",

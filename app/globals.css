@@ -199,7 +199,7 @@ summary { cursor: pointer; }
 .siui-matter-content { min-width: 0; }
 .siui-document {
   border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center;
-  gap: 9px; padding: 8px; background: var(--background);
+  gap: 9px; min-height: 72px; padding: 8px; background: var(--background);
 }
 .siui-document-icon {
   display: grid; place-items: center; flex: none; width: 31px; height: 33px; border-radius: 5px;
@@ -209,10 +209,11 @@ summary { cursor: pointer; }
 .siui-document strong { font-size: .75rem; font-weight: 600; }
 .siui-document small { margin-block-start: 2px; color: var(--muted-foreground); font-size: .64rem; }
 .siui-matter-bottom {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-  min-height: 28px; margin-block-start: 9px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  min-height: 36px; margin-block-start: 9px;
 }
 .siui-matter-bottom > span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted-foreground); font-size: .65rem; }
+.siui-matter-bottom > span > svg { flex: none; }
 .siui-matter-bottom > button { font-size: .69rem; }
 .siui-library { border-block-start: 1px solid var(--border); padding-block: 30px 55px; scroll-margin-block-start: 16px; }
 .siui-library-intro h2 { font: 400 clamp(1.8rem, 3.2vw, 2.8rem)/1.12 var(--siui-font-display); letter-spacing: -.05em; }

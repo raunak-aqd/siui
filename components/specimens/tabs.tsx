@@ -4,7 +4,8 @@ import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PendingTabPanel, TabLoadingStatus, TabPanelSkeleton, usePendingTabsDemo } from "@/components/guide/pending-tabs-demo"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 const panels = [
   { value: "overview", label: "Overview" },
@@ -23,6 +24,7 @@ const panelClassName =
 
 export default function TabsSpecimen() {
   const [reviewed, setReviewed] = useState(false)
+  const { tabs, pendingValue } = usePendingTabsDemo("overview")
 
   return (
     <section
@@ -45,7 +47,7 @@ export default function TabsSpecimen() {
         </Badge>
       </header>
 
-      <Tabs defaultValue="overview" className="gap-0">
+      <Tabs {...tabs} className="gap-0">
         <div className="border-y border-border px-2 sm:px-4">
           <TabsList
             aria-label="Matter panels"
@@ -64,7 +66,25 @@ export default function TabsSpecimen() {
           </TabsList>
         </div>
 
-        <TabsContent value="overview" className={panelClassName}>
+        <TabLoadingStatus label={panels.find(({ value }) => value === pendingValue)?.label} />
+        <PendingTabPanel value="overview" pendingValue={pendingValue} className={panelClassName} placeholder={
+          <>
+            <TabPanelSkeleton className="h-5 w-28" />
+            <div className="mt-2 max-w-prose space-y-2 py-1">
+              <TabPanelSkeleton className="h-3 w-full" />
+              <TabPanelSkeleton className="h-3 w-3/4" />
+              <TabPanelSkeleton className="h-3 w-2/5 sm:hidden" />
+            </div>
+            <div className="mt-5 grid gap-3 border-t border-border pt-4 sm:grid-cols-3">
+              {matterDetails.map(({ label }) => (
+                <div key={label}>
+                  <TabPanelSkeleton className="h-4 w-16" />
+                  <TabPanelSkeleton className="mt-1 h-5 w-28 max-w-full" />
+                </div>
+              ))}
+            </div>
+          </>
+        }>
           <h4 className="font-semibold">Matter brief</h4>
           <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">
             Review the renewal terms and liability cap before sending the supplier agreement for approval.
@@ -77,14 +97,27 @@ export default function TabsSpecimen() {
               </div>
             ))}
           </dl>
-        </TabsContent>
+        </PendingTabPanel>
 
-        <TabsContent value="review" className={panelClassName}>
+        <PendingTabPanel value="review" pendingValue={pendingValue} className={panelClassName} placeholder={
+          <>
+            <TabPanelSkeleton className="h-5 w-24" />
+            <TabPanelSkeleton className="mt-1 h-4 w-44 max-w-full" />
+            <div className="mt-4 max-w-prose grid min-h-18 content-center gap-2 border-s-2 border-border ps-3 sm:min-h-12">
+              <TabPanelSkeleton className="h-3 w-full" />
+              <TabPanelSkeleton className="h-3 w-2/3" />
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <TabPanelSkeleton className="h-7 w-28" />
+              <TabPanelSkeleton className="h-4 w-24" />
+            </div>
+          </>
+        }>
           <h4 className="font-semibold">Liability cap</h4>
           <p className="mt-1 text-xs text-muted-foreground">
             Supplier agreement v3 · Section 8.2
           </p>
-          <p className="mt-4 max-w-prose border-s-2 border-border ps-3 leading-relaxed">
+          <p className="mt-4 min-h-18 max-w-prose border-s-2 border-border ps-3 leading-relaxed sm:min-h-12">
             Confirm that the cap covers fees paid in the preceding twelve months.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -99,15 +132,28 @@ export default function TabsSpecimen() {
                 {reviewed ? "Reopen review" : "Mark reviewed"}
               </span>
             </Button>
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="min-w-24 text-sm text-muted-foreground">
               <span key={String(reviewed)} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
                 {reviewed ? "Clause reviewed" : "Review pending"}
               </span>
             </p>
           </div>
-        </TabsContent>
+        </PendingTabPanel>
 
-        <TabsContent value="activity" className={panelClassName}>
+        <PendingTabPanel value="activity" pendingValue={pendingValue} className={panelClassName} placeholder={
+          <>
+            <TabPanelSkeleton className="h-5 w-32" />
+            <div className="mt-4 space-y-3 border-s border-border ps-4">
+              {reviewed && <TabPanelSkeleton className="h-5 w-52 max-w-full" />}
+              {[0, 1].map((row) => (
+                <div key={row}>
+                  <TabPanelSkeleton className="h-5 w-72 max-w-full" />
+                  <TabPanelSkeleton className="mt-1 h-3 w-20" />
+                </div>
+              ))}
+            </div>
+          </>
+        }>
           <h4 className="font-semibold">Recent activity</h4>
           <ol className="mt-4 space-y-3 border-s border-border ps-4">
             {reviewed && <li className="font-medium">Liability cap marked reviewed</li>}
@@ -124,7 +170,7 @@ export default function TabsSpecimen() {
               </time>
             </li>
           </ol>
-        </TabsContent>
+        </PendingTabPanel>
       </Tabs>
     </section>
   )
