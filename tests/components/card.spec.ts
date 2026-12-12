@@ -98,7 +98,7 @@ test("reveals a changed state with a short opacity animation", async ({ page }) 
   await expect(preview.getByRole("heading", { name: "No matter selected" })).toBeVisible()
   const active = preview.locator('[data-active="true"]')
   await expect(active).toHaveCSS("animation-duration", "0.22s")
-  await expect(active).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(active).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
 })
 
 test("selected controls retain press feedback and stay in place", async ({ page }) => {
@@ -118,7 +118,7 @@ test("selected controls retain press feedback and stay in place", async ({ page 
     await expect(button).toHaveCSS("background-color", "rgb(41, 41, 41)")
     await page.mouse.down()
     await expect(button).toHaveCSS("transition-duration", "0.22s")
-    await expect(button).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+    await expect(button).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
     await expect(button).toHaveCSS("background-color", "rgb(16, 16, 16)")
     await expect(button).toHaveCSS("color", "rgb(252, 210, 24)")
     await expect(button).toHaveAttribute("aria-pressed", "true")

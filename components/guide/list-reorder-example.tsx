@@ -67,7 +67,7 @@ export function ListReorderExample() {
       if (!delta) continue
       row.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
         duration: 280,
-        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        easing: "cubic-bezier(0.645, 0.045, 0.355, 1)",
       })
     }
   }, [drag, order])

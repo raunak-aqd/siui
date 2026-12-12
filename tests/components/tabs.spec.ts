@@ -141,7 +141,7 @@ test("reverses one underline from its current position during rapid pointer sele
   expect(motion.replacedTransition).toBe(true)
   expect(Math.abs(motion.retargetStart - motion.midFlight)).toBeLessThan(1)
   expect(motion.transitionDuration).toBe("0.22s, 0.22s")
-  expect(motion.transitionTimingFunction).toBe("cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1)")
+  expect(motion.transitionTimingFunction).toBe("cubic-bezier(0.645, 0.045, 0.355, 1), cubic-bezier(0.645, 0.045, 0.355, 1)")
   expect(motion.overviewSelected).toBe("true")
   expect(motion.activitySelected).toBe("false")
   await expect(page.getByRole("tabpanel", { name: "Overview" })).toBeVisible()

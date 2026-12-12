@@ -54,7 +54,7 @@ test("follows the clause and returns by keyboard while the highlight eases in pl
   await expect(clause).toBeFocused()
   await expect(clause).toHaveCSS("outline-width", "2px")
   await expect(clause).toHaveCSS("transition-duration", "0.22s")
-  await expect(clause).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(clause).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect.poll(() => clause.evaluate((element) => element.getAnimations()[0]?.playState)).toBe("paused")
   const intermediate = await clause.evaluate((element) => getComputedStyle(element).backgroundColor)
   expect(intermediate).not.toBe("rgba(0, 0, 0, 0)")

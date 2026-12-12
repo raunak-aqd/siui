@@ -50,7 +50,7 @@ for (const mode of ["light", "dark"]) {
             await expect(layer).toHaveCSS("transition-property", "none")
           } else {
             await expect(layer).toHaveCSS("transition-duration", "0.22s")
-            await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)")
+            await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)")
           }
         }
 

@@ -57,7 +57,7 @@ test("searches and sets a persistent next task without moving the list or its ne
   await input.press("Enter")
   await expect(result.getByRole("status")).toHaveText("Next task set to Check proof of delivery.")
   await expect(current).toHaveCSS("animation-duration", "0.22s")
-  await expect(current).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(current).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect.poll(() => current.evaluate((element) => element.getAnimations()[0]?.playState)).toBe("paused")
   const opacity = await current.evaluate((element) => Number(getComputedStyle(element).opacity))
   expect(opacity).toBeGreaterThan(0.8)

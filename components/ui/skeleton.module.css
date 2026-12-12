@@ -46,11 +46,11 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .exit {
-      animation: reveal-exit var(--siui-duration-normal, 220ms) var(--siui-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      animation: reveal-exit var(--siui-duration-normal, 220ms) var(--siui-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)) forwards;
     }
 
     .enter {
-      animation: reveal-enter var(--siui-duration-normal, 220ms) var(--siui-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
+      animation: reveal-enter var(--siui-duration-normal, 220ms) var(--siui-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
     }
 
     /* Content the user has already reached settles at once. */

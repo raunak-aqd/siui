@@ -53,7 +53,7 @@ test("drags to both limits and reverses in place with stable document and worksp
   await expect(handle).toHaveAttribute("aria-valuemin", "35")
   await expect(handle).toHaveAttribute("aria-valuemax", "70")
   await expect(grip).toHaveCSS("transition-duration", "0.22s, 0.22s")
-  await expect(grip).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1), cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(grip).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1), cubic-bezier(0.23, 1, 0.32, 1)")
 
   await handle.scrollIntoViewIfNeeded()
   const before = await Promise.all(anchors.map(bounds))

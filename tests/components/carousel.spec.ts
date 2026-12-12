@@ -56,7 +56,7 @@ test("pages by keyboard, keeps focus at the ends, and preserves neighboring geom
   await expect(position).toHaveText("Page 2 of 3, Courier proof of delivery")
   const incoming = carousel.getByRole("article")
   await expect(incoming).toHaveCSS("animation-duration", "0.22s")
-  await expect(incoming).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(incoming).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect.poll(() => incoming.evaluate((element) => element.getAnimations()[0]?.playState)).toBe("paused")
   const opacity = await incoming.evaluate((element) => Number(getComputedStyle(element).opacity))
   expect(opacity).toBeGreaterThan(0.84)

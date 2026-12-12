@@ -92,7 +92,7 @@ for (const scenario of [
     await expect(results).toHaveCount(0);
     if (scenario.motion === "no-preference") {
       await expect(filteredHeader).toHaveCSS("animation-duration", "0.22s");
-      await expect(filteredHeader).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+      await expect(filteredHeader).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
       await expect.poll(() => filteredHeader.evaluate((el) => el.getAnimations()[0]?.playState)).toBe("paused");
       expect(await filteredHeader.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(1);
       await expect(filteredHeader).not.toHaveCSS("translate", "none");

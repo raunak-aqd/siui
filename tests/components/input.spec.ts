@@ -230,9 +230,9 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "translate");
     if (mode === "no-preference") {
       await expect(group).toHaveCSS("transition-duration", "0.22s");
-      await expect(group).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+      await expect(group).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
       await expect(invalid).toHaveCSS("transition-duration", "0.22s");
-      await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+      await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
     }
     await expect(status).toHaveText("Error. Enter four digits on each side of the hyphen.");
     await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);

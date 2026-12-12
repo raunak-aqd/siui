@@ -69,7 +69,7 @@ test("exposes the review count, animates the fill and retains keyboard focus at 
   await expect(status).toContainText("Next for review: Delay notice and response.");
   expect(await visibleMessage.evaluate((element) => element.getAnimations().length)).toBe(0);
   await expect(fill).toHaveCSS("transition-duration", "0.22s");
-  await expect(fill).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)");
+  await expect(fill).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)");
   expect(await fillMetrics(fill)).toMatchObject({ fraction: 0.5, leftGap: 0 });
 
   await page.getByRole("link", { name: "All components" }).focus();

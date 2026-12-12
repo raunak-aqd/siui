@@ -404,7 +404,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       expect((await reveal.boundingBox())!.height).toBe((await checklist.boundingBox())!.height);
     } else {
       expect(timing).toEqual(["0s", "0.02s", "0.04s", "0.06s", "0.08s"].map((delay) =>
-        ["siui-group-enter", "0.22s", delay, "cubic-bezier(0.2, 0.7, 0.3, 1)"]
+        ["siui-group-enter", "0.22s", delay, "cubic-bezier(0.23, 1, 0.32, 1)"]
       ));
     }
 

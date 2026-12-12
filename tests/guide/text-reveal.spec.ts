@@ -136,7 +136,7 @@ for (const layout of [
             expect(entrance.frames[0].chevron).toBe("180deg");
             expect(exit.frames[0].chevron).toBe("none");
           } else {
-            await expect(trigger.locator("svg")).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)");
+            await expect(trigger.locator("svg")).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)");
             const [headline, description] = entrance.frames[0].lines;
             expect([headline.duration, headline.delay, description.duration, description.delay]).toEqual(["0.22s", "0s", "0.22s", "0.02s"]);
             expect(entrance.frames.some(({ lines: [first, second] }) =>

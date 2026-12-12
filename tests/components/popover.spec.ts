@@ -164,8 +164,8 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   const checkbox = panel.getByRole("checkbox", { name: "Open matters only" })
   const label = panel.getByText("Open matters only", { exact: true })
   const matters = preview.getByRole("list", { name: "Matters" })
-  const ease = "cubic-bezier(0.2, 0.7, 0.3, 1)"
-  const caretEase = "cubic-bezier(0.4, 0, 0.2, 1)"
+  const ease = "cubic-bezier(0.23, 1, 0.32, 1)"
+  const caretEase = "cubic-bezier(0.645, 0.045, 0.355, 1)"
 
   await trigger.scrollIntoViewIfNeeded()
   const triggerBox = await trigger.boundingBox()

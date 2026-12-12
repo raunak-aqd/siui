@@ -39,7 +39,7 @@ test("pairs the chart with a patterned legend and exact counts while the pointer
   await expect(tooltip).toHaveText("Week of 9 NovOpened18Closed16")
   const surface = tooltip.locator(":scope > div")
   await expect(surface).toHaveCSS("animation-duration", "0.24s")
-  await expect(surface).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(surface).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   expect(await measure(chart, legend, table, adjacent)).toEqual(initial)
 
   await surface.evaluate(async (element) => {

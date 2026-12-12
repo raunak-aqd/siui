@@ -2,28 +2,57 @@
 
 Use motion to show what responded, where a surface opened from, and which state persists. Try the [Motion foundation](/design/motion) in the local guide. Its examples use the SIUI Button, Switch, Input, Tabs and portalled overlays.
 
+## Timing and easing
+
+These rules are locked. Apply them before the pattern-specific guidance below.
+
+| Tier | Duration | Easing |
+| --- | --- | --- |
+| Press feedback | **140 ms** (`--siui-duration-press`) | `--siui-ease-out` |
+| Tooltip, Dropdown Menu, Select, Popover, Hover Card | **180 ms in / 140 ms out** (`--siui-duration-fast`, `--siui-duration-exit-small`) | `--siui-ease-out` both ways |
+| Controls, selection, text swaps, panel slides | **220 ms** (`--siui-duration-normal`) | `--siui-ease-in-out` for movement on screen, `--siui-ease-out` for fades and color |
+| Dialog, Alert Dialog, Sheet, Drawer | **240 ms in / 180 ms out** (`--siui-duration-exit`) | `--siui-ease-out` both ways |
+| Settling after a lift or drag | **280 ms** (`--siui-duration-slow`) | `--siui-ease-spring` or `--siui-ease-out` |
+| Staggers | 20 ms steps, **300 ms total** at most | Same as the entrance |
+
+- **Curves.** `--siui-ease-out` is `cubic-bezier(0.23, 1, 0.32, 1)`. Use it to enter, exit, press, and hover. Never use ease-in for an exit: its first frames barely move, so a close feels sluggish. `--siui-ease-in-out` is `cubic-bezier(0.645, 0.045, 0.355, 1)`. Use it for an element already on screen that moves from A to B, such as the Switch thumb, Tabs underline, panel slides, reorder shifts, progress fill, and rolling digits. Releasing a drag continues the hand's motion, so it settles with ease-out or the spring. Use the tokens instead of hand-written curves. Copyable files may repeat a token value only as a `var()` fallback.
+- **Keep it fast.** Exits run at about 75% of their entrance. Nothing finite runs longer than 300 ms.
+- **Skip motion for things used constantly.** A Context Menu opens without an entrance and fades out over 140 ms. A tooltip that opens while another tooltip is showing, or within the provider's skip window (Radix `data-state="instant-open"`), appears and leaves without motion. Only the first tooltip (`delayed-open`) animates, after a 400 ms provider delay.
+- **Start from a visible size.** Never animate from `scale(0)`. Surfaces enter from 0.96–0.98 with opacity, and small marks such as the Radio dot from at least 0.8.
+- **Grow from the trigger.** Anchored overlays (menus, Select, Popover, Hover Card, Tooltip) scale from the Radix transform origin, which points at the trigger. Dialogs are not attached to their trigger and stay centered.
+- **Press scale.** Buttons scale to 0.97 while pressed by a pointer, over 140 ms with ease-out, and release over the same curve. Keyboard activation keeps the press fill without scaling (`:active:not(:focus-visible)`). Selectable cards, list rows, tabs, and link Buttons keep the fill only. Reduced motion keeps the fill and drops the scale.
+- **Hover only where hover exists.** Gate every hover style behind `@media (hover: hover)`. Tailwind `hover:` already does this; plain CSS `:hover` must do it explicitly. Put the hover on a parent that does not move, and move a child. The Avatar group listens on `.member` and lifts `.portrait`.
+- **Tap targets.** Give every control whose visible box is smaller than 40 px an invisible hit area of at least 40 × 40 px, centered on the control. Turn it off where controls touch, such as Button Group and toolbars, so a tap never lands on a neighbor.
+- **Icons swap with blur.** Crossfade the outgoing and incoming glyph with opacity, scale from 0.8, and up to 2 px blur, in a fixed slot. Use the shared [icon transition](../components/motion/icon-transition.module.css) for every two-state glyph.
+- **Swap in place, stagger groups.** Replace text in its own slot with the [text state swap](#text-state-changes). Chain related entrances with the [stagger rules](#staggered-entrances).
+- **Lifted elements.** An element lifted off the page scales up slightly (1.02 for rows, up to 1.05 for avatars) and gains `--siui-shadow-popover`. It returns to scale 1 and drops the shadow as it settles.
+- **Arcs.** Move an element along an arc only when it travels between two distant points, such as a file flying into a tray. Short slides and panel swaps stay straight. No current component needs an arc.
+- **Rolling numbers.** When a count changes because of something the user did, roll each digit like an odometer with the shared [number roll](../components/motion/number-roll.tsx) over 220 ms with ease-in-out. Use tabular digits and a fixed width so nothing shifts. Screen readers get only the final value. Do not roll money, dates, or values that change continuously. Words keep the text state swap.
+- **Steady layers.** A browser promotes an animating element to its own compositor layer and drops it at the end, which redraws text and edges and causes a 1 px snap. Add `will-change: transform` (or `opacity`) to elements that actually scale or move: overlay surfaces, the dragged row, and avatar portraits. Do not add it to every Button; each layer costs GPU memory and makes scaled text softer.
+
 ## State choreography
 
 | Pattern | Normal motion | Reduced motion |
 | --- | --- | --- |
-| Dialog | **240 ms in / 200 ms out.** Fade the scrim and slightly scale the panel as a single event. Reverse toward the resting state on dismissal. | Show or remove the scrim and panel at their final positions. |
-| Dropdown Menu, Context Menu, and anchored Select | **240 ms in / 200 ms out.** Fade and travel along the resolved side. An item-aligned Select fades in place so its selected row stays aligned. | Show or remove the popup in place. Keep alignment, selected mark, and active option. |
-| Tooltip | **240 ms in / 200 ms out.** Fade and travel along the resolved side. Start the entry duration once the tooltip opens. Hover intent delay belongs to the Tooltip provider. | Show and dismiss in place. Keep the accessible description and the same hover and focus behavior. |
-| Button | **220 ms.** Change fill promptly on press while keeping the label and geometry stable. | Show the pressed fill immediately. |
+| Dialog | **240 ms in / 180 ms out.** Fade the scrim and slightly scale the panel as a single event. Reverse toward the resting state on dismissal. | Show or remove the scrim and panel at their final positions. |
+| Dropdown Menu and anchored Select | **180 ms in / 140 ms out.** Fade, scale from the trigger, and travel along the resolved side. An item-aligned Select fades in place so its selected row stays aligned. | Show or remove the popup in place. Keep alignment, selected mark, and active option. |
+| Context Menu | **No entrance / 140 ms out.** Appear at the pointer at once and fade out. | Show or remove the popup in place. |
+| Tooltip | **180 ms in / 140 ms out** for the first tooltip only. Fade, scale from the trigger, and travel along the resolved side. A follow-on tooltip (`instant-open`) appears and leaves without motion. The provider waits 400 ms before the first one. | Show and dismiss in place. Keep the accessible description and the same hover and focus behavior. |
+| Button | **140 ms press, 220 ms fill.** Scale to 0.97 under a pointer press and change the fill. Keep the label and layout box stable. Keyboard activation changes the fill only. | Show the pressed fill immediately without scaling. |
 | Switch | **220 ms.** Ease the thumb toward inline end when checked and back toward inline start when unchecked. Ease thumb and track colors together over the same curve. | Show the checked state, colors, and thumb position immediately. |
 | Selection and sorting | **220 ms.** Use color and opacity for Checkbox and Tabs feedback. Line Tabs can opt into a measured underline that eases in and out as it slides. Update the active tab, panel, checked state, and table sort order immediately. The sort glyph can rotate in place. | Apply the same selection and order with the glyphs in their final positions. |
 | Ordered panel switching | **220 ms.** Slide the full incoming panel content in from inline end on forward navigation and from inline start on back navigation. Ease progress fill from inline start toward inline end within its fixed track. | Show the active panel and progress at their final positions immediately. |
 | Avatar group hover | **220 ms in / 280 ms out.** Lift and slightly scale the hovered avatar. Give nearby avatars a smaller lift that falls off with distance. Ease the group back with a restrained spring. | Keep avatars at their resting positions and show focus immediately. |
-| Manual list reorder | **220 ms to make space / 280 ms to settle.** Let the lifted row follow the pointer and shift neighboring rows into the open slot. Commit the order on drop and ease the row into place. | Track the pointer and update the order immediately. Show the destination with a static marker. |
-| Icon transitions | **220 ms.** Ease a crossfade or rotation between the two icon states. Keep the icon slot fixed. | Show the current glyph immediately at full sharpness. |
+| Manual list reorder | **220 ms to make space / 280 ms to settle.** Lift the row to 1.02 with a popover shadow, let it follow the pointer, and shift neighboring rows into the open slot. Commit the order on drop and ease the row into place. | Track the pointer and update the order immediately. Show the destination with a static marker. |
+| Icon transitions | **220 ms.** Crossfade with scale from 0.8 and up to 2 px blur, or rotate, between the two icon states. Keep the icon slot fixed. | Show the current glyph immediately at full sharpness. |
 | Field and feedback | **220 ms.** Keep the field perimeter, caret, and focus indicator stable. A soft gold halo fades in around the outline, stays visible while the field has focus, and fades out on blur. Show a label and glyph in the reserved feedback area when the result arrives. | Show the outline, halo, and feedback immediately. Forced colors uses the system focus outline. |
 | Rejected input | **280 ms.** Shake a decorative red outline side to side as its glow rises and settles. Keep the field, caret, and focus perimeter fixed. | Show the persistent error color and message immediately. |
 | Text reveal | **220 ms in / 200 ms out.** After an explicit action, bring in a heading and supporting line with a small rise and fade, 20 ms apart. A trace of blur can soften non-critical supporting copy. Fade out in place. | Show or hide both lines immediately in the same reserved slot. |
 | Text state swap | **220 ms total.** In the same text slot, fade the outgoing copy upward while the new copy rises in from below. Use a trace of blur on the decorative copies and keep the slot fixed. | Replace the text instantly at full sharpness. |
 
-Use 200–300 ms for finite entrances, exits, and state feedback. Default to the 220 ms `--siui-duration-normal` token for controls, with 200–220 ms for local feedback. Use `--siui-ease-in-out` (`cubic-bezier(0.4, 0, 0.2, 1)`) in both directions for the sliding Tabs underline, the Switch thumb and track, and icon crossfades and rotations, including the sort and disclosure carets. The curve starts and settles gently at either end, moves fastest in between, and stays within the endpoints. Reverse from the current frame and settle in the latest requested state.
+Follow the [timing and easing tiers](#timing-and-easing). Default to the 220 ms `--siui-duration-normal` token for controls. Use `--siui-ease-in-out` (`cubic-bezier(0.645, 0.045, 0.355, 1)`) in both directions for the sliding Tabs underline, the Switch thumb and track, and icon crossfades and rotations, including the sort and disclosure carets. The curve starts and settles gently at either end, moves fastest in between, and stays within the endpoints. Reverse from the current frame and settle in the latest requested state.
 
-Keep the quicker initial response of `--siui-ease` for local press feedback so a short tap registers visually. Use the shared directional overlay presets to make an anchored entrance easy to follow and a dismissal brief. Give one-off reveals an easing that makes arriving content legible early. The Skeleton shimmer uses its own repeating sweep and rest.
+Keep the immediate response of `--siui-ease-out` for press feedback, fades, and color so a short tap registers visually. Use the shared directional overlay presets to make an anchored entrance easy to follow and a dismissal brief. Give one-off reveals an easing that makes arriving content legible early. The Skeleton shimmer uses its own repeating sweep and rest.
 
 Measure the budget from the start of the visual transition. Request time follows the operation and hover intent follows the provider delay. Give a continuous pending indicator an easing curve with matching speeds at the start and end of each cycle. The Spinner uses matching nonzero speeds to keep moving through each revolution. Choose a cycle length that keeps loading easy to recognize, keep the pending text available, and show a static indicator or label with reduced motion.
 
@@ -38,7 +67,7 @@ Measure the budget from the start of the visual transition. Request time follows
 ## Composing feedback
 
 - Apply the checked, selected, expanded, or sorted state, focus, and any live announcement as soon as the action occurs. When the state changes authored copy or result rows, give that content a brief visual transition inside its reserved area. Keep one current accessible state, even when outgoing visuals are still fading.
-- Use the shared press fill consistently through pointer and keyboard activation and keep the control at its resting scale. Ease disclosure chevrons between their open and closed positions. With reduced motion, apply the fill, chevron, and content changes immediately.
+- Use the shared press fill consistently through pointer and keyboard activation. Buttons also scale to 0.97 under a pointer press; other controls keep their resting scale. Ease disclosure chevrons between their open and closed positions. With reduced motion, apply the fill, chevron, and content changes immediately.
 - Try a quick click or tap and ordinary keyboard activation inside the actual demo. For example, toggle an option in [Matter filters](/components/popover) while the Popover stays open. Observe the changed count and results, confirm a perceptible intermediate frame with motion enabled, and compare the trigger, neighboring controls, and following content before, during, and after the change. Check the immediate final state with reduced motion. A held press and an overlay open or close exercise different states.
 - Tie pending visuals to the operation and keep their space reserved. For the shared soft shimmer and its reduced-motion behavior, see [Skeletons](skeletons.md).
 
@@ -56,7 +85,7 @@ Use Tabs semantics for selectable peer panels and the form primitive for validat
 
 ## Avatar group hover
 
-In an overlapping avatar group, lift the hovered avatar about 4 px and scale its visual by up to 5%. Scale only the hovered avatar. Reduce the lift on each successive neighbor to about 45% of the previous lift. Keep the group spacing, hit areas, and overflow count fixed. Start from the current frame when the pointer crosses into another avatar. Use a small spring on return so the group settles within 280 ms. [Matter team example](/components/avatar#matter-team) · [Transitions.dev avatar group hover](https://transitions.dev/transitions/avatar-group-hover/)
+In an overlapping avatar group, lift the hovered avatar about 4 px and scale its visual by up to 5%. Scale only the hovered avatar. Reduce the lift on each successive neighbor to about 45% of the previous lift. Keep the group spacing, hit areas, and overflow count fixed. Start from the current frame when the pointer crosses into another avatar. Use `--siui-ease-spring` on return so the group settles within 280 ms. Keep `will-change: transform` on the portraits so the lift does not snap. [Matter team example](/components/avatar#matter-team) · [Transitions.dev avatar group hover](https://transitions.dev/transitions/avatar-group-hover/)
 
 Apply the lift on devices that support hover. Keep avatar names and keyboard focus immediately available where avatars are interactive. With touch or reduced motion, keep avatars in place and expose the same available actions.
 
@@ -84,7 +113,7 @@ On each rejected submission, shake the decorative red perimeter side to side onc
 
 ## Text state changes
 
-Use the text state swap by default whenever one authored status, result, count, or label replaces another in the same spot. Within the reserved slot, fade the outgoing copy up by 4 px and fade the incoming copy in from 4 px below. Use the shared 220 ms duration and ease-in-out curve for both layers together. Keep the baseline and adjacent controls fixed by reserving room for the longest wrapped state. On interruption, keep only the latest change in flight. [Transitions.dev text states swap](https://transitions.dev/transitions/text-states-swap/) · [Progress specimen](/components/progress)
+Use the text state swap by default whenever one authored status, result, or label replaces another in the same spot. A standalone numeric count rolls its digits instead; see [Timing and easing](#timing-and-easing). Within the reserved slot, fade the outgoing copy up by 4 px and fade the incoming copy in from 4 px below. Use the shared 220 ms duration and ease-in-out curve for both layers together. Keep the baseline and adjacent controls fixed by reserving room for the longest wrapped state. On interruption, keep only the latest change in flight. [Transitions.dev text states swap](https://transitions.dev/transitions/text-states-swap/) · [Progress specimen](/components/progress)
 
 Render initial text in place. Update the accessible text and live announcement as soon as the state changes. Keep decorative copies out of the accessibility tree and show the final text immediately with reduced motion. Apply typing, caret movement, selection, and other direct editing feedback immediately. Keep critical validation messages legible as soon as they appear.
 

@@ -122,7 +122,7 @@ test("rotates the sort glyph in place while updating the sort order", async ({ p
   expect(motion).toEqual({ sameGlyph: true, rotating: true, before: "none" })
   await expect(header).toHaveAttribute("aria-sort", "ascending")
   const arrow = sort.locator("svg")
-  await expect(arrow).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)")
+  await expect(arrow).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)")
   await expect(arrow).toHaveCSS("rotate", "180deg")
   await sort.press("Space")
   await expect(header).toHaveAttribute("aria-sort", "descending")

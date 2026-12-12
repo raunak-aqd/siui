@@ -144,7 +144,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       if (reducedMotion === "reduce") {
         await expect(layer).toHaveCSS("transition-property", "none")
       } else {
-        await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)")
+        await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)")
       }
     }
     const swap = await icon.evaluateHandle((frame) => {
@@ -203,7 +203,7 @@ test("interpolates the primary press color without moving the button", async ({ 
     return { halfway, end: style.backgroundColor, duration, easing: style.transitionTimingFunction }
   })
   expect(press?.duration).toBe(220)
-  expect(press?.easing).toBe("cubic-bezier(0.2, 0.7, 0.3, 1)")
+  expect(press?.easing).toBe("cubic-bezier(0.23, 1, 0.32, 1)")
   expect(press?.end).toBe("rgb(16, 16, 16)")
   expect(press?.halfway).not.toBe(press?.end)
   expect(press?.halfway).not.toBe("rgb(41, 41, 41)")
