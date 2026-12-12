@@ -4,12 +4,20 @@ import * as React from "react"
 import { cn } from "cn"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import "@/styles/motion-popover.css"
 
+const PopoverModalContext = React.createContext(false)
+
 function Popover({
+  modal = false,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />
+  return (
+    <PopoverModalContext.Provider value={modal}>
+      <PopoverPrimitive.Root data-slot="popover" modal={modal} {...props} />
+    </PopoverModalContext.Provider>
+  )
 }
 
 function PopoverTrigger({
@@ -22,12 +30,16 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const modal = React.useContext(PopoverModalContext)
+  const contentRef = useInertOverlayBackground(ref, modal)
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
+        ref={contentRef}
         align={align}
         sideOffset={sideOffset}
         className={cn(

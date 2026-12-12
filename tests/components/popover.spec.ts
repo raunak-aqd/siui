@@ -1,6 +1,8 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
 test("matter filters expose state and keep keyboard focus predictable", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/components/popover")
   await expect(page.getByRole("heading", { name: "Popover", exact: true })).toBeVisible()
   const preview = page.getByRole("region", { name: "Live preview" })
@@ -13,6 +15,7 @@ test("matter filters expose state and keep keyboard focus predictable", async ({
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
   await trigger.press("Enter")
   await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect(trigger).toBeVisible()
   await expect(panel).toHaveAccessibleDescription("Filter the matter list by status.")
   await expect(panel).toHaveCSS("transition-duration", "0.24s, 0.24s, 0.24s")
   await expect(openOnly).toBeFocused()
@@ -25,12 +28,20 @@ test("matter filters expose state and keep keyboard focus predictable", async ({
   await expect(clear).toBeFocused()
   const surface = page.locator('[data-slot="popover-content"]')
   const pauseExit = await page.addStyleTag({
-    content: '.siui-popover-motion[data-state="closed"] { animation-play-state: paused }',
+    // Hold a translucent exit frame long enough for axe to inspect it.
+    content: '.siui-popover-motion[data-state="closed"] { animation-play-state: paused; transition: none; opacity: 0.65 }',
   })
   await page.keyboard.press("Escape")
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
   await expect(surface).toHaveCSS("animation-duration", "0.2s")
   await expect(surface).toHaveCSS("interactivity", "inert")
+  await expect(surface).toHaveAttribute("inert", "")
+  await expect(surface).toHaveCSS("opacity", "0.65")
+  await expect.poll(() => surface.evaluate((node) => {
+    node.querySelector("input")?.focus()
+    return node.contains(document.activeElement)
+  })).toBe(false)
+  expect((await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations).toEqual([])
   await pauseExit.evaluate((node) => node.parentNode?.removeChild(node))
   await expect(surface).toHaveCount(0)
   await expect(trigger).toBeFocused()
