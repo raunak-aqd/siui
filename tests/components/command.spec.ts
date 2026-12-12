@@ -73,7 +73,7 @@ test("searches and sets a persistent next task without moving the list or its ne
   const unavailable = list.getByRole("option", { name: "Export filing bundle" })
   await expect(list.getByRole("option")).toHaveCount(1)
   await expect(unavailable).toBeDisabled()
-  await expect(unavailable).toHaveAccessibleDescription("Counsel sign-off required")
+  await expect(unavailable).toHaveAccessibleName("Export filing bundle Counsel sign-off required")
   await input.press("ArrowDown")
   await input.press("Enter")
   await expect(unavailable).toHaveAttribute("aria-selected", "false")

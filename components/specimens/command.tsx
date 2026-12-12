@@ -57,7 +57,6 @@ function MatterActions({ onSelect }: { onSelect: (task: (typeof tasks)[number]) 
   const [hasSearched, setHasSearched] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const instructions = useId()
-  const exportReason = useId()
 
   return (
     <>
@@ -109,14 +108,12 @@ function MatterActions({ onSelect }: { onSelect: (task: (typeof tasks)[number]) 
               value="Export filing bundle"
               keywords={["download", "package", "filing"]}
               disabled
-              aria-label="Export filing bundle"
-              aria-describedby={exportReason}
               className={`min-h-11 ${styles.option}`}
             >
               <ShieldCheck aria-hidden="true" />
               <div className="min-w-0 wrap-break-word">
                 <span>Export filing bundle</span>
-                <p id={exportReason} className="text-xs">Counsel sign-off required</p>
+                <p className="text-xs">Counsel sign-off required</p>
               </div>
             </CommandItem>
           </CommandGroup>
