@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { everySide, hitAreaProbes } from "../hit-area";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/components/checkbox");
@@ -153,8 +154,8 @@ test("hands off between the mixed dash and the check as keyboard changes apply i
   expect(stroke.late.offset).toBeGreaterThan(0);
   expect(stroke.late.offset).toBeLessThan(stroke.early.offset);
   expect(stroke.early.rotation).toBeGreaterThan(0);
-  expect(stroke.duration).toBe(280);
-  expect(stroke.dashDuration).toBe(200);
+  expect(stroke.duration).toBe(220);
+  expect(stroke.dashDuration).toBe(180);
   await expect(draw).toHaveCSS("stroke-dashoffset", "0px");
   await expect(check).toHaveCSS("rotate", "0deg");
 
@@ -176,7 +177,7 @@ test("hands off between the mixed dash and the check as keyboard changes apply i
   });
   expect(fadeIn.opacity).toBeGreaterThan(0);
   expect(fadeIn.opacity).toBeLessThan(1);
-  expect(fadeIn.duration).toBe(200);
+  expect(fadeIn.duration).toBe(180);
   await expect(mixed).toHaveCSS("opacity", "1");
 });
 
@@ -249,4 +250,16 @@ test("shows distinct static mixed and checked glyphs in forced colors", async ({
     return { backgroundColor, color };
   });
   expect(colors.color).not.toBe(colors.backgroundColor);
+});
+
+test("extends each checkbox to a centered 40px hit area that toggles it", async ({ page }) => {
+  const agreement = page.getByRole("checkbox", { name: "Executed services agreement" });
+  const probes = await hitAreaProbes(agreement);
+  expect(probes.width).toBeLessThan(40);
+  expect(probes.inside).toEqual(everySide(true));
+  expect(probes.outside).toEqual(everySide(false));
+  const checked = await agreement.getAttribute("aria-checked");
+  const box = (await agreement.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 - 19);
+  await expect(agreement).not.toHaveAttribute("aria-checked", checked!);
 });

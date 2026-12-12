@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { everySide, hitAreaProbes } from "../hit-area";
 
 for (const { rtl, reduced } of [
   { rtl: false, reduced: false },
@@ -51,7 +52,7 @@ for (const { rtl, reduced } of [
       await expect(dot).toHaveCSS("animation-name", reduced ? "none" : "siui-radio-select");
       if (!reduced) {
         await expect(dot).toHaveCSS("animation-duration", "0.22s");
-        await expect(dot).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0, 0, 1)");
+        await expect(dot).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
       }
       await expect(owner).not.toBeChecked();
 
@@ -92,3 +93,19 @@ for (const { rtl, reduced } of [
     });
   });
 }
+
+test("extends each radio to a centered 40px hit area that selects it", async ({ page }) => {
+  await page.goto("/components/radio-group");
+  const group = page.getByRole("region", { name: "Live preview" }).getByRole("radiogroup", { name: "Approval routing mode" });
+  const target = group.getByRole("radio", { checked: false }).first();
+  // The specimen's option labels cover each whole row; set them aside to probe the primitive.
+  await group.locator("label").evaluateAll((labels) => labels.forEach((label) => { (label as HTMLElement).style.pointerEvents = "none"; }));
+  const probes = await hitAreaProbes(target);
+  expect([probes.width, probes.height]).toEqual([16, 16]);
+  expect(probes.inside).toEqual(everySide(true));
+  expect(probes.outside).toEqual(everySide(false));
+  const id = await target.evaluate((element) => element.id);
+  const box = (await target.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2 - 19, box.y + box.height / 2);
+  await expect(group.locator(`[id="${id}"]`)).toHaveAttribute("aria-checked", "true");
+});

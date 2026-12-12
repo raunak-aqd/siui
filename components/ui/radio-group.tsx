@@ -74,7 +74,7 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-muted-foreground bg-background after:absolute after:-inset-x-3 after:-inset-y-2 enabled:hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-has-[:focus-visible]/field-label:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-muted-foreground data-checked:bg-(--siui-action-background) aria-invalid:border-destructive motion-safe:transition-[border-color] motion-safe:duration-220 motion-safe:ease-[cubic-bezier(0.2,0,0,1)]",
+        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-muted-foreground bg-background after:absolute after:inset-[min(0px,calc(50%-20px))] enabled:hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-has-[:focus-visible]/field-label:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-muted-foreground data-checked:bg-(--siui-action-background) aria-invalid:border-destructive motion-safe:transition-[border-color] motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui-out",
         className
       )}
       {...props}

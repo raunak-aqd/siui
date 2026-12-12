@@ -1,12 +1,20 @@
 import { expect, test, type Locator } from "@playwright/test"
 import { directionCookie, modeCookie } from "../../components/guide/navigation"
 
+// The pointer press scale is visual only, so compare the layout box: the
+// centered scale keeps the visual center, and offset sizes ignore transforms.
 function buttonGeometry(preview: Locator) {
   return preview.getByRole("button").evaluateAll((buttons) =>
     buttons.map((button) => {
       const { x, y, width, height } = button.getBoundingClientRect()
-      const { scale, transform } = getComputedStyle(button)
-      return { x: x + scrollX, y: y + scrollY, width, height, scale, transform }
+      const round = (value: number) => Math.round(value * 100) / 100
+      return {
+        centerX: round(x + width / 2 + scrollX),
+        centerY: round(y + height / 2 + scrollY),
+        width: (button as HTMLElement).offsetWidth,
+        height: (button as HTMLElement).offsetHeight,
+        transform: getComputedStyle(button).transform,
+      }
     })
   )
 }
@@ -109,22 +117,25 @@ test("selected controls retain press feedback and stay in place", async ({ page 
   await expect(pin).toHaveAttribute("aria-pressed", "true")
   await page.evaluate(() => document.fonts.ready)
   const before = await buttonGeometry(preview)
-  expect(before.map(({ scale, transform }) => [scale, transform])).toEqual(
-    Array.from({ length: 4 }, () => ["none", "none"])
-  )
+  expect(before.map(({ transform }) => transform)).toEqual(Array.from({ length: 4 }, () => "none"))
+  expect(await preview.getByRole("button").evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).scale)))
+    .toEqual(Array.from({ length: 4 }, () => "none"))
 
   for (const button of [preview.getByRole("button", { name: "Loaded" }), pin]) {
     await button.hover()
     await expect(button).toHaveCSS("background-color", "rgb(41, 41, 41)")
     await page.mouse.down()
-    await expect(button).toHaveCSS("transition-duration", "0.22s")
+    await expect(button).toHaveCSS("transition-property", "background-color, color, scale")
+    await expect(button).toHaveCSS("transition-duration", "0.22s, 0.22s, 0.14s")
     await expect(button).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
+    await expect(button).toHaveCSS("scale", "0.97")
     await expect(button).toHaveCSS("background-color", "rgb(16, 16, 16)")
     await expect(button).toHaveCSS("color", "rgb(252, 210, 24)")
     await expect(button).toHaveAttribute("aria-pressed", "true")
     expect(await buttonGeometry(preview)).toEqual(before)
     await page.mouse.up()
     expect(await buttonGeometry(preview)).toEqual(before)
+    await expect(button).toHaveCSS("scale", "none")
     await expect(button).toHaveCSS("background-color", "rgb(41, 41, 41)")
     expect(await buttonGeometry(preview)).toEqual(before)
   }

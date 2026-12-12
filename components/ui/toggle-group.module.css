@@ -46,7 +46,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .item::before {
-    transition: opacity var(--siui-duration-normal, 220ms) var(--siui-ease, ease-out);
+    transition: opacity var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   }
 }
 
