@@ -112,6 +112,7 @@ export default function ChartSpecimen() {
                 <Line
                   key={key}
                   dataKey={key}
+                  type="monotoneX"
                   stroke={`var(--color-${key})`}
                   strokeWidth={2}
                   strokeDasharray={dash}

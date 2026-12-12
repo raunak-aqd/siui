@@ -1,20 +1,47 @@
 .segment {
+  display: grid;
   block-size: 0.25rem;
   flex: 1;
+  overflow: clip;
   border-radius: var(--radius-sm);
   background-color: var(--border);
 }
 
-.segment[data-reached="true"] {
+.segmentFill {
   background-color: var(--siui-state-indicator);
+  scale: 0 1;
+  transform-origin: left center;
+  transition-property: none;
+}
+
+:global([dir="rtl"]) .segmentFill {
+  transform-origin: right center;
+}
+
+.segment[data-reached="true"] > .segmentFill {
+  scale: 1;
 }
 
 .steps {
   display: grid;
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
 }
 
 .steps > fieldset {
   grid-area: 1 / 1;
+}
+
+.steps > [data-active] {
+  z-index: 1;
+}
+
+.steps > fieldset > * {
+  transition-property: none;
+}
+
+.steps > fieldset[hidden] > * {
+  opacity: 0;
 }
 
 .description {
@@ -55,7 +82,6 @@
   .steps > fieldset[hidden] {
     /* Inactive steps stay inert and reserve their actual wrapped size. */
     display: flex !important;
-    opacity: 0;
   }
 
   .error[hidden] {
@@ -92,11 +118,41 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .segment {
-    transition: background-color var(--siui-duration-normal) var(--siui-ease-in-out);
+  .segmentFill {
+    transition: scale var(--siui-duration-normal) var(--siui-ease-in-out);
   }
 
-  .steps[data-navigated="true"] > [data-active] .description,
+  .steps {
+    --step-travel: 1.25rem;
+  }
+
+  :global([dir="rtl"]) .steps {
+    --step-travel: -1.25rem;
+  }
+
+  .steps > fieldset[data-before] {
+    --step-travel: -1.25rem;
+  }
+
+  :global([dir="rtl"]) .steps > fieldset[data-before] {
+    --step-travel: 1.25rem;
+  }
+
+  .steps > fieldset > * {
+    translate: 0;
+    transition:
+      translate var(--siui-duration-normal) var(--siui-ease-in-out),
+      opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+
+  .steps > fieldset[hidden] > * {
+    translate: var(--step-travel) 0;
+  }
+
+  .steps > [data-active] > :focus-within {
+    transition: none;
+  }
+
   .error:not([hidden]),
   .saved {
     animation: appear var(--siui-duration-normal) var(--siui-ease);
@@ -107,5 +163,17 @@
   from {
     opacity: 0.72;
     translate: 0 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  .segment {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+
+  .segmentFill {
+    background-color: Highlight;
   }
 }

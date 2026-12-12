@@ -22,6 +22,7 @@ test("pairs the chart with a patterned legend and exact counts while the pointer
   const tooltip = preview.locator(".recharts-tooltip-wrapper").getByRole("status")
 
   await expect(legend.getByRole("listitem")).toHaveText(["Opened, solid line", "Closed, dashed line"])
+  await expect(chart.locator('.recharts-line-curve[d*="C"]')).toHaveCount(2)
   await expect(chart.locator(".recharts-line-curve").first()).not.toHaveAttribute("stroke-dasharray", /.+/)
   await expect(chart.locator(".recharts-line-curve").last()).toHaveAttribute("stroke-dasharray", "5 4")
   await expect(table.getByRole("row")).toHaveText([
@@ -97,6 +98,7 @@ test("mirrors the chart and keeps the wrapped layout steady in narrow dark RTL w
   const adjacent = page.getByRole("navigation", { name: "Adjacent components" })
   const tooltip = preview.locator(".recharts-tooltip-wrapper").getByRole("status")
   const firstTick = chart.getByText("2 Nov", { exact: true })
+  await expect(chart.locator('.recharts-line-curve[d*="C"]')).toHaveCount(2)
   await expect(firstTick).toHaveCSS("fill", await legend.evaluate((element) => getComputedStyle(element).color))
   const first = await firstTick.boundingBox()
   const last = await chart.getByText("23 Nov", { exact: true }).boundingBox()

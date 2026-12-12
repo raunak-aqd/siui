@@ -134,6 +134,82 @@ test("validates required steps, preserves choices on backtracking, and announces
   expect(results.violations).toEqual([]);
 });
 
+for (const direction of ["ltr", "rtl"] as const) {
+  test(`slides complete steps and grows progress from inline start (${direction})`, async ({ page, context, baseURL }) => {
+    if (direction === "rtl") {
+      await page.setViewportSize({ width: 320, height: 780 });
+      await context.addCookies([
+        { name: directionCookie, value: "rtl", url: baseURL },
+        { name: modeCookie, value: "dark", url: baseURL },
+      ]);
+    }
+
+    const { form, group, progress, next, previous, scope } = await openIntake(page);
+    const title = group.locator('[data-slot="questionnaire-title"]');
+    const choices = group.locator('[data-slot="questionnaire-choices"]');
+    const firstStep = form.locator('[data-slot="questionnaire-item"]').first();
+    const firstChoices = firstStep.locator('[data-slot="questionnaire-choices"]');
+    const segment = progress.locator("[data-reached]").nth(1);
+    const fill = segment.locator(":scope > span");
+    const stable = await watchGeometry(group, progress, segment, next);
+    const forwardSign = direction === "ltr" ? 1 : -1;
+    const horizontalTravel = (locator: Locator) => locator.evaluate((element) => {
+      const translate = getComputedStyle(element).translate;
+      return translate === "none" ? 0 : parseFloat(translate);
+    });
+
+    await expect(page.locator("html")).toHaveAttribute("dir", direction);
+    await expect(title).toHaveCSS("translate", "0px");
+    await expect(choices).toHaveCSS("translate", "0px");
+    await expect(fill).toHaveCSS("scale", "0 1");
+    await form.evaluate((element) => {
+      element.addEventListener("transitionrun", (event) => {
+        const target = event.target as HTMLElement;
+        const { propertyName } = event as TransitionEvent;
+        const isPanelTravel = propertyName === "translate" && target.parentElement?.dataset.slot === "questionnaire-item";
+        const isFillGrowth = propertyName === "scale" && target.parentElement?.dataset.reached === "true";
+        if (!isPanelTravel && !isFillGrowth) return;
+        const transition = target.getAnimations().find((animation) =>
+          animation instanceof CSSTransition && animation.transitionProperty === propertyName
+        );
+        if (transition) {
+          transition.pause();
+          transition.currentTime = 70;
+        }
+      });
+    });
+
+    await scope.fill("Review the renewal terms.");
+    if (direction === "ltr") await next.click();
+    else await next.press("Enter");
+    await expect(group).toBeFocused();
+    await expect(group).toHaveAccessibleName("Which documents are ready?");
+    await expect(progress).toHaveAttribute("aria-valuenow", "2");
+    await expect(firstStep).toHaveAttribute("inert", "");
+    await expect.poll(async () => forwardSign * await horizontalTravel(choices)).toBeGreaterThan(0);
+    expect(await horizontalTravel(title)).toBeCloseTo(await horizontalTravel(choices));
+    await expect.poll(async () => forwardSign * await horizontalTravel(firstChoices)).toBeLessThan(0);
+    await expect.poll(() => fill.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(0);
+    const fillBox = (await fill.boundingBox())!;
+    const segmentBox = (await segment.boundingBox())!;
+    expect(fillBox.width).toBeLessThan(segmentBox.width);
+    const start = (box: typeof fillBox) => direction === "ltr" ? box.x : box.x + box.width;
+    expect(start(fillBox)).toBeCloseTo(start(segmentBox));
+    await stable();
+
+    await previous.press("Enter");
+    await expect(group).toBeFocused();
+    await expect(group).toHaveAccessibleName("What should Legal review?");
+    await expect(progress).toHaveAttribute("aria-valuenow", "1");
+    await expect.poll(async () => forwardSign * await horizontalTravel(choices)).toBeLessThan(0);
+    await expect(fill).toHaveCSS("scale", "0 1");
+    await expect(scope).toHaveValue("Review the renewal terms.");
+    await scope.focus();
+    await expect(choices).toHaveCSS("translate", "0px");
+    await stable();
+  });
+}
+
 test.describe("narrow dark RTL with reduced motion", () => {
   test.use({ viewport: { width: 320, height: 780 }, colorScheme: "dark", reducedMotion: "reduce" });
 
@@ -159,6 +235,12 @@ test.describe("narrow dark RTL with reduced motion", () => {
     await scope.fill("Check termination and notice obligations for the existing renewal.");
     await scope.press("Enter");
     await expect(group).toBeFocused();
+    const choices = group.locator('[data-slot="questionnaire-choices"]');
+    await expect(choices).toHaveCSS("translate", "none");
+    await expect(choices).toHaveCSS("transition-property", "none");
+    const reachedFill = progress.locator('[data-reached="true"] > span').nth(1);
+    await expect(reachedFill).toHaveCSS("transition-property", "none");
+    await expect(reachedFill).toHaveCSS("scale", "1");
     const previousBox = (await previous.boundingBox())!;
     const skipBox = (await skip.boundingBox())!;
     expect(previousBox.x - (skipBox.x + skipBox.width)).toBeGreaterThanOrEqual(4);

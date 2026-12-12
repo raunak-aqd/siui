@@ -373,7 +373,7 @@ export const catalog = [
     group: "Data display",
     summary: "Compare changes across a series while keeping the exact values available.",
     guidance: {
-      usage: "Label the axes and series. Pair color with distinct line styles and provide the exact values in a text or table view.",
+      usage: "Use smooth monotone curves for line and area series. Label the axes and series, distinguish them with line styles, and provide the exact values in a text or table view.",
       keyboard: "Tab to the plot, use the horizontal arrow keys to inspect weeks, and press Escape to dismiss the tooltip. The exact values are also in the named table.",
       motion: "Keep data marks in place as the tooltip changes. Show tooltip details immediately with reduced motion.",
       rtl: "Place the first time period and value axis at inline start, and isolate date abbreviations and numerals.",
@@ -675,8 +675,8 @@ export const catalog = [
     guidance: {
       usage: "Mark required and optional questions, offer Skip for optional answers, and retain earlier answers when users go back.",
       keyboard: "Tab to choices and actions. Use arrows and Space on native choices or press a displayed number to select. Enter on an answered choice advances or submits.",
-      motion: "Reserve room for wrapped questions and feedback. Ease in the new question and show the final state immediately with reduced motion.",
-      rtl: "Align questions, choices, and actions to the reading direction and isolate mixed-direction matter references.",
+      motion: "Slide the full question panel in from the right as you advance. Grow progress from the left edge of its track. Reverse both on backtracking and show the final state immediately with reduced motion.",
+      rtl: "Bring the next panel in from the left and fill progress from the right. Align choices and actions to the reading direction and isolate mixed-direction matter references.",
     },
   },
   {

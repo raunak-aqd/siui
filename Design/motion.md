@@ -12,6 +12,7 @@ Use motion to show what responded, where a surface opened from, and which state 
 | Button | **220 ms.** Change fill promptly on press while keeping the label and geometry stable. | Show the pressed fill immediately. |
 | Switch | **220 ms.** Ease the thumb toward inline end when checked and back toward inline start when unchecked. Ease thumb and track colors together over the same curve. | Show the checked state, colors, and thumb position immediately. |
 | Selection and sorting | **220 ms.** Use color and opacity for Checkbox and Tabs feedback. Line Tabs can opt into a measured underline that eases in and out as it slides. Update the active tab, panel, checked state, and table sort order immediately. The sort glyph can rotate in place. | Apply the same selection and order with the glyphs in their final positions. |
+| Ordered panel switching | **220 ms.** Slide the full incoming panel content in from inline end on forward navigation and from inline start on back navigation. Ease progress fill from inline start toward inline end within its fixed track. | Show the active panel and progress at their final positions immediately. |
 | Icon transitions | **220 ms.** Ease a crossfade or rotation between the two icon states. Keep the icon slot fixed. | Show the current glyph immediately at full sharpness. |
 | Field and feedback | **220 ms.** Keep the field perimeter, caret, and focus indicator stable. A soft gold halo fades in around the outline, stays visible while the field has focus, and fades out on blur. Show a label and glyph in the reserved feedback area when the result arrives. | Show the outline, halo, and feedback immediately. Forced colors uses the system focus outline. |
 | Text reveal | **220 ms in / 200 ms out.** After an explicit action, bring in a heading and supporting line with a small rise and fade, 20 ms apart. A trace of blur can soften non-critical supporting copy. Fade out in place. | Show or hide both lines immediately in the same reserved slot. |
@@ -35,6 +36,14 @@ Measure the budget from the start of the visual transition. Request time follows
 - Use the shared press fill consistently through pointer and keyboard activation and keep the control at its resting scale. Ease disclosure chevrons between their open and closed positions. With reduced motion, apply the fill, chevron, and content changes immediately.
 - Try a quick click or tap and ordinary keyboard activation inside the actual demo. For example, toggle an option in [Matter filters](/components/popover) while the Popover stays open. Observe the changed count and results, confirm a perceptible intermediate frame with motion enabled, and compare the trigger, neighboring controls, and following content before, during, and after the change. Check the immediate final state with reduced motion. A held press and an overlay open or close exercise different states.
 - Tie pending visuals to the operation and keep their space reserved. For the shared soft shimmer and its reduced-motion behavior, see [Skeletons](skeletons.md).
+
+## Ordered panel switching
+
+Use the same directional motion for ordered Tabs and sequential forms such as the [Questionnaire](/components/questionnaire). In LTR, the next panel's full content slides in from the right as the outgoing content clears to the left. Going back reverses the slide. Mirror both directions in RTL. Keep the panel frame, navigation controls, and focus perimeter fixed. Use the shared ease-in-out curve and show the initial content in place. [Transitions.dev page slide](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/08-page-side-by-side.md)
+
+Anchor progress fill at the start of its track. Grow it from left to right in LTR and right to left in RTL, including Arabic. Shrink it back toward its anchor when stepping back. Keep the track and progress label in place.
+
+Use Tabs semantics for selectable peer panels and the form primitive for validated steps. Expose the new panel, focus, and progress value as soon as the selection changes. Keep inactive panels out of the accessibility tree. Reduced motion shows the final panel and progress immediately. [Questionnaire specimen](../components/specimens/questionnaire.tsx)
 
 ## Focus and feedback
 
