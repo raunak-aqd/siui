@@ -33,7 +33,7 @@ export default function ToggleSpecimen() {
           pressed={showChanges}
           onPressedChange={setShowChanges}
           aria-controls={`${id}-clause`}
-          className="h-auto min-h-11 max-w-full gap-2 px-3 py-2 text-start whitespace-normal"
+          className="h-auto min-h-11 max-w-full gap-2 px-3 py-2 text-start whitespace-normal focus-visible:border-transparent"
         >
           <IconTransition
             active={showChanges}
