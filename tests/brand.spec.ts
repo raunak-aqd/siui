@@ -437,7 +437,9 @@ for (const mode of ["light", "dark"] as const) {
       await preview.getByRole("tab", { name: "Overview" }).press("ArrowRight");
       const review = preview.getByRole("tab", { name: "Review" });
       await expect(review).toHaveAttribute("aria-selected", "true");
-      await expect.poll(() => review.evaluate((tab) => getComputedStyle(tab, "::after").backgroundColor)).toBe(mode === "light" ? ink : logoGold);
+      const indicator = preview.getByRole("tablist", { name: "Matter panels" }).locator('[data-slot="tabs-indicator"]');
+      await expect(indicator).toBeVisible();
+      await expect(indicator).toHaveCSS("background-color", mode === "light" ? ink : logoGold);
     });
     await test.step("Tooltip, open on a pressed bookmark", async () => {
       await visit("tooltip");

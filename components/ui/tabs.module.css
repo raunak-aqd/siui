@@ -1,0 +1,46 @@
+.slidingList[aria-orientation="horizontal"] {
+  position: relative;
+}
+
+.slidingList[aria-orientation="horizontal"] [data-slot="tabs-trigger"]::after {
+  background-color: var(--siui-state-indicator, var(--foreground));
+  transition: none;
+}
+
+.indicator {
+  display: none;
+  position: absolute;
+  left: 0;
+  /* Match the line trigger's 5px bottom offset and h-0.5 underline. */
+  margin-top: 5px;
+  height: calc(var(--spacing, 0.25rem) * 0.5);
+  transform: translate(var(--siui-tabs-indicator-x, 0px), -100%);
+  pointer-events: none;
+  transition: none;
+  background-color: var(--siui-state-indicator, var(--foreground));
+}
+
+@media (forced-colors: none) {
+  .indicator[data-positioned] {
+    display: block;
+  }
+
+  .slidingList:has(> .indicator[data-positioned]) [data-slot="tabs-trigger"]::after {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .indicator[data-sliding] {
+    transition:
+      transform var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.2, 0.7, 0.3, 1)),
+      width var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+  }
+}
+
+@media (forced-colors: active) {
+  .slidingList[aria-orientation="horizontal"] [data-slot="tabs-trigger"][aria-selected="true"]::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
