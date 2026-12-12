@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readdir } from "node:fs/promises";

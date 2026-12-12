@@ -35,7 +35,7 @@ function Preference({
       <div className="flex shrink-0 items-center gap-4">
         <span
           aria-hidden="true"
-          className="min-w-8 text-end text-xs font-medium text-muted-foreground data-[active=true]:text-primary"
+          className="min-w-8 text-end text-xs font-medium text-muted-foreground data-[active=true]:text-foreground"
           data-active={checked}
         >
           {checked ? stateLabels.on : stateLabels.off}

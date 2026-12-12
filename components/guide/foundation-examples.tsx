@@ -1,11 +1,11 @@
 import Link from "next/link"
-import { ArrowRight, Check, ChevronDown, CircleAlert, Ellipsis, FileText, Search, ShieldCheck, X } from "lucide-react"
 import type { CSSProperties, ReactNode } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Ellipsis, FileText, Search, ShieldCheck, X } from "@/lib/icons"
 
 import { MotionExample } from "./motion-example"
 import { foundations } from "./navigation"
@@ -13,13 +13,13 @@ import { foundations } from "./navigation"
 const colors = [
   { title: "Paper", token: "--background", ink: "--foreground", utility: "bg-background", detail: "Workspace" },
   { title: "Ink", token: "--foreground", ink: "--background", utility: "text-foreground", detail: "Primary text" },
-  { title: "Evergreen", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Primary actions" },
-  { title: "Accent", token: "--accent", ink: "--accent-foreground", utility: "bg-accent", detail: "Active and hovered rows" },
+  { title: "Brand yellow", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Primary actions with ink text" },
+  { title: "Interaction surface", token: "--accent", ink: "--accent-foreground", utility: "bg-accent", detail: "Active and hovered rows" },
   { title: "Muted", token: "--muted", ink: "--muted-foreground", utility: "bg-muted", detail: "Supporting surfaces" },
   { title: "Popover", token: "--popover", ink: "--popover-foreground", utility: "bg-popover", detail: "Menus and overlays" },
-  { title: "Success", token: "--success-surface", ink: "--success", utility: "bg-success-surface", detail: "Completed checks" },
-  { title: "Warning", token: "--warning-surface", ink: "--warning", utility: "bg-warning-surface", detail: "Needs attention" },
-  { title: "Destructive", token: "--destructive", ink: "--destructive-foreground", utility: "bg-destructive", detail: "Destructive actions" },
+  { title: "Success", token: "--success-surface", ink: "--success", utility: "bg-success-surface", detail: "Label completed checks" },
+  { title: "Warning", token: "--warning-surface", ink: "--warning", utility: "bg-warning-surface", detail: "Label items that need attention" },
+  { title: "Destructive", token: "--destructive", ink: "--destructive-foreground", utility: "bg-destructive", detail: "Name the destructive action" },
 ]
 
 const radii = [
@@ -44,25 +44,25 @@ const spacings = [
 ]
 
 const icons = [
-  { Icon: Search, name: "Search", use: "Find a record" },
-  { Icon: FileText, name: "FileText", use: "Document" },
-  { Icon: ShieldCheck, name: "ShieldCheck", use: "Legal review" },
-  { Icon: Check, name: "Check", use: "Complete" },
-  { Icon: CircleAlert, name: "CircleAlert", use: "Needs attention" },
-  { Icon: Ellipsis, name: "Ellipsis", use: "More actions" },
-  { Icon: ChevronDown, name: "ChevronDown", use: "Expand" },
-  { Icon: X, name: "X", use: "Dismiss" },
-]
+  { Icon: Search, name: "MagnifyingGlass", use: "Find a record", weight: "regular" },
+  { Icon: FileText, name: "FileText", use: "Document", weight: "regular" },
+  { Icon: ShieldCheck, name: "ShieldCheck", use: "Legal review", weight: "regular" },
+  { Icon: CircleCheck, name: "CheckCircle", use: "Complete", weight: "duotone" },
+  { Icon: CircleAlert, name: "WarningCircle", use: "Needs attention", weight: "duotone" },
+  { Icon: Ellipsis, name: "DotsThree", use: "More actions", weight: "regular" },
+  { Icon: ChevronDown, name: "CaretDown", use: "Expand", weight: "regular" },
+  { Icon: X, name: "X", use: "Dismiss", weight: "regular" },
+] as const
 
 const layers = [
-  { title: "Overlay", token: "--folio-layer-overlay", description: "Portalled dialogs, sheets, menus, and tooltips", value: 50 },
-  { title: "Sticky", token: "--folio-layer-sticky", description: "Navigation and sticky headers", value: 10 },
-  { title: "Base", token: "--folio-layer-base", description: "Records, documents, and inline controls", value: 0 },
+  { title: "Overlay", token: "--siui-layer-overlay", description: "Portalled dialogs, sheets, menus, and tooltips", value: 50 },
+  { title: "Sticky", token: "--siui-layer-sticky", description: "Navigation and sticky headers", value: 10 },
+  { title: "Base", token: "--siui-layer-base", description: "Records, documents, and inline controls", value: 0 },
 ]
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="folio-doc-panel">
+    <section className="siui-doc-panel">
       <h2>{title}</h2>
       {children}
     </section>
@@ -74,46 +74,51 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
     case "overview":
       return (
         <Panel title="Workspace anatomy">
-          <div className="folio-anatomy">
+          <div className="siui-anatomy">
             <div><span /><span /><span /><span /></div>
             <div><span /><strong>Northstar renewal</strong><span /><span /></div>
           </div>
-          <div className="folio-overview-notes">
+          <div className="siui-overview-notes">
             <div><h3>Navigation</h3><p>Group related destinations, keep the current page visible, and place a dismissible rail at inline start on narrow screens.</p></div>
             <div><h3>Work surface</h3><p>Keep the matter name and version above the work. Give prose a readable measure and let work queues use the available width.</p></div>
-            <div><h3>Workflow state</h3><p>Pair status colors with readable labels. Keep review evidence and the relevant action close together.</p></div>
+            <div><h3>Workflow state</h3><p>Pair status icons with readable labels. Keep review evidence and the relevant action close together.</p></div>
           </div>
         </Panel>
       )
     case "colors":
       return (
-        <Panel title="Semantic palette">
-          <div className="folio-color-grid">
+        <Panel title="Default theme palette">
+          <div className="siui-color-grid">
             {colors.map(({ title, token, ink, utility, detail }) => (
-              <div key={token} className="folio-swatch">
+              <div key={token} className="siui-swatch">
                 <div style={{ background: `var(${token})`, color: `var(${ink})` }} aria-hidden="true">Aa</div>
                 <strong>{title}</strong><code>{token}</code><p>{detail}</p><span className="sr-only">{utility}</span>
               </div>
             ))}
           </div>
+          <p className="siui-panel-note">
+            Ink and cream define neutral surfaces, focus, and feedback. Reserve yellow for a primary
+            action or brand mark, and use labels and icons to distinguish workflow states.{" "}
+            <a className="underline underline-offset-4" href="https://github.com/aqd-law/aqd-monorepo/blob/main/app/public/branding.json">aqd brand manifest</a>
+          </p>
         </Panel>
       )
     case "typography":
       return (
         <Panel title="Font families">
-          <div className="folio-type-grid">
-            <div><div className="folio-type-sample font-display">Ag</div><div><h3>Georgia</h3><code>font-display</code><p>Page titles and editorial headings.</p></div></div>
-            <div><div className="folio-type-sample font-sans">Ag</div><div><h3>Geist</h3><code>font-sans</code><p>Reading, labels, and workspace controls.</p></div></div>
-            <div><div className="folio-type-sample font-mono"><bdi>0x</bdi></div><div><h3>Geist Mono</h3><code>font-mono</code><p>Record references, code, and token names.</p></div></div>
+          <div className="siui-type-grid">
+            <div><div className="siui-type-sample font-display">Ag</div><div><h3>Georgia</h3><code>font-display</code><p>Page titles and editorial headings.</p></div></div>
+            <div><div className="siui-type-sample font-sans">Ag</div><div><h3>Geist</h3><code>font-sans</code><p>Reading, labels, and workspace controls.</p></div></div>
+            <div><div className="siui-type-sample font-mono"><bdi>0x</bdi></div><div><h3>Geist Mono</h3><code>font-mono</code><p>Record references, code, and token names.</p></div></div>
           </div>
         </Panel>
       )
     case "radius":
       return (
         <Panel title="Corner scale">
-          <div className="folio-radius-grid">
+          <div className="siui-radius-grid">
             {radii.map(({ title, utility, value, use }) => (
-              <div key={utility}><div className={`folio-radius-sample ${utility}`} aria-hidden="true" />
+              <div key={utility}><div className={`siui-radius-sample ${utility}`} aria-hidden="true" />
                 <h3>{title}</h3><code>{utility} · {value}</code><p>{use}</p>
               </div>
             ))}
@@ -123,7 +128,7 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
     case "shadows":
       return (
         <Panel title="Elevation">
-          <div className="folio-shadow-grid">
+          <div className="siui-shadow-grid">
             {shadows.map(({ title, utility, use }) => (
               <div key={utility} className={utility}><h3>{title}</h3><code>{utility}</code><p>{use}</p></div>
             ))}
@@ -133,9 +138,9 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
     case "spacing":
       return (
         <Panel title="Four-pixel spacing grid">
-          <div className="folio-spacing-list">
+          <div className="siui-spacing-list">
             {spacings.map(({ step, use }) => (
-              <div key={step}><code>gap-{step}</code><span className="folio-spacing-bar" style={{ inlineSize: `calc(var(--spacing) * ${step})` }} /><span>{step * 4} px</span><span>{use}</span></div>
+              <div key={step}><code>gap-{step}</code><span className="siui-spacing-bar" style={{ inlineSize: `calc(var(--spacing) * ${step})` }} /><span>{step * 4} px</span><span>{use}</span></div>
             ))}
           </div>
         </Panel>
@@ -144,27 +149,38 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
       return <Panel title="Transition timing"><MotionExample /></Panel>
     case "iconography":
       return (
-        <Panel title="Lucide icons">
-          <div className="folio-icon-grid">
-            {icons.map(({ Icon, name, use }) => <div key={name}><Icon size={21} aria-hidden="true" /><code>{name}</code><p>{use}</p></div>)}
+        <Panel title="Phosphor icons">
+          <div className="siui-icon-grid">
+            {icons.map(({ Icon, name, use, weight }) => (
+              <div key={name} className="min-w-0">
+                <Icon size={weight === "duotone" ? 16 : 18} weight={weight} aria-hidden="true" />
+                <code className="wrap-anywhere">{name}</code>
+                <p>{use}</p>
+              </div>
+            ))}
           </div>
-          <p className="folio-panel-note">Use 16 px icons in controls and 20–24 px for standalone graphics. Give icon-only controls an accessible name and mirror directional arrows with the layout.</p>
+          <p className="siui-panel-note">
+            Use regular for navigation, controls, and dense rows. Use duotone at 15 px or larger
+            for prominent status icons and pair them with a label. Give icon-only controls an
+            accessible name and mirror directional arrows with the layout.{" "}
+            <a className="underline underline-offset-4" href="https://github.com/aqd-law/aqd-monorepo/blob/main/docs/design/AQD-DESIGN.md#iconography">aqd iconography notes</a>
+          </p>
         </Panel>
       )
     case "focus":
       return (
         <Panel title="Keyboard focus">
-          <p className="folio-panel-note">Press <kbd>Tab</kbd> to move between the controls. Folio uses a 2 px outline with a 2 px offset and the <code>--ring</code> color.</p>
-          <div className="folio-focus-row">
-            <div className="folio-focus-field"><Label htmlFor="focus-reference">Matter reference</Label><Input id="focus-reference" placeholder="MAT-0248" /></div>
-            <Button asChild><Link href="/components/button">Button states <ArrowRight className="folio-forward" aria-hidden="true" /></Link></Button>
+          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The default theme uses a 2 px outline with a 2 px offset and the <code>--ring</code> color.</p>
+          <div className="siui-focus-row">
+            <div className="siui-focus-field"><Label htmlFor="focus-reference">Matter reference</Label><Input id="focus-reference" placeholder="MAT-0248" /></div>
+            <Button asChild><Link href="/components/button">Button states <ArrowRight className="siui-forward" aria-hidden="true" /></Link></Button>
           </div>
         </Panel>
       )
     case "layers":
       return (
         <Panel title="Stacking order">
-          <div className="folio-layer-list">
+          <div className="siui-layer-list">
             {layers.map(({ title, token, description, value }, index) => (
               <div key={token} style={{ "--layer-indent": index } as CSSProperties}>
                 <div><h3>{title}</h3><code>{token}</code><p>{description}</p></div>
@@ -172,7 +188,7 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
               </div>
             ))}
           </div>
-          <p className="folio-panel-note">Portals render under the document root and inherit the active color mode and text direction.</p>
+          <p className="siui-panel-note">Portals render under the document root and inherit the active color mode and text direction.</p>
         </Panel>
       )
   }

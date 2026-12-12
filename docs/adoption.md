@@ -5,7 +5,7 @@ SIUI follows shadcn’s copy-source model. Pin a SIUI revision, copy primitives 
 ## Bring one component into a Next.js app
 
 1. Compare your [`components.json`](../components.json), TypeScript aliases, and Tailwind setup with SIUI. Match Radix Nova, CSS variables, and RTL for new shadcn components. Keep the consuming app’s valid aliases and adjust copied imports if they differ.
-2. Copy [`styles/folio.css`](../styles/folio.css) and import it from the app’s Tailwind entry point. Use SIUI’s [`app/globals.css`](../app/globals.css) as a reference for the import order. Reconcile duplicate `@theme inline` mappings and base styles with your app’s existing definitions. Install Geist or supply your app’s sans, mono, and display families through the Folio font tokens. Use [Theming](theming.md) to check role coverage in light and dark mode.
+2. Copy [`styles/default.css`](../styles/default.css) and import it from the app’s Tailwind entry point. Use SIUI’s [`app/globals.css`](../app/globals.css) as a reference for the import order. Reconcile duplicate `@theme inline` mappings and base styles with your app’s existing definitions. Install Geist or supply your app’s sans, mono, and display families through the `--siui-font-*` tokens. Use [Theming](theming.md) to check role coverage in light and dark mode.
 3. Copy [`components/ui/button.tsx`](../components/ui/button.tsx). The example uses React plus the packages below. Check versions against SIUI’s [`package.json`](../package.json) and [lockfile](../pnpm-lock.yaml). For other primitives, follow their imports to any local helpers and retain their client directives.
 
    ```sh
@@ -23,6 +23,12 @@ SIUI follows shadcn’s copy-source model. Pin a SIUI revision, copy primitives 
 
 5. Apply light or dark mode and document direction at the app root. For composite widgets, keep Radix direction in sync with `<html dir>`, using the shared [`DirectionProvider`](../components/ui/direction.tsx) or the same Radix provider as the [guide shell](../components/guide/guide-shell.tsx). Carry over any component providers used by the specimen, such as `TooltipProvider`, and test body-level overlays in RTL. [shadcn RTL](https://ui.shadcn.com/docs/rtl)
 6. Run the consuming app’s build and exercise the component in context. Compare its semantics and states with the SIUI specimen. For buttons that submit changes, exercise keyboard activation, pending, failure, and successful submission.
+
+## Adopt or replace the icon library
+
+When copied sources import `@/lib/icons`, also copy [`lib/icons.ts`](../lib/icons.ts) and install `@phosphor-icons/react`. The module uses static named exports from Phosphor’s SSR entry point so both server and client components can import it. Keep the alias or remap it to the equivalent module in your app.
+
+To use another icon library, change the shared module’s implementation and preserve its exported names and the props used by consumers. Use a server-compatible entry point. When adding shadcn components, set your project’s `iconLibrary` to the chosen library and route generated icon imports through the shared module. Review keyboard affordances, accessible names, RTL direction, and the distinction between regular controls and prominent status icons.
 
 ## Take more of the system
 

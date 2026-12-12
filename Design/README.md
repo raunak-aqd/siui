@@ -1,12 +1,18 @@
 # SIUI design guide
 
-SIUI is a source-owned UI kit for an AI-native legal OS and other operational SaaS. Start with the shadcn Radix Nova primitive, preserve its semantics, and use SIUI tokens and interaction rules to make it feel at home. Use [Folio](Folio.md) for page composition and [Theming](../docs/theming.md) for implementation.
+SIUI Design System is a source-owned UI kit for an AI-native legal OS and other operational SaaS. Start with the shadcn Radix Nova primitive, preserve its semantics, and use SIUI tokens and interaction rules to make it feel at home. Use [Legal workflows](workflows.md) for page composition and [Theming](../docs/theming.md) for implementation.
 
 ## What to take from the references
 
 The supplied affectUI Typography screenshot shows a pale navigation rail beside a rounded, inset workspace. The selected item reads as a row with a fill. A separate visible outline shows where keyboard focus can land. The content column groups two font specimens on one lightly bordered surface, with restrained typography and ample space around it. Apply that hierarchy to SIUI. Keep the shell familiar across routes, use a narrower measure for reading, and give dense worklists the width they need.
 
 The local affectUI clean controls are a reference for subtle feedback and bounded surfaces. beUI's previews and motion examples are a reference for making a state change legible and repeatable. The aqd shell and navigation are the reference for keeping the workspace persistent while a task changes, and for presenting only navigation the current role can use. See [References](REFERENCES.md) for the local source map.
+
+## Default brand rules
+
+- Use the aqd manifest’s yellow `#FEEE00` sparingly for a brand mark or primary action. Derive surfaces, text, borders, focus, and shadows from ink `#1A1600` and cream `#FAFAF7`. [Brand sources](REFERENCES.md)
+- Communicate status through a label and glyph. Use neutral treatments for success, warning, destructive, lifecycle, illustrations, and code. Distinguish chart series by labels, markers, and line or fill patterns.
+- Use Phosphor regular for sidebar, toolbar, and inline controls. Use duotone for prominent status or emphasis and regular for dense rows. Import named icons through `@/lib/icons`. [Theming](../docs/theming.md)
 
 ## Design laws as review rules
 

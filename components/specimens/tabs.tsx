@@ -82,7 +82,7 @@ export default function TabsSpecimen() {
           <p className="mt-1 text-xs text-muted-foreground">
             Supplier agreement v3 · Section 8.2
           </p>
-          <p className="mt-4 max-w-prose border-s-2 border-primary ps-3 leading-relaxed">
+          <p className="mt-4 max-w-prose border-s-2 border-border ps-3 leading-relaxed">
             Confirm that the cap covers fees paid in the preceding twelve months.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">

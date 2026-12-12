@@ -1,41 +1,47 @@
 # Theming SIUI
 
-Folio is the first SIUI theme. It gives the reference layout a warm paper work surface, a quiet rail, and forest green actions. Geist Sans serves the interface, Geist Mono serves tokens and identifiers, and Georgia is the display face.
+The SIUI Design System default theme takes its colors from `aqd-monorepo/app/public/branding.json`, corroborated by the production globals at `aqd-monorepo/app/app/globals.css`. The [design references](../Design/REFERENCES.md) point to both files and to the Phosphor design notes.
 
-Start in [`styles/folio.css`](../styles/folio.css) for token values and the base focus and reduced-motion rules. [`app/globals.css`](../app/globals.css) imports the theme alongside Tailwind, shadcn and its animation utilities, and holds the guide shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and light or dark mode at the document root. Keep theme variables available there so a dialog, menu, select, or tooltip rendered in a body-level portal gets the same values as its trigger.
+| Brand token | Value | Role |
+| --- | --- | --- |
+| `--siui-brand-yellow` | `#FEEE00` | Sole chromatic accent, used sparingly for a brand mark or primary action |
+| `--siui-brand-ink` | `#1A1600` | Light-mode text and the dark-mode base |
+| `--siui-brand-cream` | `#FAFAF7` | Light-mode base and dark-mode text |
+
+Start in [`styles/default.css`](../styles/default.css) for the token definitions and base focus and reduced-motion rules. [`app/globals.css`](../app/globals.css) imports the theme and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root and points to the [SIUI mark](../public/siui-mark.svg). Set theme variables at that boundary so body-level portals inherit the same values.
 
 ## Use roles in component code
 
-| Token family | What to preserve |
+| Family | Rule |
 | --- | --- |
-| Colors | Use `background` and `foreground` for the work surface, `card` and `popover` for their own surfaces, and the matching foreground token for each. Keep `primary`, `secondary`, `muted`, `accent`, and `destructive` tied to their semantic roles. |
-| Shell and state | Keep sidebar colors within the `--sidebar-*` family. Folio pairs `--success` with `--success-surface`, and `--warning` with `--warning-surface`. Pair workflow status color with text and keep lifecycle meaning stable across modes. |
-| Focus and borders | Keep `ring`, `input`, and `border` distinct. Decorative boundaries can be quiet. A boundary needed to identify a field, or a ring needed to see focus, needs sufficient contrast against its actual adjacent colors. |
-| Typography | Use the UI sans for controls and reading and the mono face for references and tokens. Test the chosen font and fallbacks with the target scripts. Keep wrapping and line heights usable during zoom and text enlargement. |
-| Radius and spacing | Folio sets `--radius` to `0.625rem` and derives the control and panel radii from it. Use Tailwind’s spacing scale for layout. Keep nested corners related and preserve target spacing when tuning density. Use logical padding and alignment. |
-| Shadows and layers | Use `--folio-shadow-surface`, `--folio-shadow-popover`, and `--folio-shadow-dialog` for elevation. Preserve layer relationships for sticky UI, overlays, dialogs, and transient feedback. Check that focus and dismiss controls remain visible when surfaces overlap. |
-| Motion and icons | Folio defines fast, normal, and slow durations at 120, 200, and 280 ms. Keep press feedback short and reserve longer transitions for disclosure. Preserve the CSS reduced-motion rule and provide a static end state. Folio uses Lucide in the shell and mirrors directional icons in RTL. |
+| Surfaces and text | Use `background` and `foreground` for the workspace, `card` and `popover` for their own surfaces, and the matching foreground token for each. Derive supporting surfaces, borders, muted text, and elevation from ink and cream with mixes or alpha. |
+| Action and focus | Use the `primary` pair for the main action. Keep other actions and selected navigation rows readable in neutral tones. Use the `ring` token for focus and check its contrast against the actual surface in each mode. |
+| Status | Keep success, warning, destructive, and lifecycle treatments neutral. Use a clear label and a recognizable glyph. Preserve distinct semantic roles so consumers can adapt the visual treatment without changing behavior. |
+| Charts and code | Use labels, line styles, markers, or fill patterns in charts. Use typography and neutral contrast for code highlighting. Derive illustration surfaces and shadows from the base palette. |
+| Typography | Use Geist for UI and reading, Geist Mono for identifiers and references, and Libre Baskerville regular for display where installed. Check fallbacks, wrapping, and zoom with the target scripts. |
+| Iconography | Import static named exports from [`@/lib/icons`](../lib/icons.ts). The default module maps them to Phosphor’s SSR glyphs. Use regular for navigation and controls, duotone for prominent status or emphasis, and regular for dense status rows. Mirror directional icons in RTL. |
+| Shape, layers, and motion | Use the shared radius, spacing, shadows, and layer roles. Keep transitions brief and preserve focus and the final state with reduced motion. |
 
-Tailwind maps semantic CSS variables to utilities such as `bg-background`, `text-muted-foreground`, and `ring-ring` through `@theme inline`. Keep the mappings shared across themes. Custom colors should have a named role, a foreground partner where needed, and values for both modes. [shadcn theming](https://ui.shadcn.com/docs/theming)
+Tailwind maps semantic variables to utilities such as `bg-background`, `text-muted-foreground`, and `ring-ring` through `@theme inline`. Keep those mappings shared across themes. [shadcn theming](https://ui.shadcn.com/docs/theming)
 
 ## Add a theme
 
-1. Inventory the existing Folio variable declarations and Tailwind aliases. Keep that contract for the new theme, including the tokens used by upstream components and portalled content. Begin with the rendered foundations pages to identify where each role appears.
-2. Start with Folio’s light and dark rules in `styles/folio.css`. For a second palette in the same app, add a named root selector such as `:root[data-theme="brief"]` and its paired `:root[data-theme="brief"].dark` override after the Folio rules. Keep `.dark` as the mode selector. For one palette in a consuming project, you can set the values directly in its root and dark rules.
-3. Define and check background and foreground pairs together. Cover the sidebar, primary action, selected accent, muted copy, input boundary, focus ring, and error states. Tune font families and fallback scripts, radius, spacing, elevation, and motion last so they stay consistent across every primitive.
-4. Set `data-theme` on `<html>` from the consuming layout or theme provider if the app offers multiple palettes. If users can switch palettes, apply the saved preference on first paint and keep it independent from light or dark mode and `dir`.
-5. Open the foundations and all ten enhanced specimens in both modes. Check keyboard focus, disabled and invalid examples, RTL placement, and reduced motion. Open a portalled select, menu, tooltip, and dialog in each mode to confirm their text, surfaces, focus, and layer order.
-
-For example, a new theme can begin with a primary action pair. Remaining values inherit from Folio while you work through the token inventory.
+1. Inventory the token contract in `styles/default.css`, including the roles used by upstream primitives and portalled content. Start with the rendered Colors, Focus, and Iconography foundations.
+2. For a second palette in the same app, add a named selector such as `:root[data-theme="brief"]` and a paired `:root[data-theme="brief"].dark` override after the default rules. In a consuming app with one palette, define its values directly under the root and dark selectors.
+3. Define each surface with its foreground, then check input boundaries, focus, states, and elevation in both modes. An aqd-based palette uses the same three brand anchors. The example below changes the neutral card surface within those anchors.
+4. Apply `data-theme` on `<html>` before first paint when the app offers a palette switch. Keep it independent from mode and direction.
+5. Check the foundations and enhanced specimens in light and dark, with keyboard, RTL, and reduced motion. Open a menu, select, tooltip, and dialog to verify portal inheritance.
 
 ```css
 :root[data-theme="brief"] {
-  --primary: #23375e;
-  --primary-foreground: #ffffff;
+  --card: color-mix(in srgb, var(--siui-brand-cream) 97%, var(--siui-brand-ink));
 }
 
 :root[data-theme="brief"].dark {
-  --primary: #c6d5fa;
-  --primary-foreground: #15213a;
+  --card: color-mix(in srgb, var(--siui-brand-ink) 92%, var(--siui-brand-cream));
 }
 ```
+
+## Swap icons
+
+Keep component imports and export names stable. Change the mappings in `lib/icons.ts` to named exports from the replacement library’s server-compatible entry point. Preserve the props that call sites use, especially size, class name, accessibility props, and status weight. Use a small adapter in that module if the replacement needs different props. Set the consuming project’s `iconLibrary` to match when generating new shadcn source, then point generated icon imports through its shared module.

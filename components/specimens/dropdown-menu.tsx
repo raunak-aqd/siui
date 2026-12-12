@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check, Download, Ellipsis, Pin, PinOff } from "lucide-react"
+import { Check, CircleCheck, Clock3, Download, Ellipsis, Pin, PinOff } from "@/lib/icons"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -25,6 +25,7 @@ export default function DropdownMenuSpecimen() {
   const [reviewed, setReviewed] = useState(false)
   const [feedback, setFeedback] = useState("")
   const PinIcon = pinned ? PinOff : Pin
+  const ReviewIcon = reviewed ? CircleCheck : Clock3
 
   return (
     <div className="mx-auto max-w-xl rounded-xl border border-border bg-background text-start text-foreground">
@@ -37,7 +38,8 @@ export default function DropdownMenuSpecimen() {
             Northbank lease renewal
           </h3>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span className="rounded-full bg-accent px-2.5 py-1 text-accent-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground">
+              <ReviewIcon size={16} weight="duotone" aria-hidden="true" />
               {reviewed ? "Reviewed" : "In review"}
             </span>
             {pinned && (

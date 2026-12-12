@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { Bookmark } from "lucide-react"
+import { Bookmark } from "@/lib/icons"
 
 import { Button } from "@/components/ui/button"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
@@ -26,7 +26,7 @@ export default function TooltipSpecimen() {
     >
       <div className="flex items-start justify-between gap-4 border-b border-border p-5">
         <div>
-          <p className="text-xs font-medium text-primary">Reading room</p>
+          <p className="text-xs font-medium text-foreground">Reading room</p>
           <h3 id={titleId} className="mt-1 font-serif text-2xl leading-tight tracking-tight">
             Field notes
           </h3>
@@ -37,7 +37,7 @@ export default function TooltipSpecimen() {
               type="button"
               variant="outline"
               size="icon"
-              className="size-11 text-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              className="size-11 text-foreground aria-pressed:border-input aria-pressed:bg-muted"
               aria-label="Bookmark field notes"
               aria-pressed={bookmarked}
               aria-keyshortcuts="Shift+B"
@@ -59,7 +59,9 @@ export default function TooltipSpecimen() {
             >
               <Bookmark
                 aria-hidden="true"
-                className={bookmarked ? "fill-current" : undefined}
+                size={18}
+                weight={bookmarked ? "duotone" : "regular"}
+                className="size-[18px]"
               />
             </Button>
           </TooltipTrigger>

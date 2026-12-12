@@ -1,6 +1,6 @@
-# SIUI
+# SIUI Design System
 
-SIUI is a source-owned Next.js design guide and shadcn Radix Nova component library. Folio is the first theme, with an inset workspace for an AI-native legal OS and other operational SaaS.
+SIUI Design System is a source-owned Next.js guide and shadcn Radix Nova component library. Its default theme uses an inset workspace, the aqd manifest palette, and Phosphor icons behind a swappable [icon module](lib/icons.ts).
 
 ## Run the local guide
 
@@ -35,9 +35,9 @@ The Radix Nova registry lists 64 UI entries. The 63 entries with source are vend
 | Guide | Use it for |
 | --- | --- |
 | [Design guide](Design/README.md) | Design rules, interaction states, accessibility, RTL, and motion |
-| [Folio](Design/Folio.md) | Legal workspace and page priorities |
+| [Legal workflows](Design/workflows.md) | Legal workspace and page priorities |
 | [References](Design/REFERENCES.md) | Screenshot and local design sources |
-| [Theming](docs/theming.md) | Folio tokens and adding a theme |
+| [Theming](docs/theming.md) | Default theme tokens and adding a theme |
 | [Adoption](docs/adoption.md) | Copy components into another project |
 | [Factory](docs/factory.md) | Local component work and integration |
 | [Verification](docs/verification.md) | Browser checks for the Next.js guide |

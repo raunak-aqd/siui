@@ -1,6 +1,6 @@
 # SIUI design references
 
-These local references inform [SIUI’s design rules](README.md) and [Folio’s page recipes](Folio.md). Paths are relative to the named source checkout.
+These local references inform [SIUI’s design rules](README.md) and [legal workflow recipes](workflows.md). Paths are relative to the named source checkout.
 
 ## Visual and interaction references
 
@@ -10,7 +10,8 @@ These local references inform [SIUI’s design rules](README.md) and [Folio’s 
 | affectUI | `ui-arc/affectui` · `components/button-clean.tsx`, `components/dialog-clean.tsx`, `components/switch-clean.tsx`, `skills/affectui/theming.md` | Keep borders, shadows, and transitions subtle. Put controls close to what they act on, and preserve the state when motion is reduced. |
 | beUI | `ui-arc/ui-components` · `README.md`, `components/previews/micro-interactions/copy-button.preview.tsx`, `components/motion/copy-button.tsx` | Pair a live, repeatable specimen with source a consumer can own. Use motion to acknowledge an interaction and keep the feedback understandable in a static state. |
 | aqd shell | `aqd-monorepo` · `app/app/[org]/(app)/layout.tsx`, `app/components/layout/app-sidebar.tsx`, `app/components/layout/sidebar-nav.ts` | Keep navigation persistent around an inset task surface. Reflect route access in nav visibility and give users a skip link. |
-| aqd design notes | `aqd-monorepo` · `docs/design/AQD-DESIGN.md`, `docs/design/aqd-app-mockup.html`, `docs/design/aqd-moodboard.html` | Distinguish lifecycle labels from transient feedback. Make record references and status easy to scan in tables, review pages, and activity. |
+| aqd brand colors | `aqd-monorepo` · `app/public/branding.json`, corroborated by `app/app/globals.css` | Use the manifest’s `#FEEE00` yellow, `#1A1600` ink, and `#FAFAF7` cream. Derive neutral treatments from ink and cream. |
+| aqd design notes | `aqd-monorepo` · `docs/design/AQD-DESIGN.md`, `docs/design/aqd-app-mockup.html`, `docs/design/aqd-moodboard.html` | Follow the Phosphor regular and duotone guidance, typographic roles, and readable lifecycle labels. Use neutral status treatments in the default theme. |
 
 ## Product page references
 

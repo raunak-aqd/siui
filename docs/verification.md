@@ -15,8 +15,11 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
 
 ```sh
 pnpm test:e2e tests/catalog.spec.ts
+pnpm test:e2e tests/brand.spec.ts
 pnpm test:e2e tests/components/tabs.spec.ts
 ```
+
+The brand suite checks the default aqd palette, neutral state treatments, and the shared icon import boundary. See [Brand sources](../Design/REFERENCES.md).
 
 The shared suite opens the directory and each of the ten component pages in light desktop LTR and in dark RTL at 375 CSS pixels with reduced motion. It checks page rendering, inherited direction, horizontal overflow, and full-page axe results against WCAG A and AA tags through 2.2. It verifies that reduced motion disables the directory arrow transition, that the toolbar direction preference persists, and that the directory and adjacent links can be followed with the keyboard.
 

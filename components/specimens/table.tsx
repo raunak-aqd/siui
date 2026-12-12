@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowDown, ArrowUp, Bookmark } from "lucide-react"
+import { ArrowDown, ArrowUp, Bookmark } from "@/lib/icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -61,7 +61,7 @@ export default function TableSpecimen() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="-ms-2 px-2 text-primary"
+                className="-ms-2 px-2 text-foreground"
                 onClick={() => setAscending(!ascending)}
               >
                 Last updated <SortIcon aria-hidden="true" />
@@ -85,8 +85,8 @@ export default function TableSpecimen() {
                 <TableCell>{matter.owner}</TableCell>
                 <TableCell>
                   <Badge
-                    variant={matter.stage === "Active" ? "default" : matter.stage === "In review" ? "secondary" : "outline"}
-                    className="motion-reduce:transition-none"
+                    variant={matter.stage === "Active" ? "secondary" : "outline"}
+                    className={matter.stage === "In review" ? "border-input border-dashed motion-reduce:transition-none" : "motion-reduce:transition-none"}
                   >
                     {matter.stage}
                   </Badge>
@@ -99,7 +99,7 @@ export default function TableSpecimen() {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    className="aria-pressed:border-input aria-pressed:bg-muted aria-pressed:text-foreground"
                     aria-label={`Follow ${matter.name}`}
                     aria-pressed={isFollowed}
                     onClick={() => {
@@ -110,7 +110,7 @@ export default function TableSpecimen() {
                       setFeedback(isFollowed ? `Unfollowed ${matter.name}.` : `Now following ${matter.name}.`)
                     }}
                   >
-                    <Bookmark aria-hidden="true" className={isFollowed ? "fill-current" : undefined} />
+                    <Bookmark aria-hidden="true" />
                   </Button>
                 </TableCell>
               </TableRow>

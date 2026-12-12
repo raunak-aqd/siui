@@ -30,8 +30,8 @@ export default function SelectSpecimen() {
       aria-labelledby={id}
       className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-card text-start text-card-foreground shadow-sm"
     >
-      <div className="border-primary px-5 pb-6 pt-7 [border-block-start-width:4px] sm:px-8">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
+      <div className="border-border px-5 pb-6 pt-7 [border-block-start-width:4px] sm:px-8">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-foreground">
           Matter intake
         </p>
         <h2 id={id} className="font-serif text-3xl leading-tight font-medium sm:text-4xl">
@@ -78,7 +78,7 @@ export default function SelectSpecimen() {
       </div>
       <p role="status" className="border-border bg-muted/50 px-5 py-4 text-sm [border-block-start-width:1px] sm:px-8">
         {selection ? (
-          <>Intake jurisdiction set to <bdi className="font-semibold text-primary">{selection.label}</bdi>.</>
+          <>Intake jurisdiction set to <bdi className="font-semibold text-foreground">{selection.label}</bdi>.</>
         ) : (
           "Awaiting jurisdiction"
         )}

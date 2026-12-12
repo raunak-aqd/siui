@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
-import { BookmarkIcon, CheckIcon } from "lucide-react"
+import { BookmarkIcon, CheckIcon } from "@/lib/icons"
 
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -44,7 +44,7 @@ export default function ButtonSpecimen() {
       aria-labelledby={headingId}
       className="mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm"
     >
-      <div className="border-primary px-5 pb-5 pt-6 [border-block-start-width:4px] sm:px-7">
+      <div className="border-border px-5 pb-5 pt-6 [border-block-start-width:4px] sm:px-7">
         <h2 id={headingId} className="font-serif text-2xl font-semibold tracking-tight">
           Saving a review
         </h2>
