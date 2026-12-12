@@ -1,0 +1,31 @@
+/* Every preview state shares one reserved cell so geometry never changes. */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer[data-active="false"] {
+  visibility: hidden;
+}
+
+/* Reviewer summaries overlap in one grid cell; the longest sets the height. */
+.summary {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.summary[data-active="false"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer[data-active="true"],
+  .summary[data-active="true"] {
+    animation: reveal var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
