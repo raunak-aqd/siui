@@ -15,7 +15,8 @@ import { foundations } from "./navigation"
 const colors = [
   { title: "Workspace", token: "--background", ink: "--foreground", utility: "bg-background", detail: "Calm neutral surface" },
   { title: "Text", token: "--foreground", ink: "--background", utility: "text-foreground", detail: "Primary text" },
-  { title: "Primary", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Primary actions and checked controls" },
+  { title: "Primary Button", token: "--siui-action-background", ink: "--siui-action-foreground", utility: "Button default variant", detail: "Near-black fill with logo gold text and icons" },
+  { title: "Shared primary", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Shared component accent" },
   { title: "Interaction surface", token: "--accent", ink: "--accent-foreground", utility: "bg-accent", detail: "Active and hovered rows" },
   { title: "Muted", token: "--muted", ink: "--muted-foreground", utility: "bg-muted", detail: "Supporting surfaces" },
   { title: "Popover", token: "--popover", ink: "--popover-foreground", utility: "bg-popover", detail: "Menus and overlays" },
@@ -98,11 +99,19 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
               </div>
             ))}
           </div>
-          <p className="siui-panel-note">
-            Blue is the default action color. The opt-in gold switch uses <code>#FCD218</code> sampled
-            from the original aqd mark. Use labels and icons to distinguish workflow states.{" "}
-            <a className="underline underline-offset-4" href="https://github.com/aqd-law/aqd-monorepo/blob/main/app/public/branding.json">aqd brand manifest</a>
-          </p>
+          <section aria-labelledby="primary-button-colors" className="mt-6 border-t pt-4">
+            <h3 id="primary-button-colors">Primary Button</h3>
+            <p className="mt-2">
+              The default Button uses near-black with text and icons in aqd logo gold. Hover uses a
+              charcoal fill and pressing darkens it further. Blue remains the default switch and
+              field focus color.
+            </p>
+            <Button asChild className="mt-3">
+              <Link href="/components/button">
+                Button states <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Link>
+            </Button>
+          </section>
           <section aria-labelledby="switch-tones" className="mt-6 border-t pt-4">
             <h3 id="switch-tones">Switch tones</h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">

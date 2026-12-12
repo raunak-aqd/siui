@@ -7,8 +7,9 @@
   --siui-blue: #2563EB;
   --siui-switch-blue: var(--siui-blue);
   --siui-switch-ink: var(--siui-ink);
-  /* Opt-in gold sampled from the opaque pixels of aqd-circle.png. */
-  --siui-switch-gold: #FCD218;
+  /* Gold sampled from the opaque pixels of aqd-circle.png. */
+  --siui-logo-gold: #FCD218;
+  --siui-switch-gold: var(--siui-logo-gold);
   --siui-switch-thumb: var(--siui-white);
   --siui-switch-gold-thumb: var(--siui-ink);
   --siui-switch-gold-border: var(--input);
@@ -23,6 +24,13 @@
   --primary: var(--siui-blue);
   --primary-hover: #1D4ED8;
   --primary-foreground: var(--siui-white);
+  --siui-action-background: var(--siui-ink);
+  --siui-action-foreground: var(--siui-logo-gold);
+  --siui-action-hover: #292929;
+  --siui-action-pressed: #101010;
+  --siui-action-border: transparent;
+  --siui-action-disabled-foreground: color-mix(in srgb, var(--siui-action-foreground) 68%, var(--siui-action-background));
+  --siui-action-disabled-opacity: 1;
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
   --muted: #F5F5F5;
@@ -92,6 +100,7 @@
   --input: #888888;
   --ring: #B3B3B3;
   --sidebar: #1C1C1C;
+  --siui-action-border: #808080;
   --siui-switch-ink: #737373;
   --siui-switch-gold-border: transparent;
   --siui-overlay: color-mix(in srgb, #000000 26%, transparent);
