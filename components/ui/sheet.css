@@ -11,7 +11,7 @@
   /* Dialog tier: 240 ms in / 180 ms out, ease-out both ways. */
   .siui-sheet-overlay,
   .siui-sheet-content {
-    animation-duration: 240ms;
+    animation-duration: var(--siui-duration-dialog, 240ms);
     animation-timing-function: var(--siui-ease-out);
     animation-fill-mode: both;
   }

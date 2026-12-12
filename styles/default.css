@@ -95,6 +95,7 @@
   --siui-duration-fast: 180ms;
   --siui-duration-normal: 220ms;
   --siui-duration-slow: 280ms;
+  --siui-duration-dialog: 240ms;
   --siui-duration-exit-small: 140ms;
   --siui-duration-exit: 180ms;
   /* Enter, exit, press, and hover: a strong ease-out that responds at once. */

@@ -90,7 +90,7 @@ test("anchors the editor and eases save feedback inside a steady footprint", asy
   const before = await geometry(trigger, adjacent)
   await page.keyboard.press("Enter")
   await expect(note).toBeFocused()
-  await expect(editor).toHaveCSS("transition-duration", "0.24s, 0.24s, 0.24s")
+  await expect(editor).toHaveCSS("transition-duration", "0.18s")
   await editor.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
   const [opener, popup] = await geometry(trigger, editor)
   expect(popup.x + popup.width).toBeCloseTo(opener.x + opener.width, 0)

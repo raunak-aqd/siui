@@ -11,7 +11,7 @@ These rules are locked. Apply them before the pattern-specific guidance below.
 | Press feedback | **140 ms** (`--siui-duration-press`) | `--siui-ease-out` |
 | Tooltip, Dropdown Menu, Select, Popover, Hover Card | **180 ms in / 140 ms out** (`--siui-duration-fast`, `--siui-duration-exit-small`) | `--siui-ease-out` both ways |
 | Controls, selection, text swaps, panel slides | **220 ms** (`--siui-duration-normal`) | `--siui-ease-in-out` for movement on screen, `--siui-ease-out` for fades and color |
-| Dialog, Alert Dialog, Sheet, Drawer | **240 ms in / 180 ms out** (`--siui-duration-exit`) | `--siui-ease-out` both ways |
+| Dialog, Alert Dialog, Sheet, Drawer | **240 ms in / 180 ms out** (`--siui-duration-dialog`, `--siui-duration-exit`) | `--siui-ease-out` both ways |
 | Settling after a lift or drag | **280 ms** (`--siui-duration-slow`) | `--siui-ease-spring` or `--siui-ease-out` |
 | Staggers | 20 ms steps, **300 ms total** at most | Same as the entrance |
 
@@ -47,7 +47,7 @@ These rules are locked. Apply them before the pattern-specific guidance below.
 | Icon transitions | **220 ms.** Crossfade with scale from 0.8 and up to 2 px blur, or rotate, between the two icon states. Keep the icon slot fixed. | Show the current glyph immediately at full sharpness. |
 | Field and feedback | **220 ms.** Keep the field perimeter, caret, and focus indicator stable. A soft gold halo fades in around the outline, stays visible while the field has focus, and fades out on blur. Show a label and glyph in the reserved feedback area when the result arrives. | Show the outline, halo, and feedback immediately. Forced colors uses the system focus outline. |
 | Rejected input | **280 ms.** Shake a decorative red outline side to side as its glow rises and settles. Keep the field, caret, and focus perimeter fixed. | Show the persistent error color and message immediately. |
-| Text reveal | **220 ms in / 200 ms out.** After an explicit action, bring in a heading and supporting line with a small rise and fade, 20 ms apart. A trace of blur can soften non-critical supporting copy. Fade out in place. | Show or hide both lines immediately in the same reserved slot. |
+| Text reveal | **220 ms in / 180 ms out.** After an explicit action, bring in a heading and supporting line with a small rise and fade, 20 ms apart. A trace of blur can soften non-critical supporting copy. Fade out in place. | Show or hide both lines immediately in the same reserved slot. |
 | Text state swap | **220 ms total.** In the same text slot, fade the outgoing copy upward while the new copy rises in from below. Use a trace of blur on the decorative copies and keep the slot fixed. | Replace the text instantly at full sharpness. |
 
 Follow the [timing and easing tiers](#timing-and-easing). Default to the 220 ms `--siui-duration-normal` token for controls. Use `--siui-ease-in-out` (`cubic-bezier(0.645, 0.045, 0.355, 1)`) in both directions for the sliding Tabs underline, the Switch thumb and track, and icon crossfades and rotations, including the sort and disclosure carets. The curve starts and settles gently at either end, moves fastest in between, and stays within the endpoints. Reverse from the current frame and settle in the latest requested state.

@@ -56,7 +56,7 @@ export function GuideShell({ children, initialMode, initialDirection, initialSid
 
   return (
     <DirectionProvider dir={direction}>
-      <TooltipProvider delayDuration={250}>
+      <TooltipProvider>
         <SidebarProvider className="siui-shell" defaultOpen={initialSidebarOpen}>
           <GuideChrome mode={mode} direction={direction} toggleMode={toggleMode} toggleDirection={toggleDirection}>
             {children}

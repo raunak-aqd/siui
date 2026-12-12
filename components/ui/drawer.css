@@ -31,7 +31,7 @@
    Vaul already promotes the panel with will-change. */
 .siui-drawer-content[data-vaul-drawer],
 .siui-drawer-overlay[data-vaul-overlay][data-vaul-snap-points] {
-  animation-duration: 240ms;
+  animation-duration: var(--siui-duration-dialog, 240ms);
   animation-timing-function: var(--siui-ease-out);
   animation-fill-mode: both;
   transition-duration: var(--siui-duration-slow) !important;

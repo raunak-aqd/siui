@@ -18,7 +18,7 @@
   }
 
   :is(.content, .overlay)[data-state="open"] {
-    animation: enter 240ms var(--siui-ease-out) both;
+    animation: enter var(--siui-duration-dialog, 240ms) var(--siui-ease-out) both;
   }
 
   :is(.content, .overlay)[data-state="closed"] {

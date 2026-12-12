@@ -347,9 +347,11 @@ export function MotionExample() {
       <section className="siui-doc-panel" aria-labelledby="motion-timing">
         <h2 id="motion-timing">Motion timing targets</h2>
         <dl className="grid gap-3 sm:grid-cols-3">
+          <div><dt className="text-sm font-medium">Press</dt><dd><code>140 ms</code></dd></div>
           <div><dt className="text-sm font-medium">Control and feedback</dt><dd><code>220 ms</code></dd></div>
-          <div><dt className="text-sm font-medium">Overlay</dt><dd><code>240 ms in / 200 ms out</code></dd></div>
-          <div><dt className="text-sm font-medium">Staggered entrance</dt><dd><code>220–300 ms total</code></dd></div>
+          <div><dt className="text-sm font-medium">Tooltip, menu, popover</dt><dd><code>180 ms in / 140 ms out</code></dd></div>
+          <div><dt className="text-sm font-medium">Dialog, sheet, drawer</dt><dd><code>240 ms in / 180 ms out</code></dd></div>
+          <div><dt className="text-sm font-medium">Staggered entrance</dt><dd><code>300 ms total at most</code></dd></div>
         </dl>
         <p className="siui-panel-note">Focus and state respond to the interaction. Reduced motion keeps the same destination and skips decorative travel.</p>
       </section>

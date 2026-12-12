@@ -184,7 +184,7 @@ test("keeps focus in the sheet, then restores it after the animated exit", async
   await page.addStyleTag({ content: '[data-mobile="true"][data-state="closed"] { animation-play-state: paused; }' })
   await page.keyboard.press("Escape")
   await expect(sheet).toHaveAttribute("data-state", "closed")
-  await expect(sheet).toHaveCSS("animation-duration", "0.2s")
+  await expect(sheet).toHaveCSS("animation-duration", "0.18s")
   await expect(sheet).toHaveAttribute("inert", "")
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
   await expect(trigger).not.toBeFocused()

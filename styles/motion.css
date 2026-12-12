@@ -120,7 +120,7 @@
 
     /* Dialog tier: 240 ms in, 180 ms out. */
     :where([data-slot="dialog-content"], [data-slot="dialog-overlay"]) {
-      --siui-overlay-enter: 240ms;
+      --siui-overlay-enter: var(--siui-duration-dialog, 240ms);
       --siui-overlay-exit: var(--siui-duration-exit);
     }
 
