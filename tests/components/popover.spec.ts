@@ -1,0 +1,83 @@
+import { expect, test } from "@playwright/test"
+
+test("matter filters expose state and keep keyboard focus predictable", async ({ page }) => {
+  await page.goto("/components/popover")
+  await expect(page.getByRole("heading", { name: "Popover", exact: true })).toBeVisible()
+  const preview = page.getByRole("region", { name: "Live preview" })
+  const trigger = preview.getByRole("button", { name: "Matter filters" })
+  const status = preview.getByRole("status")
+  const panel = page.getByRole("dialog", { name: "Matter filters" })
+  const openOnly = panel.getByRole("checkbox", { name: "Open matters only" })
+  const clear = panel.getByRole("button", { name: "Clear filters" })
+
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await trigger.press("Enter")
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect(panel).toHaveAccessibleDescription("Filter the matter list by status.")
+  await expect(panel).toHaveCSS("transition-duration", "0.24s, 0.24s, 0.24s")
+  await expect(openOnly).toBeFocused()
+  await expect(clear).toBeDisabled()
+  await page.keyboard.press("Space")
+  await expect(openOnly).toBeChecked()
+  await expect(status).toHaveText("2 matters · Open only")
+  await expect(preview.getByText("Harbour renewal")).toHaveCount(0)
+  await page.keyboard.press("Tab")
+  await expect(clear).toBeFocused()
+  const surface = page.locator('[data-slot="popover-content"]')
+  const pauseExit = await page.addStyleTag({
+    content: '.siui-popover-motion[data-state="closed"] { animation-play-state: paused }',
+  })
+  await page.keyboard.press("Escape")
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(surface).toHaveCSS("animation-duration", "0.2s")
+  await expect(surface).toHaveCSS("interactivity", "inert")
+  await pauseExit.evaluate((node) => node.parentNode?.removeChild(node))
+  await expect(surface).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+
+  await page.keyboard.press("Space")
+  await expect(openOnly).toBeFocused()
+  await expect(openOnly).toBeChecked()
+  await page.keyboard.press("Tab")
+  await page.keyboard.press("Enter")
+  await expect(clear).toBeFocused()
+  await expect(clear).toBeDisabled()
+  await expect(status).toHaveText("3 matters · All statuses")
+  await expect(preview.getByText("Harbour renewal")).toBeVisible()
+  await page.keyboard.press("Shift+Tab")
+  await expect(openOnly).toBeFocused()
+  await expect(openOnly).not.toBeChecked()
+})
+
+for (const width of [320, 375]) {
+  test(`fits a flipped RTL popover at ${width}px with reduced motion`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 680 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/components/popover")
+    await page.getByRole("button", { name: /^Right-to-left layout\b/ }).click()
+    const trigger = page.getByRole("region", { name: "Live preview" }).getByRole("button", { name: "Matter filters" })
+    await trigger.evaluate((node) => {
+      // Give the requested bottom side too little room to fit.
+      Object.assign(node.style, { position: "fixed", bottom: "12px", insetInlineStart: "20px" })
+    })
+    await trigger.press("Enter")
+    const panel = page.getByRole("dialog", { name: "Matter filters" })
+    const checkbox = panel.getByRole("checkbox", { name: "Open matters only" })
+    await expect(checkbox).toBeFocused()
+    await expect(panel).toHaveCSS("direction", "rtl")
+    await expect(panel).toHaveAttribute("data-side", "top")
+    await expect(panel).toHaveAttribute("data-align", "end")
+    await expect(panel).toHaveCSS("transition-property", "none")
+    await expect(panel).toHaveCSS("animation-name", "none")
+    const surface = (await panel.boundingBox())!
+    const anchor = (await trigger.boundingBox())!
+    expect(surface.x).toBeGreaterThanOrEqual(12)
+    expect(surface.x + surface.width).toBeLessThanOrEqual(width - 12)
+    expect(surface.y + surface.height).toBeCloseTo(anchor.y - 8)
+    await page.keyboard.press("Space")
+    await expect(checkbox).toBeChecked()
+    await page.keyboard.press("Escape")
+    await expect(page.locator('[data-slot="popover-content"]')).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
+}
