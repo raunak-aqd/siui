@@ -42,6 +42,7 @@ To use another icon library, change the shared module’s implementation and pre
 ## Take more of the system
 
 - **Components** are in [`components/ui`](../components/ui). Copy siblings and project helpers referenced by imports. Larger primitives can have hooks, providers, animation rules, or peer components.
+- **Typeset** styles semantic HTML with [`components/ui/typeset.css`](../components/ui/typeset.css) and the SIUI theme tokens. Copy both stylesheets, import the Typeset stylesheet, and add `className="typeset"` to your reading surface. Use `not-typeset` to opt nested content out of the prose styles.
 - **Specimens** are in [`components/specimens`](../components/specimens). Use them and the component pages for usage and state examples. Keep application-specific copy and behavior in the consuming app.
 - **Shell** starts in [`components/guide`](../components/guide) and the [root layout](../app/layout.tsx). Use its navigation rail, theme and direction plumbing, and inset surface as a composition reference. Use the product’s route structure, locale, and permissions for production navigation.
 

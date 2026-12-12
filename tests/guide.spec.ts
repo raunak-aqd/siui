@@ -100,8 +100,8 @@ test("opens search with Command+K, restores focus on Escape, and routes by keybo
   await query.fill("no-such-foundation");
   await expect(dialog.getByText("No matching pages.")).toBeVisible();
   await query.fill("typography");
-  await expect(dialog.getByRole("option", { name: "Typography" })).toBeVisible();
-  await expect(dialog.getByRole("option")).toHaveCount(1);
+  await expect(dialog.getByRole("option", { name: "Typeset", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("option", { name: "Typography", exact: true })).toHaveAttribute("aria-selected", "true");
   await query.press("Enter");
 
   await expect(page).toHaveURL("/design/typography");
