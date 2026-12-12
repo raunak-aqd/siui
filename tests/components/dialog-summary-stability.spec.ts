@@ -52,10 +52,26 @@ for (const { width, rtl, reducedMotion } of [
       const before = geometry()
       const during: ReturnType<typeof geometry>[] = []
       const animations: { duration: number; easing: string; textOpacity: string }[] = []
+      const completion: {
+        text: string | null
+        exitActive: boolean
+        statusExposed: boolean
+        triggerInert: boolean
+      }[] = []
+      const status = element.querySelector('[role="status"][aria-live="polite"]')!
+      const isHidden = (node: Element) => Boolean(node.closest('[aria-hidden="true"], [inert]'))
       const observer = new MutationObserver(() => {
         during.push(geometry())
-        if (!element.querySelector('[role="status"]')?.textContent) return
-        observer.disconnect()
+        if (!status.textContent || completion.length) return
+        const closingEditor = document.querySelector('[data-matter-editor][data-state="closed"]')
+        completion.push({
+          text: status.textContent,
+          exitActive: Boolean(closingEditor?.getAnimations().some(
+            (animation) => animation instanceof CSSAnimation && animation.animationName === "siui-overlay-exit",
+          )),
+          statusExposed: !isHidden(status),
+          triggerInert: Boolean(measured[2].closest("[inert]")),
+        })
         const region = measured[0]
         for (const animation of region.parentElement!.getAnimations({ subtree: true })) {
           const timing = animation.effect!.getTiming()
@@ -71,7 +87,7 @@ for (const { width, rtl, reducedMotion } of [
         }
       })
       observer.observe(element, { childList: true, characterData: true, subtree: true })
-      return { before, during, animations, geometry }
+      return { before, during, animations, completion, geometry, observer }
     })
 
     await trigger.press("Enter")
@@ -96,12 +112,13 @@ for (const { width, rtl, reducedMotion } of [
     await expect(preview.getByText("Scroll to read more")).toBeVisible()
     await expect(summary).toHaveCSS("direction", rtl ? "rtl" : "ltr")
 
-    const result = await measurements.evaluate(async ({ before, during, animations, geometry }) => {
+    const result = await measurements.evaluate(async ({ before, during, animations, completion, geometry, observer }) => {
       const feedback = document.querySelector('[aria-labelledby$="-saved-summary"]')!.parentElement!
       await Promise.all(feedback.getAnimations({ subtree: true }).map((animation) => animation.finished))
-      return { before, during, animations, after: geometry() }
+      observer.disconnect()
+      return { before, during, animations, completion, after: geometry() }
     })
-    expect(result.during.length).toBeGreaterThanOrEqual(2)
+    expect(result.during.length).toBeGreaterThanOrEqual(1)
     for (const frame of [...result.during, result.after]) {
       for (const [index, box] of frame.entries()) {
         for (const [axis, value] of box.entries()) {
@@ -112,6 +129,9 @@ for (const { width, rtl, reducedMotion } of [
     if (reducedMotion === "reduce") {
       expect(result.animations).toEqual([])
     } else {
+      expect(result.completion).toEqual([
+        { text: "Matter details saved.", exitActive: true, statusExposed: true, triggerInert: true },
+      ])
       expect(result.animations).toEqual([
         { duration: 220, easing: expect.stringMatching(/^cubic-bezier/), textOpacity: "1" },
       ])

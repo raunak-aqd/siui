@@ -40,7 +40,6 @@ export default function DialogSpecimen() {
   const [feedback, setFeedback] = useState("")
   const [errors, setErrors] = useState(noErrors)
   const editor = useRef<HTMLFormElement>(null)
-  const saved = useRef(false)
   const summaryRegion = useRef<HTMLDivElement>(null)
   const summaryText = useRef<HTMLParagraphElement>(null)
   const [summaryOverflows, setSummaryOverflows] = useState(false)
@@ -60,7 +59,6 @@ export default function DialogSpecimen() {
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
-      saved.current = false
       setFeedback("")
       if (editor.current) editor.current.reset()
       else setErrors(noErrors)
@@ -89,7 +87,7 @@ export default function DialogSpecimen() {
 
     setMatter(draft)
     if (summaryRegion.current) summaryRegion.current.scrollTop = 0
-    saved.current = true
+    setFeedback(saveMessage)
     setOpen(false)
   }
 
@@ -144,9 +142,6 @@ export default function DialogSpecimen() {
               data-matter-editor=""
               showCloseButton={false}
               className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 text-start shadow-xl sm:max-w-lg"
-              onCloseAutoFocus={() => {
-                if (saved.current) setFeedback(saveMessage)
-              }}
             >
               <form ref={editor} noValidate onSubmit={saveMatter} onReset={() => setErrors(noErrors)} className="min-w-0">
                 <DialogHeader className="gap-2 border-b px-5 py-5 text-start sm:px-7">
@@ -214,7 +209,8 @@ export default function DialogSpecimen() {
             data-feedback={saveMessage}
             className="grid min-w-0 max-w-full text-sm font-medium wrap-anywhere after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-feedback)]"
           >
-            <p role="status" className="col-start-1 row-start-1"><bdi>{feedback}</bdi></p>
+            {/* Radix keeps explicit live regions exposed while it hides the modal background. */}
+            <p role="status" aria-live="polite" className="col-start-1 row-start-1"><bdi>{feedback}</bdi></p>
           </div>
         </div>
       </div>
