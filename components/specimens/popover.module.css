@@ -5,7 +5,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .count,
-  .results > li,
   .results > li > span {
     transition: none;
   }
@@ -13,10 +12,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Reset hidden rows immediately so a quick reversal starts from the same pose. */
-  .results:not([aria-hidden]) > li:not(:focus-within) {
-    transition: background-color var(--siui-duration-normal) var(--siui-ease) var(--siui-stagger-delay, 0ms);
-  }
-
   .results:not([aria-hidden]) > li:not(:focus-within) > span {
     transition: translate var(--siui-duration-normal) var(--siui-ease) var(--siui-stagger-delay, 0ms);
   }
@@ -27,14 +22,7 @@
   .results > :nth-child(n+5) { --siui-stagger-delay: 80ms; }
 
   .count {
-    transition:
-      background-color var(--siui-duration-normal) var(--siui-ease),
-      translate var(--siui-duration-normal) var(--siui-ease);
-  }
-
-  .count[data-current="false"],
-  .results[aria-hidden="true"] > li {
-    background-color: var(--accent);
+    transition: translate var(--siui-duration-normal) var(--siui-ease);
   }
 
   .count[data-current="false"],

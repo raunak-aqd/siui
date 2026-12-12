@@ -37,7 +37,7 @@ async function clickAndSample(page: Page, target: Locator) {
         count: state(document.querySelector('[data-current="true"]')),
         results: Array.from(list?.children ?? [], (row) => ({
           text: state(row.firstElementChild)!,
-          fill: state(row)!,
+          background: getComputedStyle(row).backgroundColor,
         })),
         caret: state(document.querySelector('[data-slot="popover-trigger"] svg')),
         check: state(document.querySelector('[data-slot="checkbox-check-icon"]')),
@@ -75,19 +75,20 @@ async function clickAndSample(page: Page, target: Locator) {
 }
 
 function expectResultStagger(frames: Awaited<ReturnType<typeof clickAndSample>>, delays: string[]) {
-  for (const { results } of frames) {
+  for (const { count, results } of frames) {
+    expect(count?.background).toBe("rgba(0, 0, 0, 0)")
     expect(results.map(({ text }) => text.delay)).toEqual(delays)
-    expect(results.map(({ fill }) => fill.delay)).toEqual(delays)
-    expect(results.every(({ text }) => text.opacity === 1)).toBe(true)
+    for (const { text, background } of results) {
+      expect(text.opacity).toBe(1)
+      expect(background).toBe("rgba(0, 0, 0, 0)")
+    }
   }
-  for (const [index, { text, fill }] of frames.at(-1)!.results.entries()) {
+  for (const [index, { text }] of frames.at(-1)!.results.entries()) {
     expect(text).toMatchObject({ translateY: 0, duration: "0.22s" })
-    expect(fill.duration).toBe("0.22s")
     expect(frames.some(({ results }) => {
       const position = results[index].text.translateY
       return position > 0 && position < 4
     })).toBe(true)
-    expect(new Set(frames.map(({ results }) => results[index].fill.background)).size).toBeGreaterThan(1)
     if (index > 0) {
       expect(frames.some(({ results }) => results[index - 1].text.translateY < results[index].text.translateY)).toBe(true)
     }
@@ -275,11 +276,10 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
     count: { opacity: 1, translateY: 0 },
     check: { opacity: 0 },
   })
-  for (const { text, fill } of cleared[0].results) {
+  for (const { text, background } of cleared[0].results) {
     expect(text).toMatchObject({ opacity: 1, translateY: 0, delay: "0s" })
-    expect(fill.delay).toBe("0s")
+    expect(background).toBe("rgba(0, 0, 0, 0)")
     expect(Number.parseFloat(text.duration)).toBeLessThan(0.001)
-    expect(Number.parseFloat(fill.duration)).toBeLessThan(0.001)
   }
   for (const part of [cleared[0].count, cleared[0].check]) {
     expect(Number.parseFloat(part!.duration)).toBeLessThan(0.001)
