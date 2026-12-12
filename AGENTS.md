@@ -18,6 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## SIUI workspace cleanup
 
+- Each worker stops the preview and test processes it started before handing the worktree back for archive.
 - At the end of each task, the coordinator must use Conductor `ArchiveWorkspaces` for completed, agent-created SIUI task worktrees once their sessions have settled, their Git working trees are clean, their task commits are on the target branch, and needed artifacts have been preserved. Keep the coordinator workspace, user-created workspaces, and unfinished workspaces. Preserve all branches.
 
 ## SIUI component work
