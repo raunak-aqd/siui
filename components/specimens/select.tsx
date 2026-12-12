@@ -38,7 +38,7 @@ export default function SelectSpecimen() {
           Choose matter jurisdiction
         </h2>
         <div className="mt-7 grid gap-2">
-          <Label htmlFor={`${id}-jurisdiction`}>Jurisdiction</Label>
+          <Label id={`${id}-label`} htmlFor={`${id}-jurisdiction`}>Jurisdiction</Label>
           <Select value={value} onValueChange={setValue}>
             <SelectTrigger
               id={`${id}-jurisdiction`}
@@ -48,6 +48,7 @@ export default function SelectSpecimen() {
               <SelectValue placeholder="Select a jurisdiction" />
             </SelectTrigger>
             <SelectContent
+              aria-labelledby={`${id}-label`}
               position="popper"
               align="start"
               collisionPadding={12}
