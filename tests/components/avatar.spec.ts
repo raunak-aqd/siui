@@ -31,7 +31,7 @@ function expectSameGeometry(actual: number[][], expected: number[][]) {
 }
 
 async function tabTo(page: Page, target: Locator) {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Tab");
     if (await target.evaluate((element) => element.matches(":focus"))) return;
   }
@@ -124,6 +124,7 @@ test.describe("desktop light LTR", () => {
     const before = await geometry(page);
 
     const priyaRadio = preview.getByRole("radio", { name: "Priya Shah" });
+    await page.getByRole("link", { name: "Skip to content" }).press("Enter");
     await tabTo(page, priyaRadio);
     await expect(priyaRadio).toBeChecked();
     await page.keyboard.press("ArrowDown");
@@ -202,6 +203,7 @@ test.describe("narrow dark RTL with reduced motion", () => {
 
     const before = await geometry(page);
     const priyaRadio = preview.getByRole("radio", { name: "Priya Shah" });
+    await page.getByRole("link", { name: "Skip to content" }).press("Enter");
     await tabTo(page, priyaRadio);
     await page.keyboard.press("ArrowDown");
     await expect(preview.getByRole("radio", { name: "Marcus O’Connell-Reyes" })).toBeFocused();
