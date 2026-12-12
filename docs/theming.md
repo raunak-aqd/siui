@@ -15,7 +15,7 @@ The default light-mode keyboard focus perimeter mixes 64% logo gold with 36% whi
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
 | `--siui-switch-blue`, `--siui-switch-ink` | Optional checked tracks. Ink lightens in dark mode for visibility. |
 | `--muted`, `--border`, `--input` | Supporting surfaces, quiet separators, and identifiable control boundaries |
-| `--siui-field-border` | Resting Input, Textarea, and InputGroup border. Uses 75% of `--input` in light mode, 80% in dark mode, and full strength in light mode with `prefers-contrast: more`. |
+| `--siui-field-border` | Resting Input, Textarea, and InputGroup border. Uses 57% of `--input` in light mode (approximately `#B0B0B0` on white), 80% in dark mode, and full strength in light mode with `prefers-contrast: more`. |
 
 Start in [`styles/default.css`](../styles/default.css) for exact token values. [`app/globals.css`](../app/globals.css) imports it and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root. Use that boundary for an app-wide theme so body-level portals inherit the same values.
 

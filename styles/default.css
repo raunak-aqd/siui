@@ -41,7 +41,7 @@
   --destructive-foreground: var(--background);
   --border: #E8E8E8;
   --input: #757575;
-  --siui-field-border: color-mix(in oklab, var(--input) 75%, transparent);
+  --siui-field-border: color-mix(in oklab, var(--input) 57%, transparent);
   --ring: color-mix(in srgb, var(--siui-logo-gold) 64%, var(--siui-white));
   --sidebar: #F7F7F7;
   --sidebar-foreground: var(--foreground);
