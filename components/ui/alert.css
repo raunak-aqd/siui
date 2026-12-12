@@ -1,0 +1,21 @@
+/* Opt-in entrance for alerts revealed after the first paint. Copy stays at
+   full opacity so text contrast never dips; the alert travels a few pixels
+   and only the decorative status glyph fades. Final styles live outside the
+   media query, so reduced motion shows the alert in place immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="alert"][data-siui-reveal] {
+    animation: siui-alert-reveal var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.2, 0.7, 0.3, 1)) backwards;
+
+    & > svg {
+      animation: siui-alert-glyph var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.2, 0.7, 0.3, 1)) backwards;
+    }
+  }
+}
+
+@keyframes siui-alert-reveal {
+  from { translate: 0 4px; }
+}
+
+@keyframes siui-alert-glyph {
+  from { opacity: 0; }
+}
