@@ -6,7 +6,10 @@ Use skeletons when a selected view is waiting for content and its layout is pred
 
 - Use the shared [Skeleton primitive](../components/ui/skeleton.tsx) and copy its [colocated stylesheet](../components/ui/skeleton.module.css) when adopting it. Match the expected content structure and reserve its footprint, including action rows and space for wrapped text. Use logical spacing and verify the geometry at 320 CSS pixels in RTL and at desktop widths in both themes.
 - Render related shapes together so one soft, neutral highlight runs from inline start to inline end. The sweep is aligned to the viewport and follows the theme. Its eased pass is followed by a brief rest. Reduced motion and forced colors show a static fill. The shared sweep takes inspiration from [affectUI Shimmer Loader](https://www.affectui.com/motion/shimmer-loader).
-- Reveal the result in place as soon as it arrives. A short, eased 220 ms opacity transition can mark the arrival while the panel’s focus outline and hit targets stay steady. Show the result immediately in reduced motion.
+- When the loading state includes readable text, use the [loading text shimmer rule](motion.md#loading-text-shimmer) on the status label. Keep it outside the busy region so its announcement is available while the skeleton is displayed.
+- Reveal the result in place as soon as it arrives with [`SkeletonReveal`](../components/ui/skeleton.tsx). Fade the loaded content in from a 2 px blur as the placeholder fades out and blurs. Use 220 ms with `--siui-ease-in-out` for both layers. [Transitions.dev skeleton loader and reveal](https://transitions.dev/transitions/skeleton-loader-and-reveal/)
+- Render the content in flow and layer the outgoing placeholder in the same box. Keep the placeholder inert and continue its shared sweep through the fade. Keep the panel, adjacent actions, and scroll position steady. Clear `aria-busy` and expose the loaded content immediately. Content that receives focus settles in place.
+- A new request during the reveal restores the placeholder immediately. Reduced motion switches directly to the loaded content at full sharpness.
 
 ## Selection and loading
 
@@ -17,4 +20,4 @@ Use skeletons when a selected view is waiting for content and its layout is pred
 
 ## Review
 
-Compare panel, header, and action geometry before selection, during loading, and after the reveal. Check that the highlight crosses neighboring shapes together and mirrors in RTL. Switch rapidly in both directions and check that only the final destination appears. Verify pointer and arrow-key selection, focus during completion, and the loading announcement with a screen reader. Repeat in light and dark, narrow RTL, reduced motion, and forced colors.
+Compare panel, header, and action geometry before selection, during loading, mid-crossfade, and after the reveal. Freeze a mid-crossfade frame and check that both layers are partially transparent and blurred, and that the loaded action sits exactly on its placeholder. Start a new load mid-reveal and check that the placeholder returns at once. Check that the highlight crosses neighboring shapes together and mirrors in RTL. Switch rapidly in both directions and check that only the final destination appears. Verify pointer and arrow-key selection, focus during completion, and the loading announcement with a screen reader. Repeat in light and dark, narrow RTL, reduced motion, and forced colors.

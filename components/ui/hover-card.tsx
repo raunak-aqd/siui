@@ -33,7 +33,7 @@ function HoverCardContent({
         collisionPadding={collisionPadding}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-64 max-w-(--radix-hover-card-content-available-width) origin-(--radix-hover-card-content-transform-origin) rounded-lg bg-popover p-2.5 text-sm wrap-anywhere text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+          "z-50 w-64 max-w-(--radix-hover-card-content-available-width) origin-[var(--siui-overlay-origin,var(--radix-hover-card-content-transform-origin))] rounded-lg bg-popover p-2.5 text-sm wrap-anywhere text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
           className
         )}
         {...props}

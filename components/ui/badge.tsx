@@ -7,7 +7,7 @@ import { Slot } from "radix-ui"
 const statusLinkClassName = "[a]:underline [a]:underline-offset-2"
 
 const badgeVariants = cva(
-  "group/badge inline-flex min-h-5 min-w-0 w-fit max-w-full items-start gap-1 border border-transparent py-px text-start text-xs font-medium whitespace-normal wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:[a]:transition-colors motion-safe:[a]:duration-200 motion-safe:[a]:ease-out motion-reduce:transition-none has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:mt-0.5 [&>svg]:size-3! [&>svg]:shrink-0",
+  "group/badge inline-flex min-h-5 min-w-0 w-fit max-w-full items-start gap-1 border border-transparent py-px text-start text-xs font-medium whitespace-normal wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:[a]:transition-colors motion-safe:[a]:duration-(--siui-duration-normal) motion-safe:[a]:ease-siui-out motion-reduce:transition-none has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:mt-0.5 [&>svg]:size-3! [&>svg]:shrink-0",
   {
     variants: {
       variant: {

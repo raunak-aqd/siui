@@ -230,9 +230,9 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "translate");
     if (mode === "no-preference") {
       await expect(group).toHaveCSS("transition-duration", "0.22s");
-      await expect(group).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+      await expect(group).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
       await expect(invalid).toHaveCSS("transition-duration", "0.22s");
-      await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+      await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
     }
     await expect(status).toHaveText("Error. Enter four digits on each side of the hyphen.");
     await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
@@ -347,7 +347,7 @@ test("keeps one system focus perimeter and a distinct invalid boundary in forced
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`replays each error in place with motion set to ${reducedMotion}`, async ({ page }) => {
+  test(`replays the red shake and glow with motion set to ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     const specimen = page.getByRole("region", { name: "Matter number entry" });
     const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
@@ -382,17 +382,31 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         await previousGlow.dispose();
       }
       previousGlow = await glow.elementHandle();
-      const pulse = await glow.evaluate((element) => {
+      const shake = await glow.evaluate((element) => {
         const animation = element.getAnimations()[0];
         const duration = animation?.effect?.getComputedTiming().activeDuration;
         if (typeof duration !== "number") return null;
         animation.pause();
-        animation.currentTime = duration / 4;
-        const peak = getComputedStyle(element).opacity;
+        animation.currentTime = duration * 0.29;
+        const first = getComputedStyle(element);
+        const right = parseFloat(first.translate);
+        const peak = Number(first.opacity);
+        const shadow = first.boxShadow;
+        animation.currentTime = duration * 0.57;
+        const left = parseFloat(getComputedStyle(element).translate);
         animation.finish();
-        return { duration, peak, settled: getComputedStyle(element).opacity };
+        const settled = getComputedStyle(element);
+        return { duration, right, left, peak, shadow, endOpacity: settled.opacity, endTravel: settled.translate };
       });
-      expect(pulse).toEqual(reducedMotion === "reduce" ? null : { duration: 220, peak: "1", settled: "0" });
+      if (reducedMotion === "reduce") {
+        expect(shake).toBeNull();
+        await expect(glow).toHaveCSS("opacity", "0");
+      } else {
+        expect(shake).toMatchObject({ duration: 280, peak: 1, endOpacity: "0", endTravel: "0px" });
+        expect(shake!.right).toBeGreaterThan(4);
+        expect(shake!.left).toBeLessThan(-4);
+        expect(shake!.shadow).toContain("14px 3px");
+      }
       expect(await geometry()).toEqual(before);
       await result.evaluate(async (row) => {
         await Promise.all(row.getAnimations().map((animation) => animation.finished));
@@ -403,6 +417,10 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expectValidationHalo(group, "#A12227", 18);
       expect(await geometry()).toEqual(before);
     }
+    await number.fill("2026-0");
+    await expect(glow).toHaveCount(0);
+    await expect(number).toHaveAttribute("aria-invalid", "true");
+    await expect(status).toHaveText("Error. Enter four digits on each side of the hyphen.");
     await previousGlow?.dispose();
   });
 }

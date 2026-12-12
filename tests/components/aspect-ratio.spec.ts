@@ -68,7 +68,7 @@ test("reserves a US Letter frame and pages through it by keyboard in light LTR",
   await expect(page2).toBeVisible()
   await expect(status).toHaveText("Showing page 2 of 3: Rent schedule.")
   await expect(page2.locator("..")).toHaveCSS("animation-duration", "0.22s")
-  await expect(page2.locator("..")).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(page2.locator("..")).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect(next).toBeFocused()
   expect(await bounds([frame, details, previous, next, adjacent])).toEqual(before)
 

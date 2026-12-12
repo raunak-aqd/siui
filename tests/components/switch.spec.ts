@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { everySide, hitAreaProbes } from "../hit-area";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/components/switch");
@@ -238,7 +239,7 @@ test("interpolates thumb position and track color and reverses during travel", a
   const thumb = control.locator('[data-slot="switch-thumb"]');
   for (const part of [control, thumb]) {
     await expect(part).toHaveCSS("transition-duration", "0.22s");
-    await expect(part).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)");
+    await expect(part).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)");
   }
 
   const motion = await control.evaluate(async (track: HTMLButtonElement) => {
@@ -315,4 +316,16 @@ test("respects reduced motion on the track and thumb", async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(updates).not.toBeChecked();
   await expect.poll(() => thumbInsets(updates)).toMatchObject({ start: 2, end: 16 });
+});
+
+test("keeps a centered hit area of at least 40px around both switch sizes", async ({ page }) => {
+  await page.goto("/components/switch");
+  for (const size of ["default", "sm"]) {
+    const control = page.locator(`[data-slot="switch"][data-size="${size}"]`).first();
+    // The Switch reserves a 44px square, above the 40px minimum.
+    const probes = await hitAreaProbes(control, 44);
+    expect(Math.max(probes.width, probes.height)).toBeLessThan(40);
+    expect(probes.inside).toEqual(everySide(true));
+    expect(probes.outside).toEqual(everySide(false));
+  }
 });

@@ -7,6 +7,8 @@ function specimen(page: Page) {
 
   return {
     status: preview.getByRole("status"),
+    count: preview.locator('[data-slot="review-count"]'),
+    countStrip: preview.locator('[data-slot="review-count"] [data-digit]'),
     visibleMessage: preview.locator('p[data-current="true"]'),
     bar,
     fill: bar.locator('[data-slot="progress-indicator"]'),
@@ -60,15 +62,16 @@ test("exposes the review count, animates the fill and retains keyboard focus at 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/components/progress");
-  const { bar, fill, status, advance, reset, exhibits } = specimen(page);
+  const { bar, fill, status, visibleMessage, advance, reset, exhibits, count, countStrip } = specimen(page);
 
   await expect(bar).toHaveAttribute("aria-valuemin", "0");
   await expect(bar).toHaveAttribute("aria-valuemax", "4");
   await expect(bar).toHaveAttribute("aria-valuenow", "2");
   await expect(bar).toHaveAttribute("aria-valuetext", "2 of 4 exhibits reviewed");
   await expect(status).toContainText("Next for review: Delay notice and response.");
+  expect(await visibleMessage.evaluate((element) => element.getAnimations().length)).toBe(0);
   await expect(fill).toHaveCSS("transition-duration", "0.22s");
-  await expect(fill).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)");
+  await expect(fill).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)");
   expect(await fillMetrics(fill)).toMatchObject({ fraction: 0.5, leftGap: 0 });
 
   await page.getByRole("link", { name: "All components" }).focus();
@@ -91,13 +94,47 @@ test("exposes the review count, animates the fill and retains keyboard focus at 
       }, { once: true });
     }),
   }));
+  const textSample = await visibleMessage.evaluateHandle((element) => ({
+    frame: new Promise<Array<{ opacity: number; y: number; blur: string }>>((resolve) => {
+      const slot = element.parentElement!;
+      function readSwap(event: Event) {
+        const incoming = event.target as HTMLElement;
+        if ((event as TransitionEvent).propertyName !== "opacity" || incoming.dataset.current !== "true") return;
+        slot.removeEventListener("transitionrun", readSwap);
+        const layers = [element, incoming];
+        const animations = layers.flatMap((layer) => layer.getAnimations());
+        animations.forEach((animation) => { animation.currentTime = 70; });
+        resolve(layers.map((layer) => {
+          const style = getComputedStyle(layer);
+          return {
+            opacity: Number(style.opacity),
+            y: parseFloat(style.translate.split(" ")[1]),
+            blur: style.filter,
+          };
+        }));
+      }
+      slot.addEventListener("transitionrun", readSwap);
+    }),
+  }));
   await page.keyboard.press("Space");
   await expect(bar).toHaveAttribute("aria-valuenow", "3");
   await expect(status).toHaveText("3 of 4 exhibits reviewed. Next for review: Revised loss schedule.");
+  // The visible count rolls its digit; only the final value is text.
+  await expect(count).toHaveText("3 of 4");
+  await expect(countStrip).toHaveAttribute("data-digit", "3");
   const intermediate = await sample.evaluate(({ frame }) => frame);
   await sample.dispose();
   expect(intermediate).toBeGreaterThan(0.51);
   expect(intermediate).toBeLessThan(0.75);
+  const [outgoing, incoming] = await textSample.evaluate(({ frame }) => frame);
+  await textSample.dispose();
+  expect(outgoing.y).toBeLessThan(0);
+  expect(incoming.y).toBeGreaterThan(0);
+  for (const layer of [outgoing, incoming]) {
+    expect(layer.opacity).toBeGreaterThan(0);
+    expect(layer.opacity).toBeLessThan(1);
+    expect(layer.blur).toMatch(/^blur\(0\.\d+px\)$/);
+  }
   await expectStable(page, before);
 
   await page.keyboard.press("Enter");
@@ -136,7 +173,7 @@ test("mirrors the fill and immediately shows final states in narrow dark RTL wit
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 
-  const { bar, fill, status, visibleMessage, advance, reset } = specimen(page);
+  const { bar, fill, status, visibleMessage, advance, reset, count, countStrip } = specimen(page);
   await expect(bar).toHaveAttribute("aria-valuenow", "2");
   expect(await fillMetrics(fill)).toMatchObject({ fraction: 0.5, rightGap: 0, animations: 0 });
 
@@ -148,12 +185,16 @@ test("mirrors the fill and immediately shows final states in narrow dark RTL wit
 
     await advance.press("Space");
     expect(await fillMetrics(fill)).toMatchObject({ fraction: 0.75, rightGap: 0, animations: 0 });
+    await expect(count).toHaveText("3 of 4");
+    expect(await countStrip.evaluate((element) => element.getAnimations().length)).toBe(0);
     await advance.press("Enter");
     expect(await fillMetrics(fill)).toMatchObject({ fraction: 1, rightGap: 0, animations: 0 });
     expect(await visibleMessage.evaluate((element) => ({
       opacity: getComputedStyle(element).opacity,
       transition: getComputedStyle(element).transitionProperty,
-    }))).toEqual({ opacity: "1", transition: "none" });
+      translate: getComputedStyle(element).translate,
+      filter: getComputedStyle(element).filter,
+    }))).toEqual({ opacity: "1", transition: "none", translate: "none", filter: "none" });
     await expect(status).toContainText("Review complete.");
     await expect(advance).toBeFocused();
     await expect(advance).toHaveCSS("outline-style", "solid");

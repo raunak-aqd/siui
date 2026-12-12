@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
+import "@/components/motion/shimmer-text.css"
 import { Button } from "@/components/ui/button"
 import "./attachment.css"
 
 // Adapted from shadcn Radix Nova Attachment. SIUI keeps the public API and
 // slots, draws the trigger focus on the card perimeter, tokenizes state
-// feedback, and replaces the registry `shimmer`, `scroll-fade-x`, and
-// `scrollbar-none` utilities with rules in attachment.css.
+// feedback, and uses SIUI's shared text shimmer and local scroll fades.
 
 const attachmentVariants = cva(
   "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border bg-card text-card-foreground transition-[background-color,border-color] duration-(--siui-duration-normal) ease-siui motion-reduce:transition-none has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",

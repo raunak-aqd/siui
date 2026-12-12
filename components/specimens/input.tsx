@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 
-import { ValidationFeedback } from "@/components/guide/validation-feedback";
+import { ValidationErrorMotion, ValidationFeedback } from "@/components/guide/validation-feedback";
 import validationStyles from "@/components/guide/validation-field.module.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CircleAlert, CircleCheck, FileText } from "@/lib/icons";
-import styles from "./input.module.css";
 
 const example = "2026-0042";
 const fieldClassName = "font-mono tabular-nums";
@@ -49,6 +48,7 @@ export default function InputSpecimen() {
   function resetNumber() {
     setNumber("");
     setChecked(false);
+    setValidationAttempt(0);
     input.current?.focus();
   }
 
@@ -64,14 +64,7 @@ export default function InputSpecimen() {
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
           <InputGroup className={validationStyles.field} data-validation={feedback ?? undefined}>
-            {invalid && (
-              <span
-                key={`${feedback}-${validationAttempt}`}
-                aria-hidden="true"
-                data-slot="field-error-glow"
-                className={styles.errorGlow}
-              />
-            )}
+            {invalid && validationAttempt > 0 && <ValidationErrorMotion key={validationAttempt} />}
             <InputGroupAddon>
               {invalid ? (
                 <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-(--siui-badge-danger-foreground)" />
@@ -91,7 +84,10 @@ export default function InputSpecimen() {
               spellCheck={false}
               className={fieldClassName}
               value={number}
-              onChange={(event) => setNumber(event.target.value)}
+              onChange={(event) => {
+                setNumber(event.target.value);
+                setValidationAttempt(0);
+              }}
               aria-invalid={invalid || undefined}
               aria-describedby={invalid ? `${id}-help ${id}-feedback` : `${id}-help`}
             />
@@ -111,7 +107,7 @@ export default function InputSpecimen() {
         </div>
         <fieldset className="min-w-0 space-y-2 border-t border-border pt-3">
           <legend className="pe-2 text-sm font-semibold">Validation examples</legend>
-          <p className="text-sm text-muted-foreground">Replay either error to see the field glow.</p>
+          <p className="text-sm text-muted-foreground">Replay either error to see the red outline shake and glow.</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" className="min-h-11" onClick={() => previewError("")}>
               Missing value

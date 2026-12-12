@@ -155,7 +155,7 @@ test.describe("desktop light LTR with motion", () => {
     const glyph = c.row("ex-12").locator('[data-slot="attachment-glyph"]')
     await expect(glyph).toHaveCSS("animation-name", "enter")
     await expect(glyph).toHaveCSS("animation-duration", "0.22s")
-    await expect(glyph).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+    await expect(glyph).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
     expect(await geometry(page)).toEqual(before)
     await expectNoAxeViolations(page)
 
@@ -180,7 +180,8 @@ test.describe("desktop light LTR with motion", () => {
     await expect(c.card("ex-14")).toHaveAttribute("data-state", "uploading")
     await expect(c.card("ex-14")).toHaveAttribute("aria-busy", "true")
     await expect(c.status).toHaveText("Retrying the Exhibit 14 upload.")
-    await expect(title).toHaveCSS("animation-name", "siui-attachment-shimmer")
+    await expect(title).toHaveCSS("animation-name", "siui-shimmer-text")
+    await expect(title).toHaveCSS("animation-direction", "normal")
     await expect(c.row("ex-14")).toContainText(/Uploading · (58|73|88|100)% of 5\.1 MB/)
     expect(await geometry(page)).toEqual(before)
 

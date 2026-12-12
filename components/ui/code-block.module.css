@@ -16,7 +16,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .feedback {
-    transition: opacity var(--siui-duration-normal, 220ms) var(--siui-ease-in-out, ease-in-out);
+    transition: opacity var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   }
 }
 

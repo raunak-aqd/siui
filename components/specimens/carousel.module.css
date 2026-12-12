@@ -1,6 +1,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .pageEnter {
-    animation: page-enter var(--siui-duration-normal) var(--siui-ease);
+    animation: page-enter var(--siui-duration-normal) var(--siui-ease-out);
   }
 
   @keyframes page-enter {

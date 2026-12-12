@@ -74,7 +74,7 @@ test("uses native validation, typeahead, submission and reset with a steady rece
   await expect(save).toBeFocused();
   const receipt = status.locator(":scope > span");
   await expect(receipt).toHaveCSS("animation-duration", "0.22s");
-  await expect(receipt).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+  await expect(receipt).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
   expectStable(await geometry(...anchors), baseline);
   await expect(receipt).toHaveCSS("opacity", "1");
   expectStable(await geometry(...anchors), baseline);

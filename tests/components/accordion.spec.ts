@@ -59,8 +59,9 @@ test("repeats curved disclosure and keeps the trigger in place", async ({ page }
     expect(await trigger.boundingBox()).toEqual(initial)
   }
 
-  const close = { name: "siui-accordion-collapse", duration: "0.2s", easing: "cubic-bezier(0.4, 0, 1, 1)" }
-  const open = { name: "siui-accordion-expand", duration: "0.24s", easing: "cubic-bezier(0.2, 0, 0, 1)" }
+  // Both directions ease out; collapse runs at the 180ms exit tier.
+  const close = { name: "siui-accordion-collapse", duration: "0.18s", easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+  const open = { name: "siui-accordion-expand", duration: "0.22s", easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
   expect(await timings.jsonValue()).toEqual([close, open, close, open])
 })
 

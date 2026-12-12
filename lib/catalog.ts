@@ -39,7 +39,7 @@ export const catalog = [
     guidance: {
       usage: "Keep the label visible and associate help or error text with the field.",
       keyboard: "Tab moves focus to the field. Standard editing and caret shortcuts remain available.",
-      motion: "Show validation and focus changes immediately so their meaning is available without animation.",
+      motion: "Show errors and focus immediately. On rejection, shake the red outline once and let its glow settle around the stationary field.",
       rtl: "Align labels and help text to inline start. Set an explicit direction for values like URLs when needed.",
     },
   },
@@ -303,7 +303,7 @@ export const catalog = [
     guidance: {
       usage: "Show the person’s name beside the avatar, or give a standalone avatar an accessible name. Provide initials or a meaningful fallback.",
       keyboard: "A static avatar stays out of the tab order. Keep focus on the surrounding link or selection control.",
-      motion: "Give the photo and fallback the same footprint. Show the photo immediately when reduced motion is enabled.",
+      motion: "Give the photo and fallback the same footprint. Hover a Matter team avatar to lift it and its neighbors within the fixed stack. Reduced motion shows the resting group and loaded photos immediately.",
       rtl: "Put badges at inline end and keep grouped avatars in logical order. Isolate mixed-direction names.",
     },
   },
@@ -373,7 +373,7 @@ export const catalog = [
     group: "Data display",
     summary: "Compare changes across a series while keeping the exact values available.",
     guidance: {
-      usage: "Label the axes and series. Pair color with distinct line styles and provide the exact values in a text or table view.",
+      usage: "Use smooth monotone curves for line and area series. Label the axes and series, distinguish them with line styles, and provide the exact values in a text or table view.",
       keyboard: "Tab to the plot, use the horizontal arrow keys to inspect weeks, and press Escape to dismiss the tooltip. The exact values are also in the named table.",
       motion: "Keep data marks in place as the tooltip changes. Show tooltip details immediately with reduced motion.",
       rtl: "Place the first time period and value axis at inline start, and isolate date abbreviations and numerals.",
@@ -675,8 +675,8 @@ export const catalog = [
     guidance: {
       usage: "Mark required and optional questions, offer Skip for optional answers, and retain earlier answers when users go back.",
       keyboard: "Tab to choices and actions. Use arrows and Space on native choices or press a displayed number to select. Enter on an answered choice advances or submits.",
-      motion: "Reserve room for wrapped questions and feedback. Ease in the new question and show the final state immediately with reduced motion.",
-      rtl: "Align questions, choices, and actions to the reading direction and isolate mixed-direction matter references.",
+      motion: "Slide the full question panel in from the right as you advance. Grow progress from the left edge of its track. Reverse both on backtracking and show the final state immediately with reduced motion.",
+      rtl: "Bring the next panel in from the left and fill progress from the right. Align choices and actions to the reading direction and isolate mixed-direction matter references.",
     },
   },
   {
@@ -735,7 +735,7 @@ export const catalog = [
     guidance: {
       usage: "Match placeholders to the loaded view. Mark the affected region busy and place the loading status outside it.",
       keyboard: "Keep focus on the initiating control. Loaded actions join the tab order when ready.",
-      motion: "Sweep a soft highlight across placeholders and keep the content footprint steady. Use static placeholders with reduced motion.",
+      motion: "Sweep a soft highlight across placeholders and keep the content footprint steady. Crossfade the loaded content in place over 220 ms with a slight blur. Use static placeholders and an immediate swap with reduced motion.",
       rtl: "Align skeleton pieces to the same logical edges as the final content.",
     },
   },

@@ -1,0 +1,86 @@
+/*
+ * Rolling digits for a count the user changed. See Design/motion.md#timing-and-easing.
+ * Every glyph is generated content inside an aria-hidden layer, so the element's
+ * text content and accessible name stay equal to the visually hidden final value.
+ */
+.root {
+  --number-roll-duration: var(--siui-duration-normal, 220ms);
+  --number-roll-easing: var(--siui-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
+  --number-roll-fade-easing: var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Visually hidden final value: the only readable copy. */
+.value {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The reserved width and the live digits share one grid cell. */
+.visual {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+
+.visual[data-reserve]::before {
+  content: attr(data-reserve);
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.digits {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-self: end;
+}
+
+.static::before {
+  content: attr(data-char);
+}
+
+/* A hidden digit sizes each column to one tabular cell and provides its baseline. */
+.column {
+  position: relative;
+  overflow: clip;
+}
+
+.column::before {
+  content: "0";
+  visibility: hidden;
+}
+
+/* 21 cells: 0–9 twice plus a trailing 0, so a roll can wrap 9 → 0 in either direction. */
+.strip {
+  --number-roll-digit: 0;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  transform: translateY(calc(var(--number-roll-digit) * -100% / 21));
+  /* Only the scripted roll moves the strip, so a forced global transition cannot replay it. */
+  transition-property: none;
+  white-space: pre;
+  text-align: center;
+}
+
+.strip::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";
+}
+
+.strip[data-rolling] {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    --number-roll-duration: 0ms;
+  }
+}

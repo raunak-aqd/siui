@@ -90,11 +90,21 @@
   --siui-shadow-dialog: 0 10px 24px -10px var(--siui-shadow-soft), 0 28px 70px -24px var(--siui-shadow-strong);
   --siui-focus-width: 2px;
   --siui-focus-offset: 2px;
-  --siui-duration-fast: 200ms;
+  /* Locked motion tiers. See Design/motion.md#timing-and-easing. */
+  --siui-duration-press: 140ms;
+  --siui-duration-fast: 180ms;
   --siui-duration-normal: 220ms;
   --siui-duration-slow: 280ms;
-  --siui-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-  --siui-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --siui-duration-dialog: 240ms;
+  --siui-duration-exit-small: 140ms;
+  --siui-duration-exit: 180ms;
+  /* Enter, exit, press, and hover: a strong ease-out that responds at once. */
+  --siui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --siui-ease: var(--siui-ease-out);
+  /* Elements already on screen moving from A to B. */
+  --siui-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  /* Restrained overshoot for a lifted element settling back. */
+  --siui-ease-spring: cubic-bezier(0.32, 1.2, 0.5, 1);
   --siui-layer-base: 0;
   --siui-layer-sticky: 10;
   --siui-layer-overlay: 50;
@@ -201,7 +211,9 @@
   --shadow-popover: var(--siui-shadow-popover);
   --shadow-dialog: var(--siui-shadow-dialog);
   --ease-siui: var(--siui-ease);
+  --ease-siui-out: var(--siui-ease-out);
   --ease-siui-in-out: var(--siui-ease-in-out);
+  --ease-siui-spring: var(--siui-ease-spring);
 }
 
 @layer base {

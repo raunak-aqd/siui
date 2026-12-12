@@ -144,7 +144,7 @@ test("reveals the latest evidence with eased feedback and steady landmarks", asy
   expect(opacity).toBeGreaterThan(0)
   expect(opacity).toBeLessThan(1)
   await expect(row).toHaveCSS("animation-duration", "0.22s")
-  await expect(row).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(row).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   expectSteady(before, await geometry(landmarks))
 
   await previous.press("Enter")

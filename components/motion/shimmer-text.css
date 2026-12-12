@@ -1,0 +1,31 @@
+/* Inspired by Transitions.dev Shimmer text. Paint the sweep on the real text. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    :where([dir="ltr"]) { --siui-shimmer-direction: normal; }
+    :where([dir="rtl"]) { --siui-shimmer-direction: reverse; }
+
+    :where(
+      [data-siui-shimmer-text],
+      [data-slot="attachment"]:is([data-state="uploading"], [data-state="processing"]) [data-slot="attachment-title"],
+      [data-slot="trace-line"][data-status="running"] > [data-slot="trace-title"]
+    ) {
+      background-image: linear-gradient(
+        90deg,
+        var(--muted-foreground) 35%,
+        var(--foreground) 50%,
+        var(--muted-foreground) 65%
+      );
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: siui-shimmer-text 1.6s var(--siui-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)) var(--siui-shimmer-iterations, infinite);
+      animation-direction: var(--siui-shimmer-direction, normal);
+    }
+  }
+}
+
+@keyframes siui-shimmer-text {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}

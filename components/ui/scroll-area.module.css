@@ -8,17 +8,23 @@
   background-color: var(--input);
 }
 
-.scrollbar:is(:hover, :active) .thumb {
+.scrollbar:active .thumb {
   background-color: var(--muted-foreground);
+}
+
+@media (hover: hover) {
+  .scrollbar:hover .thumb {
+    background-color: var(--muted-foreground);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .viewport {
-    transition: box-shadow var(--siui-duration-normal) var(--siui-ease);
+    transition: box-shadow var(--siui-duration-normal) var(--siui-ease-out);
   }
 
   .thumb {
-    transition: background-color var(--siui-duration-normal) var(--siui-ease);
+    transition: background-color var(--siui-duration-normal) var(--siui-ease-out);
   }
 }
 

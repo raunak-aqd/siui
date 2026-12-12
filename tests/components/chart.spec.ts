@@ -22,6 +22,7 @@ test("pairs the chart with a patterned legend and exact counts while the pointer
   const tooltip = preview.locator(".recharts-tooltip-wrapper").getByRole("status")
 
   await expect(legend.getByRole("listitem")).toHaveText(["Opened, solid line", "Closed, dashed line"])
+  await expect(chart.locator('.recharts-line-curve[d*="C"]')).toHaveCount(2)
   await expect(chart.locator(".recharts-line-curve").first()).not.toHaveAttribute("stroke-dasharray", /.+/)
   await expect(chart.locator(".recharts-line-curve").last()).toHaveAttribute("stroke-dasharray", "5 4")
   await expect(table.getByRole("row")).toHaveText([
@@ -37,8 +38,8 @@ test("pairs the chart with a patterned legend and exact counts while the pointer
   await page.mouse.move(tick!.x + tick!.width / 2, plot!.y + plot!.height / 2)
   await expect(tooltip).toHaveText("Week of 9 NovOpened18Closed16")
   const surface = tooltip.locator(":scope > div")
-  await expect(surface).toHaveCSS("animation-duration", "0.24s")
-  await expect(surface).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(surface).toHaveCSS("animation-duration", "0.18s")
+  await expect(surface).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   expect(await measure(chart, legend, table, adjacent)).toEqual(initial)
 
   await surface.evaluate(async (element) => {
@@ -97,6 +98,7 @@ test("mirrors the chart and keeps the wrapped layout steady in narrow dark RTL w
   const adjacent = page.getByRole("navigation", { name: "Adjacent components" })
   const tooltip = preview.locator(".recharts-tooltip-wrapper").getByRole("status")
   const firstTick = chart.getByText("2 Nov", { exact: true })
+  await expect(chart.locator('.recharts-line-curve[d*="C"]')).toHaveCount(2)
   await expect(firstTick).toHaveCSS("fill", await legend.evaluate((element) => getComputedStyle(element).color))
   const first = await firstTick.boundingBox()
   const last = await chart.getByText("23 Nov", { exact: true }).boundingBox()

@@ -21,6 +21,8 @@ async function clickAndSample(page: Page, target: Locator) {
         }
       }
       const list = document.querySelector('ul[aria-label="Matters"]:not([aria-hidden])')
+      const strip = document.querySelector<HTMLElement>('[data-slot="filter-summary"] [data-digit]')
+      const stripStyle = strip && getComputedStyle(strip)
       const anchors = [
         document.querySelector('[data-slot="popover-trigger"]'),
         document.querySelector('[data-slot="popover-content"]'),
@@ -35,6 +37,11 @@ async function clickAndSample(page: Page, target: Locator) {
         status: document.querySelector('[role="status"]')?.textContent,
         rows: Array.from(list?.children ?? [], (row) => row.firstElementChild?.textContent),
         count: state(document.querySelector('[data-current="true"]')),
+        roll: stripStyle && {
+          cells: Math.round((-new DOMMatrixReadOnly(stripStyle.transform).m42 / (Number.parseFloat(stripStyle.height) / 21)) * 1000) / 1000 + 0,
+          text: document.querySelector('[data-slot="filter-summary"] [data-slot="number-roll"]')?.textContent,
+          animations: strip.getAnimations().map((animation) => animation.effect?.getTiming()),
+        },
         results: Array.from(list?.children ?? [], (row) => ({
           text: state(row.firstElementChild)!,
           background: getComputedStyle(row).backgroundColor,
@@ -112,7 +119,9 @@ test("matter filters expose state and keep keyboard focus predictable", async ({
   await expect(trigger).toHaveAttribute("aria-expanded", "true")
   await expect(trigger).toBeVisible()
   await expect(panel).toHaveAccessibleDescription("Filter the matter list by status.")
-  await expect(panel).toHaveCSS("transition-duration", "0.24s, 0.24s, 0.24s")
+  await expect(panel).toHaveCSS("transition-duration", "0.18s")
+  await expect(panel).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
+  await expect(panel).toHaveCSS("will-change", "transform, opacity")
   await expect(openOnly).toBeFocused()
   await expect(clear).toBeDisabled()
   await page.keyboard.press("Space")
@@ -128,7 +137,7 @@ test("matter filters expose state and keep keyboard focus predictable", async ({
   })
   await page.keyboard.press("Escape")
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
-  await expect(surface).toHaveCSS("animation-duration", "0.2s")
+  await expect(surface).toHaveCSS("animation-duration", "0.14s")
   await expect(surface).toHaveCSS("interactivity", "inert")
   await expect(surface).toHaveAttribute("inert", "")
   await expect(surface).toHaveCSS("opacity", "0.65")
@@ -164,8 +173,8 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   const checkbox = panel.getByRole("checkbox", { name: "Open matters only" })
   const label = panel.getByText("Open matters only", { exact: true })
   const matters = preview.getByRole("list", { name: "Matters" })
-  const ease = "cubic-bezier(0.2, 0.7, 0.3, 1)"
-  const caretEase = "cubic-bezier(0.4, 0, 0.2, 1)"
+  const ease = "cubic-bezier(0.23, 1, 0.32, 1)"
+  const caretEase = "cubic-bezier(0.645, 0.045, 0.355, 1)"
 
   await trigger.scrollIntoViewIfNeeded()
   const triggerBox = await trigger.boundingBox()
@@ -186,7 +195,16 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   expect(frames.some(({ count }) => count && count.translateY > 0 && count.translateY < 4)).toBe(true)
   expect(final.count?.translateY).toBe(0)
   expect(final.count?.duration).toContain("0.22s")
-  expect(final.count?.easing).toContain(ease)
+  // The filter name swaps in place on screen, so it uses the ease-in-out token.
+  expect(final.count?.easing).toContain("cubic-bezier(0.645, 0.045, 0.355, 1)")
+  // The count rolls its digit down from 3 to 2 while the filter name swaps beside it.
+  expect(frames.every(({ roll }) => roll?.text === "2")).toBe(true)
+  expect(frames.some(({ roll }) => roll && roll.cells > 2.05 && roll.cells < 2.95)).toBe(true)
+  expect(frames.find(({ roll }) => roll?.animations.length)?.roll?.animations).toEqual([
+    expect.objectContaining({ duration: 220, easing: caretEase }),
+  ])
+  frames.slice(1).forEach(({ roll }, index) => expect(roll!.cells).toBeLessThanOrEqual(frames[index].roll!.cells + 0.001))
+  expect(final.roll).toMatchObject({ cells: 2, animations: [] })
   expect(frames.some(({ check }) => check && check.opacity > 0 && check.opacity < 1)).toBe(true)
   expect(new Set(frames.map(({ checkbox }) => checkbox?.background)).size).toBeGreaterThan(1)
   expect(final.check?.opacity).toBe(1)
@@ -218,6 +236,8 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
     })
   }
   expectResultStagger(cleared, ["0s", "0.02s", "0.04s"])
+  expect(cleared.some(({ roll }) => roll && roll.cells > 2.05 && roll.cells < 2.95)).toBe(true)
+  expect(cleared.at(-1)?.roll).toMatchObject({ cells: 3, text: "3", animations: [] })
 
   const closing = await clickAndSample(page, trigger)
   expect(closing.some(({ caret }) => caret && caret.rotate > 0 && caret.rotate < 180)).toBe(true)
@@ -239,7 +259,7 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
   const checkbox = panel.getByRole("checkbox", { name: "Open matters only" })
   const clear = panel.getByRole("button", { name: "Clear filters" })
   const matters = preview.getByRole("list", { name: "Matters" })
-  const count = preview.locator('[data-current="true"]')
+  const summary = preview.locator('[data-slot="filter-summary"]')
   const navigation = page.getByRole("navigation", { name: "Adjacent components" })
 
   await trigger.click()
@@ -251,7 +271,7 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
     range.selectNodeContents(node)
     return range.getClientRects().length > 1
   })
-  expect(await wraps(count)).toBe(true)
+  expect(await wraps(summary)).toBe(true)
   expect(await wraps(matters.getByText("Northline acquisition"))).toBe(true)
 
   const geometry = () => Promise.all([
@@ -263,7 +283,7 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
   expectResultStagger(filtered, ["0s", "0.02s"])
   expect(filtered.every((frame) => JSON.stringify(frame.bounds) === JSON.stringify(before))).toBe(true)
   expect(await geometry()).toEqual(before)
-  expect(await wraps(count)).toBe(true)
+  expect(await wraps(summary)).toBe(true)
   await expect(checkbox).toBeFocused()
   expect((await new AxeBuilder({ page }).include('[data-slot="popover-content"]').withRules(["color-contrast"]).analyze()).violations).toEqual([])
 
@@ -274,6 +294,7 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
     status: "3 matters · All statuses",
     rows: ["Alder House lease", "Harbour renewal", "Northline acquisition"],
     count: { opacity: 1, translateY: 0 },
+    roll: { cells: 3, text: "3", animations: [] },
     check: { opacity: 0 },
   })
   for (const { text, background } of cleared[0].results) {

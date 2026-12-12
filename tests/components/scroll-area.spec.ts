@@ -62,7 +62,7 @@ for (const narrow of [false, true]) {
     await expect(viewport).toHaveCSS("transition-property", narrow ? "all" : "box-shadow")
     if (!narrow) {
       await expect(viewport).toHaveCSS("transition-duration", "0.22s")
-      await expect(thumb).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+      await expect(thumb).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
     }
 
     const initial = await position(viewport)

@@ -42,7 +42,10 @@ function Toggle({
         // Switch the fill and foreground together so the label keeps its contrast.
         "relative isolate transition-none dark:aria-pressed:[--siui-state-indicator:var(--input)]",
         "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-foreground/12 before:opacity-0 active:before:opacity-100 aria-pressed:before:bg-[var(--siui-action-pressed,var(--primary))]",
-        "motion-safe:before:transition-opacity motion-safe:before:duration-(--siui-duration-normal) motion-safe:before:ease-siui",
+        "motion-safe:before:transition-opacity motion-safe:before:duration-(--siui-duration-normal) motion-safe:before:ease-siui-out",
+        // Every size is under 40px, so a centered ::after extends the hit area to
+        // at least 40 x 40. Toolbars and groups turn it off where controls touch.
+        "after:absolute after:inset-[min(0px,calc(50%-20px))] in-data-[slot=button-group]:after:hidden in-data-[slot=toggle-group]:after:hidden in-[[role=toolbar]]:after:hidden",
         className
       )}
       {...props}

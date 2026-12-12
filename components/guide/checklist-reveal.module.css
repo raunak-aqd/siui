@@ -1,0 +1,36 @@
+.labels {
+  display: grid;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.labels > * {
+  grid-area: 1 / 1;
+}
+
+.labels > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition-property: none;
+}
+
+.reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.clip {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal:not(:focus-within) {
+    transition: grid-template-rows var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+}

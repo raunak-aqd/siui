@@ -35,7 +35,7 @@ function Step({ state, title }: { state: keyof typeof states; title: string }) {
   return (
     <TraceLine status={status} className={`${styles.step} grid w-full flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-[8px] gap-y-0.5 @min-[18rem]:grid-cols-[auto_minmax(0,1fr)_auto]`}>
       <TraceIcon className="mt-0.5 self-start"><Icon /></TraceIcon>
-      <TraceTitle className={`${styles.title} font-medium text-foreground shimmer-once shimmer-color-muted-foreground`}>
+      <TraceTitle className={`${styles.title} font-medium text-foreground [--siui-shimmer-iterations:1]`}>
         <bdi>{title}</bdi>
       </TraceTitle>
       <TraceDescription className="col-start-2 wrap-anywhere text-xs font-medium @min-[18rem]:col-start-3">

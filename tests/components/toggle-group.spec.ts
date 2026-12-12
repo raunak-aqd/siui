@@ -104,7 +104,7 @@ for (const scenario of [
       expect(intermediate).toBeGreaterThanOrEqual(0.72)
       expect(intermediate).toBeLessThan(1)
       await expect(incoming).toHaveCSS("animation-duration", "0.22s")
-      await expect(incoming).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+      await expect(incoming).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
     } else {
       await expect(incoming).toHaveCSS("opacity", "1")
       await expect(incoming).toHaveCSS("animation-name", "none")

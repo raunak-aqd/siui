@@ -157,6 +157,9 @@ test("reloads the exhibit index in place and announces the result without moving
   await reload.press("Enter")
   await expect(panel).toHaveAttribute("aria-busy", "true")
   await expect(status).toHaveText("Loading exhibit index…")
+  const loadingLabel = status.locator("[data-siui-shimmer-text]")
+  await expect(loadingLabel).toHaveCSS("animation-name", "siui-shimmer-text")
+  await expect(loadingLabel).toHaveCSS("animation-duration", "1.6s")
   await expect(panel.getByRole("status")).toHaveCount(0)
   await expect(reload).toBeDisabled()
   await expect(reload).toBeFocused()
@@ -176,29 +179,66 @@ test("reloads the exhibit index in place and announces the result without moving
   await page.clock.runFor(800)
   await reload.press("Space")
   await page.clock.runFor(400)
-  const entrance = await exhibits.evaluate((element) => {
-    const [animation] = element.getAnimations()
-    animation.pause()
-    animation.currentTime = 90
-    const style = getComputedStyle(element)
-    return { opacity: Number(style.opacity), duration: style.animationDuration, easing: style.animationTimingFunction }
-  })
-  expect(entrance.duration).toBe("0.22s")
-  expect(entrance.easing).not.toBe("linear")
-  expect(entrance.opacity).toBeGreaterThan(0.75)
-  expect(entrance.opacity).toBeLessThan(1)
+  // The arriving index fades in from a slight blur while the same placeholder
+  // fades out above it, so the sweep keeps its place.
+  const crossfade = await panel.evaluate((element) => element.getAnimations({ subtree: true })
+    .filter((animation) => (animation as CSSAnimation).animationName?.includes("reveal-"))
+    .map((animation) => {
+      animation.pause()
+      animation.currentTime = 90
+      const target = (animation.effect as KeyframeEffect).target as HTMLElement
+      const style = getComputedStyle(target)
+      return {
+        slot: target.dataset.slot,
+        position: style.position,
+        opacity: Number(style.opacity),
+        filter: style.filter,
+        duration: style.animationDuration,
+        easing: style.animationTimingFunction,
+      }
+    }))
+  const incoming = crossfade.find(({ slot }) => slot === "skeleton-reveal-content")!
+  const outgoing = crossfade.find(({ slot }) => slot === "skeleton-reveal-placeholder")!
+  expect(crossfade).toHaveLength(2)
+  for (const frame of crossfade) {
+    expect(frame.duration).toBe("0.22s")
+    expect(frame.easing).toMatch(/^cubic-bezier/)
+    expect(frame.opacity).toBeGreaterThan(0)
+    expect(frame.opacity).toBeLessThan(1)
+    expect(frame.filter).toMatch(/^blur\(/)
+  }
+  expect(incoming.position).toBe("static")
+  expect(outgoing.position).toBe("absolute")
+  await expect(panel.locator('[data-slot="skeleton-reveal-placeholder"]')).toHaveAttribute("aria-hidden", "true")
+  await expect(exhibits.getByRole("listitem")).toHaveCount(3)
   await expect(status).toHaveText("3 exhibits ready for review")
+  await expect(loadingLabel).toHaveCount(0)
   await expect(panel).toHaveAttribute("aria-busy", "false")
   await expect(reload).toBeFocused()
+  await panel.evaluate((element) => element.getAnimations({ subtree: true }).forEach((animation) => animation.play()))
   await expect(shapes).toHaveCount(0)
   expectStable(before, await geometry(page))
 
   // Start a new load during the entrance and check the final cycle and action.
   await reload.press("Enter")
   await expect(panel).toHaveAttribute("aria-busy", "true")
+  // Hold the outgoing placeholder so the interruption lands mid-reveal.
+  const hold = await page.addStyleTag({ content: '[data-slot="skeleton-reveal-placeholder"] { animation-duration: 10s !important; }' })
+  await page.clock.runFor(1200)
+  await expect(panel.locator('[data-slot="skeleton-reveal-placeholder"]')).toBeAttached()
+  await expect(exhibits.getByRole("listitem")).toHaveCount(3)
+  // Reloading mid-reveal restores the placeholder at once and drops the content.
+  await reload.press("Enter")
+  await expect(panel).toHaveAttribute("aria-busy", "true")
+  await expect(exhibits).toHaveCount(0)
+  await expect(panel.locator('[data-slot="skeleton-reveal-placeholder"]')).toHaveCSS("position", "static")
+  await expect(panel.locator('[data-slot="skeleton-reveal-placeholder"]')).toHaveCSS("opacity", "1")
+  expectStable(before, await geometry(page))
+  await hold.evaluate((element) => (element as HTMLStyleElement).remove())
   await page.clock.runFor(1200)
   await expect(status).toHaveText("3 exhibits ready for review")
-  await expect(exhibits).toHaveCSS("opacity", "1")
+  await expect(shapes).toHaveCount(0)
+  await expect(panel.locator('[data-slot="skeleton-reveal-content"]')).toHaveCSS("opacity", "1")
   expectStable(before, await geometry(page))
   await page.keyboard.press("Tab")
   await expect(download).toBeFocused()
@@ -228,6 +268,9 @@ test("keeps wrapped geometry and static placeholders in narrow dark RTL with red
     const action = await bounds(download)
     await reload.press("Space")
     await expect(status).toHaveText("Loading exhibit index…")
+    const loadingLabel = status.locator("[data-siui-shimmer-text]")
+    await expect(loadingLabel).toHaveCSS("animation-name", "none")
+    await expect(loadingLabel).toHaveCSS("background-image", "none")
     await expect(panel).toHaveAttribute("aria-busy", "true")
     await expect(shapes.first()).toHaveCSS("animation-name", "none")
     await expect(shapes.first()).toHaveCSS("background-image", "none")

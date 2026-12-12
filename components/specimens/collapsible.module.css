@@ -1,5 +1,7 @@
-.trigger:hover {
-  background-color: var(--muted);
+@media (hover: hover) {
+  .trigger:hover {
+    background-color: var(--muted);
+  }
 }
 
 .trigger[aria-expanded="true"] {
@@ -33,7 +35,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .trigger {
-    transition: background-color var(--siui-duration-normal) var(--siui-ease);
+    transition: background-color var(--siui-duration-normal) var(--siui-ease-out);
   }
 
   .caret {
@@ -43,7 +45,7 @@
   .reveal {
     transition:
       grid-template-rows var(--siui-duration-normal) var(--siui-ease-in-out),
-      opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+      opacity var(--siui-duration-normal) var(--siui-ease-out);
   }
 }
 

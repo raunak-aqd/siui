@@ -51,7 +51,7 @@ test("chooses and clears a weekday review date with the keyboard and preserves t
   await expect(day("2027-01-10")).toBeDisabled();
   await expect(day("2027-01-16")).toBeDisabled();
   await expect(clear).toBeDisabled();
-  await expect(dialog).toHaveCSS("transition-duration", "0.24s, 0.24s, 0.24s");
+  await expect(dialog).toHaveCSS("transition-duration", "0.18s");
   await expect(dialog).toHaveCSS("opacity", "1");
   const popupBaseline = await geometry(previous, next, grid, clear);
   await next.click();

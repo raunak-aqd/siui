@@ -11,13 +11,18 @@
   interactivity: inert;
 }
 
+/* Dialog tier: 240 ms in / 180 ms out, ease-out both ways. */
 @media (prefers-reduced-motion: no-preference) {
+  .content {
+    will-change: transform, opacity;
+  }
+
   :is(.content, .overlay)[data-state="open"] {
-    animation: enter 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    animation: enter var(--siui-duration-dialog, 240ms) var(--siui-ease-out) both;
   }
 
   :is(.content, .overlay)[data-state="closed"] {
-    animation: exit 200ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: exit var(--siui-duration-exit) var(--siui-ease-out) both;
   }
 }
 

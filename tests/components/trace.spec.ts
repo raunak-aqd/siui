@@ -5,9 +5,10 @@ import { directionCookie, modeCookie } from "../../components/guide/navigation"
 
 for (const scenario of [
   { width: 1440, mode: "light", dir: "ltr", motion: "no-preference" },
+  { width: 320, mode: "dark", dir: "rtl", motion: "no-preference" },
   { width: 320, mode: "dark", dir: "rtl", motion: "reduce" },
 ] as const) {
-  test(`inspects a failed Trace step in ${scenario.mode} ${scenario.dir}`, async ({ page, context, baseURL }) => {
+  test(`inspects a failed Trace step in ${scenario.mode} ${scenario.dir} with motion=${scenario.motion}`, async ({ page, context, baseURL }) => {
     await context.addCookies([
       { name: directionCookie, value: scenario.dir, url: baseURL },
       { name: modeCookie, value: scenario.mode, url: baseURL },
@@ -36,6 +37,12 @@ for (const scenario of [
     }))
 
     await expect(rows.locator('[data-slot="trace-description"]')).toHaveText(["Complete", "In progress", "Failed", "Queued"])
+    const runningTitle = steps.locator('[data-slot="trace-line"][data-status="running"] > [data-slot="trace-title"]')
+    await expect(runningTitle).toHaveCSS("animation-name", scenario.motion === "reduce" ? "none" : "siui-shimmer-text")
+    if (scenario.motion === "no-preference") {
+      await expect(runningTitle).toHaveCSS("animation-direction", scenario.dir === "rtl" ? "reverse" : "normal")
+      await expect(runningTitle).toHaveCSS("animation-iteration-count", "1")
+    }
     await expect(panel).toHaveAttribute("id", (await trigger.getAttribute("aria-controls"))!)
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
     await expect(detail).toHaveCount(0)

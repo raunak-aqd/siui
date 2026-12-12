@@ -1,0 +1,36 @@
+.list[data-reordering]::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--drop-top);
+  block-size: var(--drop-height);
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  background-color: var(--accent);
+  pointer-events: none;
+  content: "";
+}
+
+.list[data-reordering] > li {
+  translate: 0 var(--row-shift);
+}
+
+.list > li[data-dragged] {
+  z-index: 2;
+  box-shadow: var(--siui-shadow-popover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .list[data-reordering] > li:not([data-dragged]) {
+    transition: translate var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+
+  /* The lifted row follows the pointer without lag, so only the lift itself transitions.
+     The drop settles back to scale 1 and drops the shadow in the WAAPI settle. */
+  .list > li[data-dragged] {
+    scale: 1.02;
+    transition:
+      scale var(--siui-duration-fast) var(--siui-ease-out),
+      box-shadow var(--siui-duration-fast) var(--siui-ease-out);
+    will-change: transform;
+  }
+}

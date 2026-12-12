@@ -1,6 +1,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .arrival {
-    animation: message-arrival var(--siui-duration-normal) var(--siui-ease-in-out);
+    animation: message-arrival var(--siui-duration-normal) var(--siui-ease-out);
   }
 }
 

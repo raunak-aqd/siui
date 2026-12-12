@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 import { Check, CircleCheck, Clock3, Download, Ellipsis, Pin, PinOff } from "@/lib/icons"
 
+import { IconTransition } from "@/components/motion/icon-transition"
 import { Button } from "@/components/ui/button"
 import {
   ContextMenu,
@@ -37,7 +38,6 @@ export default function DropdownMenuSpecimen() {
   const [reviewed, setReviewed] = useState(false)
   const [feedback, setFeedback] = useState("")
   const PinIcon = pinned ? PinOff : Pin
-  const ReviewIcon = reviewed ? CircleCheck : Clock3
 
   return (
     <div className="mx-auto max-w-xl rounded-xl border border-border bg-background text-start text-foreground">
@@ -51,7 +51,11 @@ export default function DropdownMenuSpecimen() {
           </h3>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground">
-              <ReviewIcon size={16} weight="duotone" aria-hidden="true" />
+              <IconTransition
+                active={reviewed}
+                inactiveIcon={<Clock3 weight="duotone" />}
+                activeIcon={<CircleCheck weight="duotone" />}
+              />
               {reviewed ? "Reviewed" : "In review"}
             </span>
             {pinned && (

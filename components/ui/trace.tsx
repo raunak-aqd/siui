@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import "@/components/motion/shimmer-text.css"
 import {
   Collapsible,
   CollapsibleContent,
@@ -33,7 +34,7 @@ function TraceLine({
       data-slot="trace-line"
       data-status={status}
       className={cn(
-        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground motion-safe:transition-colors motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive motion-safe:data-[status=running]:*:data-[slot=trace-title]:shimmer",
+        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground motion-safe:transition-colors motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui in-[a,button]:cursor-pointer [@media(hover:hover)]:in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:[@media(hover:hover)]:in-[a:hover,button:hover]:text-destructive",
         className
       )}
       {...props}
@@ -59,7 +60,7 @@ function TraceTitle({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="trace-title"
-      className={cn("min-w-0 truncate forced-colors:shimmer-none", className)}
+      className={cn("min-w-0 truncate", className)}
       {...props}
     />
   )

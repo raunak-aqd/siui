@@ -77,7 +77,7 @@ test("keyboard moves across menus, navigates the submenu, downloads an excerpt a
   await expect(release).toBeDisabled()
   await expect(release).toHaveAccessibleDescription("Counterparty confirmation pending")
   const anchor = (await doc.boundingBox())!
-  await expect(documentMenu).toHaveCSS("transition-duration", "0.24s")
+  await expect(documentMenu).toHaveCSS("transition-duration", "0.18s")
   const popup = await settledBox(documentMenu)
   expect(Math.abs(popup.x - anchor.x)).toBeLessThan(1)
   expect(Math.abs(popup.y - anchor.y - anchor.height - 4)).toBeLessThan(1)

@@ -1,5 +1,4 @@
 /* All copies size the same grid cell, including when a message wraps. */
-.message,
 .rowState {
   grid-area: 1 / 1;
   display: flex;
@@ -9,12 +8,10 @@
   transition-property: none;
 }
 
-.message[data-current="true"],
 .rowState[data-current="true"] {
   opacity: 1;
 }
 
-.message[data-current="false"],
 .rowState[data-current="false"] {
   pointer-events: none;
 }
@@ -26,20 +23,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .message {
-    transition:
-      opacity var(--siui-duration-normal) var(--siui-ease-in-out),
-      translate var(--siui-duration-normal) var(--siui-ease-in-out);
-  }
-
-  .message[data-current="false"] {
-    translate: 0 -2px;
-  }
-
-  .message[data-current="true"] {
-    translate: 0 0;
-  }
-
   .rowState {
     transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out);
   }

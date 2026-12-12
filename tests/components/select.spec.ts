@@ -165,7 +165,7 @@ for (const { width, dir, mode, reducedMotion } of [
     } else {
       await expect(feedback).not.toHaveCSS("animation-name", "none")
       await expect(feedback).toHaveCSS("animation-duration", "0.22s")
-      await expect(feedback).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+      await expect(feedback).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
       await feedback.evaluate(async (node) => {
         await Promise.all(node.getAnimations().map((animation) => animation.finished))
       })

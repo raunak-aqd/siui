@@ -72,9 +72,9 @@ const receipts = {
 export default function QuestionnaireSpecimen() {
   const titleId = useId();
   const inputId = useId();
-  const [visitedItem, setVisitedItem] = useState<string | null>(null);
+  const [activeItem, setActiveItem] = useState<string>(questions[0].name);
   const [receipt, setReceipt] = useState<keyof typeof receipts | null>(null);
-  const activeItem = visitedItem ?? questions[0].name;
+  const activeIndex = questions.findIndex((question) => question.name === activeItem);
 
   function saveIntake(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -105,7 +105,7 @@ export default function QuestionnaireSpecimen() {
         item={activeItem}
         items={questions}
         shortcuts="numbers"
-        onItemChange={setVisitedItem}
+        onItemChange={setActiveItem}
         onChange={() => setReceipt(null)}
         onSubmit={saveIntake}
       >
@@ -116,25 +116,24 @@ export default function QuestionnaireSpecimen() {
               <span dir="auto" className="self-start">{typeof children === "string" && children}</span>
               <span aria-hidden="true" className="flex gap-1.5">
                 {Array.from({ length: total }, (_, index) => (
-                  <span
-                    className={styles.segment}
-                    data-reached={index < current}
-                    key={index}
-                  />
+                  <span className={styles.segment} data-reached={index < current} key={index}>
+                    <span className={styles.segmentFill} />
+                  </span>
                 ))}
               </span>
             </div>
           )}
         />
 
-        <div className={styles.steps} data-navigated={visitedItem !== null}>
-          {questions.map((question) => (
+        <div className={styles.steps}>
+          {questions.map((question, index) => (
             <QuestionnaireItem
               key={question.name}
               name={question.name}
               multiple={"multiple" in question && question.multiple}
               required={question.required}
               aria-hidden={question.name !== activeItem || undefined}
+              data-before={index < activeIndex || undefined}
             >
               <QuestionnaireTitle className="w-full text-lg font-semibold">
                 <bdi>{question.prompt}</bdi>

@@ -61,7 +61,8 @@ test("keeps the draft on Escape and safe activation, then publishes completion o
   await page.mouse.click(5, 5)
   await expect(dialog).toBeVisible()
   await page.keyboard.press("Escape")
-  await expect(scrim).toHaveCSS("animation-duration", "0.2s")
+  await expect(scrim).toHaveCSS("animation-duration", "0.18s")
+  await expect(scrim).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await expect(trigger).toBeFocused()
   await expect(preview.getByText(note)).toBeVisible()
 
@@ -83,7 +84,7 @@ test("keeps the draft on Escape and safe activation, then publishes completion o
   await expect(status).toHaveText("Draft note removed.")
   await expect(feedbackIcon).toHaveCSS("animation-name", "enter")
   await expect(feedbackIcon).toHaveCSS("animation-duration", "0.22s")
-  await expect(feedbackIcon).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+  await expect(feedbackIcon).toHaveCSS("animation-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   await page.keyboard.press("Tab")
   await expect(reset).toBeFocused()
   await page.keyboard.press("Enter")

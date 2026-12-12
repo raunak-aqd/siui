@@ -6,6 +6,8 @@ import path from "node:path";
 
 import { catalog, catalogGroups, componentHref } from "../../lib/catalog";
 
+const hoverMotion = "motion-safe:transition-[background-color,color] motion-safe:duration-(--siui-duration-slow) motion-safe:ease-siui-in-out";
+
 export const metadata: Metadata = {
   title: "Components",
   description: "Browse live components, interaction guidance, and upstream source files.",
@@ -53,7 +55,7 @@ export default async function ComponentsPage() {
                 .map(({ slug, name, summary }) => (
                   <li className="min-w-0 border-b border-border" key={slug}>
                     <Link
-                      className="group grid h-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-md px-3 py-4 hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className={`group grid h-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-md px-3 py-4 hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${hoverMotion}`}
                       href={componentHref(slug)}
                     >
                       <span>
@@ -64,7 +66,7 @@ export default async function ComponentsPage() {
                       </span>
                       <ArrowRight
                         aria-hidden="true"
-                        className="mt-1 size-4 text-muted-foreground group-hover:text-accent-foreground motion-safe:transition-colors rtl:rotate-180"
+                        className="mt-1 size-4 text-muted-foreground group-hover:text-accent-foreground motion-safe:transition-[color] motion-safe:duration-(--siui-duration-slow) motion-safe:ease-siui-in-out rtl:rotate-180"
                       />
                     </Link>
                   </li>
@@ -82,14 +84,14 @@ export default async function ComponentsPage() {
               Upstream source only
             </h2>
             <details className="min-w-0 rounded-lg border border-border">
-              <summary className="cursor-pointer rounded-lg px-4 py-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <summary className={`cursor-pointer rounded-lg px-4 py-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${hoverMotion}`}>
                 Browse {upstream.length} primitives on GitHub
               </summary>
               <ul className="grid grid-cols-2 gap-x-4 border-t border-border p-2 lg:grid-cols-3">
                 {upstream.map((file) => (
                   <li className="min-w-0" key={file}>
                     <a
-                      className="block rounded-md px-2 py-2 font-mono text-sm wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className={`block rounded-md px-2 py-2 font-mono text-sm wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${hoverMotion}`}
                       href={`https://github.com/raunak-aqd/siui/blob/main/components/ui/${encodeURIComponent(file)}`}
                     >
                       <bdi dir="ltr">{file.slice(0, -4)}</bdi>

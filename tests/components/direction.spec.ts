@@ -115,7 +115,7 @@ for (const narrow of [false, true]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     } else {
       await expect(copy).toHaveCSS("transition-duration", "0.22s")
-      await expect(copy).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+      await expect(copy).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
       await expect(copy).toHaveCSS("opacity", "1")
     }
     await expectStable()

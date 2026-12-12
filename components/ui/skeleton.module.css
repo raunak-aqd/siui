@@ -29,6 +29,45 @@
     }
   }
 
+  /* SkeletonReveal keeps the arriving content in flow and lays the outgoing
+     placeholder over the same box, so the crossfade never changes layout. */
+  .reveal {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .exit {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .exit {
+      animation: reveal-exit var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) forwards;
+    }
+
+    .enter {
+      animation: reveal-enter var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+    }
+
+    /* Content the user has already reached settles at once. */
+    .enter:focus-within {
+      animation: none;
+    }
+  }
+
+  /* If the preference changes mid-reveal, hide the placeholder and still end
+     the animation so it unmounts. */
+  @media (prefers-reduced-motion: reduce) {
+    .exit {
+      opacity: 0;
+      animation: reveal-exit 1ms forwards;
+    }
+  }
+
   @media (forced-colors: active) {
     .skeleton {
       forced-color-adjust: none;
@@ -40,4 +79,12 @@
 @keyframes sweep {
   from { background-position: var(--skeleton-start) 0; }
   55%, to { background-position: var(--skeleton-end) 0; }
+}
+
+@keyframes reveal-exit {
+  to { opacity: 0; filter: blur(2px); }
+}
+
+@keyframes reveal-enter {
+  from { opacity: 0; filter: blur(2px); }
 }

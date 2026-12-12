@@ -42,7 +42,7 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-animated] .page[data-current="true"] .rowContent,
   [data-animated] > .currentCount {
-    animation: pagination-enter var(--siui-duration-normal) var(--siui-ease) backwards;
+    animation: pagination-enter var(--siui-duration-normal) var(--siui-ease-out) backwards;
   }
 
   .page li:nth-child(2) .rowContent { animation-delay: 20ms; }

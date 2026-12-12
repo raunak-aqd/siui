@@ -75,8 +75,12 @@ for (const darkRtl of [false, true]) {
     await input.press("Shift+Tab")
     const exiting = page.locator('[data-slot="combobox-content"][data-ending-style]')
     await exiting.evaluate((popup) => {
-      // Keep the exit frame in the DOM for the full axe scan.
-      popup.getAnimations().forEach((animation) => animation.pause())
+      // Keep the first exit frame in the DOM for the full axe scan. The
+      // ease-out exit front-loads its fade, so pin it before it moves.
+      popup.getAnimations().forEach((animation) => {
+        animation.pause()
+        animation.currentTime = 0
+      })
     })
     expect((await scanPage()).violations).toEqual([])
     await expect(previousLink).toBeFocused()
@@ -101,7 +105,16 @@ for (const width of [320, 375]) {
     if (reduced) {
       await expect(popup).toHaveCSS("translate", "none")
     } else {
-      await expect(popup).toHaveCSS("transition-duration", "0.24s")
+      await expect(popup).toHaveCSS("transition-duration", "0.18s")
+      await expect(popup).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
+      await expect(popup).toHaveCSS("will-change", "transform, opacity")
+      // In RTL the start-aligned popup grows from its inline-start (right) edge at the field.
+      const [originX, originY] = await popup.evaluate((node) =>
+        [getComputedStyle(node).transformOrigin.split(" ").map(Number.parseFloat), (node as HTMLElement).offsetWidth]
+          .flat())
+        .then(([x, y, width]) => [x - width, y])
+      expect(Math.abs(originX)).toBeLessThan(1)
+      expect(originY).toBeLessThanOrEqual(0)
     }
     await expect(popup).toHaveCSS("opacity", "1")
     const anchor = (await field.boundingBox())!
@@ -114,7 +127,7 @@ for (const width of [320, 375]) {
     await input.press("Escape")
     await expect(input).toHaveAttribute("aria-expanded", "false")
     await expect(input).toBeFocused()
-    if (!reduced) await expect(popup).toHaveCSS("transition-duration", "0.2s")
+    if (!reduced) await expect(popup).toHaveCSS("transition-duration", "0.14s")
     await expect(popup).toHaveCount(0)
   })
 }

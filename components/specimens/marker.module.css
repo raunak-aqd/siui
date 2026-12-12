@@ -8,9 +8,11 @@
   font-weight: 500;
 }
 
-.citation:hover {
-  background: var(--accent);
-  color: var(--accent-foreground);
+@media (hover: hover) {
+  .citation:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
 }
 
 .citation:active {
@@ -24,8 +26,10 @@
   color: var(--primary-foreground);
 }
 
-.citation[aria-pressed="true"]:hover {
-  background: var(--siui-action-hover);
+@media (hover: hover) {
+  .citation[aria-pressed="true"]:hover {
+    background: var(--siui-action-hover);
+  }
 }
 
 .citation[aria-pressed="true"]:active {
@@ -57,13 +61,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .check {
-    transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+    transition: opacity var(--siui-duration-normal) var(--siui-ease-out);
   }
 
   .passage[aria-hidden="false"] {
     transition:
-      opacity var(--siui-duration-normal) var(--siui-ease),
-      translate var(--siui-duration-normal) var(--siui-ease);
+      opacity var(--siui-duration-normal) var(--siui-ease-out),
+      translate var(--siui-duration-normal) var(--siui-ease-out);
   }
 
   .passage[aria-hidden="true"] {

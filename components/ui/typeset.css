@@ -121,16 +121,21 @@
 
       @media (prefers-reduced-motion: no-preference) {
         transition:
-          background-color var(--siui-duration-normal) var(--siui-ease),
-          text-decoration-color var(--siui-duration-normal) var(--siui-ease);
+          background-color var(--siui-duration-normal) var(--siui-ease-out),
+          text-decoration-color var(--siui-duration-normal) var(--siui-ease-out);
       }
 
       @media (prefers-reduced-motion: reduce) {
         transition-property: none;
       }
     }
-    &:where(a[href]:hover, a[href]:focus-visible) {
+    &:where(a[href]:focus-visible) {
       text-decoration-color: currentColor;
+    }
+    @media (hover: hover) {
+      &:where(a[href]:hover) {
+        text-decoration-color: currentColor;
+      }
     }
     &:where(a[href]:active) {
       background-color: var(--accent);

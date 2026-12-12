@@ -9,8 +9,10 @@ button:not(:disabled, [data-slot="button"][data-variant="default"]:is([aria-disa
 summary { cursor: pointer; }
 
 /* Keep primary text readable on hover. */
-:where([data-slot="bubble"][data-variant="default"] > :is(a, button)[data-slot="bubble-content"]:hover) {
-  background-color: var(--primary-hover);
+@media (hover: hover) {
+  :where([data-slot="bubble"][data-variant="default"] > :is(a, button)[data-slot="bubble-content"]:hover) {
+    background-color: var(--primary-hover);
+  }
 }
 
 @layer utilities {
@@ -33,7 +35,7 @@ summary { cursor: pointer; }
   background-color: var(--accent);
   color: var(--accent-foreground);
 }
-:where(a[data-slot="badge"][data-variant="default"]:hover) { background-color: var(--muted); }
+@media (hover: hover) { :where(a[data-slot="badge"][data-variant="default"]:hover) { background-color: var(--muted); } }
 
 [data-slot="code-block-line"][data-variant="highlighted"] { border-inline-start: 2px solid var(--foreground); }
 
@@ -54,7 +56,7 @@ summary { cursor: pointer; }
 .siui-brand strong, .siui-brand small { display: block; }
 .siui-brand strong { font: 700 1.24rem/1 var(--siui-font-display); letter-spacing: -.035em; }
 .siui-brand small { color: var(--muted-foreground); font-size: .66rem; margin-block-start: 4px; white-space: nowrap; }
-.siui-search-trigger { width: 100%; justify-content: start; gap: 8px; background: var(--card); border-color: var(--input); min-height: 35px; color: var(--muted-foreground); }
+.siui-search-trigger { width: 100%; justify-content: start; gap: 8px; background: var(--card); border-color: var(--siui-field-border); min-height: 35px; color: var(--muted-foreground); }
 .siui-search-trigger span { flex: 1; text-align: start; }
 .siui-search-trigger kbd, .siui-search-keys kbd {
   font: .65rem/1.2 var(--siui-font-mono); white-space: nowrap;
@@ -97,8 +99,10 @@ summary { cursor: pointer; }
 .siui-breadcrumbs { gap: 9px; font-size: .75rem; color: var(--muted-foreground); min-width: 0; }
 .siui-breadcrumbs svg { width: 12px; height: 12px; flex: none; }
 .siui-breadcrumbs [aria-current] { min-width: 0; overflow-wrap: anywhere; color: var(--foreground); font-weight: 600; }
-.siui-breadcrumbs a:hover { text-decoration: underline; }
+@media (hover: hover) { .siui-breadcrumbs a:hover { text-decoration: underline; } }
 .siui-toolbar { gap: 3px; flex: none; }
+/* The header controls sit 3px apart, so keep their hit areas on the visible box. */
+.siui-toolbar > [data-slot="button"]::after { display: none; }
 .siui-toolbar button { min-height: 34px; }
 .siui-toolbar .siui-direction { gap: 6px; font: .68rem var(--siui-font-mono); }
 .siui-toolbar .siui-direction svg { width: 14px; }
@@ -230,7 +234,7 @@ summary { cursor: pointer; }
 .siui-library-column ul { border-block-start: 1px solid var(--border); }
 .siui-library-column li + li { border-block-start: 1px solid var(--border); }
 .siui-library-column li a { display: flex; justify-content: space-between; align-items: center; padding: 8px 3px; font-size: .8rem; }
-.siui-library-column li a:hover { color: var(--accent-foreground); text-decoration: underline; }
+@media (hover: hover) { .siui-library-column li a:hover { color: var(--accent-foreground); text-decoration: underline; } }
 .siui-library-column li svg { color: var(--muted-foreground); }
 
 @media (max-width: 1040px) {
@@ -263,7 +267,7 @@ h2 + .siui-panel-note { margin-block-start: 0; }
   padding-block-start: 18px; margin-block-start: 24px; border-block-start: 1px solid var(--border);
 }
 .siui-pagination a { display: flex; align-items: center; gap: 7px; font-size: .83rem; color: var(--accent-foreground); }
-.siui-pagination a:hover { text-decoration: underline; }
+@media (hover: hover) { .siui-pagination a:hover { text-decoration: underline; } }
 .siui-pagination a:last-child:not(:has(svg:first-child)) { grid-column: 2; text-align: end; justify-self: end; }
 .siui-pagination a small { display: block; color: var(--muted-foreground); font-size: .67rem; }
 

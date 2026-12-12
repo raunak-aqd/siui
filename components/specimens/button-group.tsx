@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import { NumberRoll } from "@/components/motion/number-roll"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/components/ui/button-group"
 import {
@@ -87,7 +88,7 @@ export default function ButtonGroupSpecimen() {
             <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
           </Button>
           <ButtonGroupText className="border-input font-mono text-xs tabular-nums">
-            <bdi>{index + 1} of {documents.length}</bdi>
+            <bdi><NumberRoll value={index + 1} maxValue={documents.length} /> of {documents.length}</bdi>
           </ButtonGroupText>
           <Button
             type="button"

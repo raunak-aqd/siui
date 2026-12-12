@@ -42,8 +42,14 @@ test("pointer intent opens an anchored preview and keeps neighboring controls st
     const { opacity, translate } = getComputedStyle(element)
     return Number(opacity) > 0 && Number(opacity) < 1 && Number.parseFloat(translate.split(" ")[1]) < 0
   }, cardSelector)
-  await expect(popup).toHaveCSS("transition-duration", "0.24s")
-  await expect(popup).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.75, 0.25, 1)")
+  await expect(popup).toHaveCSS("transition-duration", "0.18s")
+  await expect(popup).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
+  await expect(popup).toHaveCSS("will-change", "transform, opacity")
+  // Grow from the trigger: the surface scales around Radix's transform origin.
+  expect(await popup.evaluate((node) => {
+    const style = getComputedStyle(node)
+    return [style.transformOrigin, style.getPropertyValue("--radix-hover-card-content-transform-origin").trim()]
+  })).toEqual([expect.stringMatching(/^\d/), expect.stringMatching(/\S/)])
   await expect(popup.getByText("Cross-border transfers and subprocessor terms")).toBeVisible()
   expect(await layout(page)).toEqual(before)
 

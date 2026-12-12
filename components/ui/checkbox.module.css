@@ -9,15 +9,18 @@
   opacity: 1;
 }
 
-/* Draw the original filled glyph along its centerline, then settle it in place. */
+/* Draw the original filled glyph along its centerline, then settle it in place.
+   The whole check finishes within the 220ms control tier (plus a 48ms lead-in).
+   The settle overshoots slightly on the spring token; the draw is on-screen
+   progress, so it uses ease-in-out; fades use ease-out. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .check {
     translate: 0 1.25px;
     rotate: 14deg;
     transition:
-      opacity var(--siui-duration-normal) var(--siui-ease),
-      rotate var(--siui-duration-slow) var(--siui-ease),
-      translate var(--siui-duration-slow) cubic-bezier(0.34, 1.35, 0.64, 1);
+      opacity var(--siui-duration-normal) var(--siui-ease-out),
+      rotate var(--siui-duration-normal) var(--siui-ease-out),
+      translate var(--siui-duration-normal) var(--siui-ease-spring);
   }
 
   .check > path {
@@ -27,16 +30,11 @@
   .draw {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset var(--siui-duration-slow) cubic-bezier(0.35, 0, 0.22, 1);
+    transition: stroke-dashoffset var(--siui-duration-normal) var(--siui-ease-in-out);
   }
 
   .mixed {
-    transition: opacity var(--siui-duration-fast) var(--siui-ease);
-  }
-
-  /* Fade the dash early in the draw so it is faint by the time the check reaches its elbow. */
-  .indicator[data-state="checked"] .mixed {
-    transition-timing-function: cubic-bezier(0.12, 0.8, 0.22, 1);
+    transition: opacity var(--siui-duration-fast) var(--siui-ease-out);
   }
 
   .indicator[data-state="checked"] .check {

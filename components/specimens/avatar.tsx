@@ -15,6 +15,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Check, User } from "@/lib/icons";
 
+import textSwap from "@/components/motion/text-state-swap.module.css";
+import styles from "./avatar.module.css";
+
 // A PNG signature without image data. The browser rejects it, like an expired photo URL.
 const FAILED_PHOTO = "data:image/png;base64,iVBORw0KGgo=";
 
@@ -97,16 +100,33 @@ function photoFor(person: Pick<Person, "photo">, outage: boolean) {
   return outage ? FAILED_PHOTO : person.photo;
 }
 
-/** Overlays every expected copy in one grid cell so the tallest wrapped copy sets the size. */
-function Reserve({ copies, children, className }: { copies: ReactNode[]; children: ReactNode; className?: string }) {
+/** All copies reserve the same slot, and only the current copy is accessible. */
+function OwnerTextSwap({
+  copies,
+  current,
+  outgoing,
+  className,
+  decorative,
+}: {
+  copies: { id: string; content: ReactNode }[];
+  current: string;
+  outgoing: string | null;
+  className: string;
+  decorative?: boolean;
+}) {
   return (
-    <span className={`grid min-w-0 ${className ?? ""}`}>
-      {copies.map((copy, index) => (
-        <span key={index} aria-hidden="true" className="invisible col-start-1 row-start-1">
-          {copy}
+    <span className={`grid min-w-0 ${className}`} aria-hidden={decorative || undefined} data-owner-text-swap="">
+      {copies.map(({ id, content }) => (
+        <span
+          key={id}
+          className={`${textSwap.copy} min-w-0`}
+          data-current={id === current}
+          data-outgoing={id === outgoing ? "" : undefined}
+          aria-hidden={id !== current || undefined}
+        >
+          {content}
         </span>
       ))}
-      <span className="col-start-1 row-start-1 min-w-0">{children}</span>
     </span>
   );
 }
@@ -123,12 +143,17 @@ const messages = {
 
 export default function AvatarSpecimen() {
   const id = useId();
-  const [ownerId, setOwnerId] = useState<PersonId>("priya");
+  const [{ ownerId, previousOwnerId }, setOwner] = useState<{ ownerId: PersonId; previousOwnerId: PersonId | null }>({
+    ownerId: "priya",
+    previousOwnerId: null,
+  });
   const [outage, setOutage] = useState(false);
-  const [announcement, setAnnouncement] = useState({ text: "", key: 0 });
+  const [announcement, setAnnouncement] = useState<{ text: string; previous: string | null }>({ text: "", previous: null });
   const owner: Person = people[ownerId];
 
-  const announce = (text: string) => setAnnouncement((previous) => ({ text, key: previous.key + 1 }));
+  const announce = (text: string) => setAnnouncement((current) =>
+    text === current.text ? current : { text, previous: current.text },
+  );
 
   const matterHeading = `${id}-matter`;
   const reassignHeading = `${id}-reassign`;
@@ -161,37 +186,36 @@ export default function AvatarSpecimen() {
                   </AvatarBadge>
                 )}
               </Avatar>
-              <Reserve
+              <OwnerTextSwap
                 className="flex-1"
-                copies={candidates.map((person) => (
-                  <>
-                    <span className="block font-medium leading-snug">
-                      <PersonName person={person} />
-                    </span>
-                    <span className="block text-sm leading-snug text-muted-foreground">{person.role}</span>
-                    <span className="block text-sm leading-snug text-muted-foreground">{person.availability}</span>
-                  </>
-                ))}
-              >
-                <span className="block font-medium leading-snug">
-                  <PersonName person={owner} />
-                </span>
-                <span className="block text-sm leading-snug text-muted-foreground">{owner.role}</span>
-                <span className="block text-sm leading-snug text-muted-foreground">{owner.availability}</span>
-              </Reserve>
+                current={ownerId}
+                outgoing={previousOwnerId}
+                copies={candidates.map((person) => ({
+                  id: person.id,
+                  content: (
+                    <>
+                      <span className="block font-medium leading-snug"><PersonName person={person} /></span>
+                      <span className="block text-sm leading-snug text-muted-foreground">{person.role}</span>
+                      <span className="block text-sm leading-snug text-muted-foreground">{person.availability}</span>
+                    </>
+                  ),
+                }))}
+              />
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-xs font-medium text-muted-foreground">Matter team</dt>
+            <dt id="matter-team" className="text-xs font-medium text-muted-foreground">Matter team</dt>
             <dd className="mt-2 flex flex-wrap items-center gap-3">
-              <AvatarGroup role="group" aria-label="Matter team" className="max-w-full flex-wrap gap-y-2">
+              <AvatarGroup role="group" aria-labelledby="matter-team" className={`${styles.team} max-w-full flex-wrap gap-y-2`}>
                 {candidates.map((person) => (
-                  <Avatar key={person.id} role="img" aria-label={person.name} lang={person.lang}>
-                    <AvatarImage src={photoFor(person, outage)} alt="" />
-                    <AvatarFallback>{person.initials}</AvatarFallback>
+                  <Avatar key={person.id} role="img" aria-label={person.name} lang={person.lang} className={`${styles.member} bg-transparent after:hidden`}>
+                    <span aria-hidden="true" className={`${styles.portrait} pointer-events-none relative flex size-full rounded-full bg-muted ring-2 ring-[color:var(--siui-avatar-ring,var(--background))] after:absolute after:inset-0 after:rounded-full after:border after:border-border`}>
+                      <AvatarImage src={photoFor(person, outage)} alt="" />
+                      <AvatarFallback>{person.initials}</AvatarFallback>
+                    </span>
                   </Avatar>
                 ))}
-                <AvatarGroupCount role="img" aria-label={`${extendedTeam.length} more team members`}>
+                <AvatarGroupCount role="img" aria-label={`${extendedTeam.length} more team members`} className="z-10">
                   <span dir="ltr">+{extendedTeam.length}</span>
                 </AvatarGroupCount>
               </AvatarGroup>
@@ -212,9 +236,9 @@ export default function AvatarSpecimen() {
           aria-labelledby={reassignHeading}
           value={ownerId}
           onValueChange={(value) => {
-            const next = people[value as PersonId];
-            setOwnerId(next.id as PersonId);
-            announce(messages.owner(next));
+            const next = value as PersonId;
+            setOwner((current) => current.ownerId === next ? current : { ownerId: next, previousOwnerId: current.ownerId });
+            announce(messages.owner(people[next]));
           }}
           className="mt-3 grid-cols-1 sm:grid-cols-2"
         >
@@ -269,22 +293,22 @@ export default function AvatarSpecimen() {
           />
         </div>
 
-        <Reserve
+        <span role="status" aria-atomic="true" className="sr-only">{announcement.text}</span>
+        <OwnerTextSwap
           className="mt-3 text-sm leading-snug"
-          copies={[messages.outage, messages.restored, ...candidates.map(messages.owner)]}
-        >
-          <span role="status" aria-atomic="true" className="block h-full">
-            {announcement.text && (
-              <span
-                key={announcement.key}
-                className="flex gap-2 text-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui"
-              >
+          current={announcement.text}
+          outgoing={announcement.previous}
+          decorative
+          copies={[messages.outage, messages.restored, ...candidates.map(messages.owner)].map((message) => ({
+            id: message,
+            content: (
+              <span className="flex gap-2 text-foreground">
                 <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>{announcement.text}</span>
+                <span><bdi>{message}</bdi></span>
               </span>
-            )}
-          </span>
-        </Reserve>
+            ),
+          }))}
+        />
       </section>
 
       <section
@@ -317,9 +341,12 @@ export default function AvatarSpecimen() {
                       <AvatarFallback>{matter.owner.initials}</AvatarFallback>
                     </Avatar>
                     {matter.current ? (
-                      <Reserve copies={candidates.map((person) => <PersonName key={person.id} person={person} />)} className="text-sm leading-snug">
-                        <PersonName person={matter.owner} />
-                      </Reserve>
+                      <OwnerTextSwap
+                        current={ownerId}
+                        outgoing={previousOwnerId}
+                        copies={candidates.map((person) => ({ id: person.id, content: <PersonName person={person} /> }))}
+                        className="text-sm leading-snug"
+                      />
                     ) : (
                       <span className="min-w-0 text-sm leading-snug">
                         <PersonName person={matter.owner} />
