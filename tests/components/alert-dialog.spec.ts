@@ -20,15 +20,19 @@ function controls(page: Page) {
   }
 }
 
+async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(results.violations).toEqual([])
+}
+
 async function checkOpenAccessibility(page: Page) {
   const { dialog } = controls(page)
   await expect(dialog).toHaveAccessibleDescription(
     "The lease renewal note will be permanently removed. This action cannot be undone.",
   )
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze()
-  expect(results.violations).toEqual([])
+  await expectNoAxeViolations(page)
   await expect(dialog).toBeVisible()
 }
 
@@ -76,6 +80,48 @@ test("keeps the draft on Escape and safe activation, then removes and announces 
   await page.keyboard.press("Enter")
   await expect(preview.getByText(note)).toBeVisible()
   await expect(status).toHaveText("Sample draft restored.")
+})
+
+test("isolates hidden background focus until the retained exit completes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto(route)
+  const { trigger, keep, scrim } = controls(page)
+  const background = page.locator('[data-slot="sidebar-wrapper"]')
+  const panel = page.locator('[data-slot="alert-dialog-content"]')
+  const opener = await trigger.elementHandle()
+  await page.addStyleTag({ content: `
+    [data-state="closed"]:is([data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"]) {
+      animation-play-state: paused;
+    }
+  ` })
+
+  await trigger.press("Enter")
+  await expect(keep).toBeFocused()
+  await expect(background).toHaveAttribute("aria-hidden", "true")
+  await expect(background).toHaveAttribute("inert", "")
+  await expect(scrim).not.toHaveAttribute("inert")
+
+  await page.keyboard.press("Escape")
+  await expect(panel).toHaveAttribute("data-state", "closed")
+  await expect(panel).toHaveAttribute("inert", "")
+  await expect(panel).toHaveCSS("animation-play-state", "paused")
+  await expect(background).toHaveAttribute("aria-hidden", "true")
+  await expect(background).toHaveAttribute("inert", "")
+  expect(await opener.evaluate((node) => {
+    node.focus()
+    return document.activeElement === node
+  })).toBe(false)
+  await expectNoAxeViolations(page)
+
+  for (const layer of [scrim, panel]) {
+    await layer.evaluate((node) => {
+      for (const animation of node.getAnimations()) animation.finish()
+    })
+    await expect(layer).toHaveCount(0)
+  }
+  await expect(background).not.toHaveAttribute("aria-hidden")
+  await expect(background).not.toHaveAttribute("inert")
+  await expect(trigger).toBeFocused()
 })
 
 for (const width of [320, 375]) {

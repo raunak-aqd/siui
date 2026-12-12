@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import styles from "./alert-dialog.module.css"
 
 function AlertDialog({
@@ -36,6 +37,7 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
+      data-overlay-backdrop=""
       className={cn(
         "fixed inset-0 z-50 bg-foreground/20 dark:bg-background/60 supports-backdrop-filter:backdrop-blur-xs",
         styles.overlay,
@@ -48,17 +50,21 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
+  ref,
   size = "default",
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
+  const contentRef = useInertOverlayBackground(ref)
+
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         data-size={size}
+        ref={contentRef}
         className={cn(
           "group/alert-dialog-content fixed inset-x-0 top-1/2 z-50 mx-auto grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm",
           styles.content,
