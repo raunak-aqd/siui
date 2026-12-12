@@ -20,6 +20,10 @@ const jurisdictions = [
   { value: "united-states", label: "United States" },
 ]
 
+function JurisdictionConfirmation({ label }: { label: string }) {
+  return <>Intake jurisdiction set to <bdi className="font-semibold text-foreground">{label}</bdi>.</>
+}
+
 export default function SelectSpecimen() {
   const id = useId()
   const [value, setValue] = useState("")
@@ -37,15 +41,17 @@ export default function SelectSpecimen() {
         <h2 id={id} className="font-serif text-3xl leading-tight font-medium sm:text-4xl">
           Choose matter jurisdiction
         </h2>
-        <div className="mt-7 grid gap-2">
+        <div className="mt-7 grid grid-cols-1 gap-2">
           <Label id={`${id}-label`} htmlFor={`${id}-jurisdiction`}>Jurisdiction</Label>
           <Select value={value} onValueChange={setValue}>
             <SelectTrigger
               id={`${id}-jurisdiction`}
-              aria-describedby={`${id}-hint`}
-              className="min-h-11 w-full bg-background ps-3 pe-3 text-start motion-reduce:transition-none"
+              aria-describedby={selection ? `${id}-value ${id}-hint` : `${id}-hint`}
+              className="min-h-11 w-full min-w-0 bg-background ps-3 pe-3 text-start motion-reduce:transition-none *:data-[slot=select-value]:min-w-0"
             >
-              <SelectValue placeholder="Select a jurisdiction" />
+              <SelectValue id={`${id}-value`} placeholder={<span className="truncate">Select a jurisdiction</span>}>
+                {selection && <bdi className="truncate">{selection.label}</bdi>}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent
               aria-labelledby={`${id}-label`}
@@ -77,13 +83,23 @@ export default function SelectSpecimen() {
           </p>
         </div>
       </div>
-      <p role="status" className="border-border bg-muted/50 px-5 py-4 text-sm [border-block-start-width:1px] sm:px-8">
-        {selection ? (
-          <>Intake jurisdiction set to <bdi className="font-semibold text-foreground">{selection.label}</bdi>.</>
-        ) : (
-          "Awaiting jurisdiction"
-        )}
-      </p>
+      <div className="grid grid-cols-1 border-border bg-muted/50 px-5 py-4 text-sm wrap-anywhere [border-block-start-width:1px] sm:px-8">
+        {/* Size the row to the tallest wrapped confirmation at the current width. */}
+        {jurisdictions.map(({ value, label, disabled }) => !disabled && (
+          <p key={value} aria-hidden="true" className="invisible col-start-1 row-start-1">
+            <JurisdictionConfirmation label={label} />
+          </p>
+        ))}
+        <p role="status" aria-atomic="true" className="col-start-1 row-start-1">
+          {selection ? (
+            <span key={selection.value} className="block motion-safe:animate-in fade-in-80 duration-(--siui-duration-normal) ease-siui">
+              <JurisdictionConfirmation label={selection.label} />
+            </span>
+          ) : (
+            "Awaiting jurisdiction"
+          )}
+        </p>
+      </div>
     </section>
   )
 }

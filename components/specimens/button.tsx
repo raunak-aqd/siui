@@ -61,7 +61,7 @@ export default function ButtonSpecimen() {
               setReview(event.target.value)
               setPhase("idle")
             }}
-            className="min-h-24 resize-y bg-background leading-relaxed motion-reduce:transition-none"
+            className="field-sizing-fixed min-h-24 resize-y bg-background leading-relaxed motion-reduce:transition-none"
           />
           <div className="mt-2 flex items-center justify-between gap-3 border-border pt-4 [border-block-start-width:1px]">
             <p role="status" aria-atomic="true" className="min-w-0 flex-1 text-sm text-muted-foreground">

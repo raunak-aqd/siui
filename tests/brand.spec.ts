@@ -111,7 +111,7 @@ test("keeps the shared gold accent readable and status colors neutral in both mo
   await page.goto("/");
   const root = page.locator("html");
   const matter = page.getByRole("region", { name: "Interactive matter preview" });
-  const status = matter.getByRole("status");
+  const status = matter.getByRole("status").filter({ hasText: /^(In review|Reviewed)$/ });
   const neutralRoles = [
     "--card", "--popover", "--muted", "--sidebar", "--border", "--input",
     "--success", "--success-surface", "--warning", "--warning-surface",
@@ -138,6 +138,7 @@ test("keeps the shared gold accent readable and status colors neutral in both mo
     expect(contrast(roles["--primary"], roles["--primary-foreground"]), mode).toBeGreaterThanOrEqual(4.5);
     expect(contrast(roles["--foreground"], roles["--background"]), mode).toBeGreaterThanOrEqual(4.5);
     expect(contrast(roles["--accent"], roles["--accent-foreground"]), mode).toBeGreaterThanOrEqual(4.5);
+    expect(roles["--accent"], mode).not.toEqual(roles["--primary-foreground"]);
     for (const surface of ["--background", "--card", "--popover", "--accent"]) {
       expect(contrast(roles["--ring"], roles[surface]), `${mode} focus on ${surface}`).toBeGreaterThanOrEqual(3);
       expect(contrast(roles["--input"], roles[surface]), `${mode} border on ${surface}`).toBeGreaterThanOrEqual(3);
@@ -168,7 +169,7 @@ test("compares the switch tones at the same size with readable thumbs", async ({
   await page.goto("/components/switch");
   const comparison = page.getByRole("region", { name: "Switch tones" });
   const switches = comparison.getByRole("switch");
-  await expect(switches).toHaveCount(4);
+  await expect(switches).toHaveCount(3);
 
   for (const mode of ["light", "dark"] as const) {
     if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
@@ -176,16 +177,15 @@ test("compares the switch tones at the same size with readable thumbs", async ({
     const sizes = await switches.evaluateAll((controls) =>
       controls.map((control) => [control.clientWidth, control.clientHeight]),
     );
-    expect(sizes).toEqual(Array.from({ length: 4 }, () => sizes[0]));
+    expect(sizes).toEqual(Array.from({ length: 3 }, () => sizes[0]));
 
-    for (const tone of ["default", "blue", "ink", "gold"] as const) {
+    for (const tone of ["default", "blue", "ink"] as const) {
       const control = comparison.locator(`[role="switch"][data-tone="${tone}"]`);
       await expect(control).toBeChecked();
       const expectedTrack = {
         default: "rgb(23, 23, 23)",
         blue,
         ink: mode === "light" ? "rgb(23, 23, 23)" : "rgb(115, 115, 115)",
-        gold: logoGold,
       };
       await expect(control).toHaveCSS("background-color", expectedTrack[tone]);
       const track = await readColors(control, ["background-color"]);
@@ -201,7 +201,8 @@ test("shows the switch palette and gives the grouped field one visible focus out
   await expect(defaultSwitch).toHaveCSS("background-color", "rgb(23, 23, 23)");
   await expect(defaultSwitch.locator('[data-slot="switch-thumb"]')).toHaveCSS("background-color", logoGold);
   await expect(page.getByRole("switch", { name: "Opt-in blue" })).toHaveCSS("background-color", blue);
-  await expect(page.getByRole("switch", { name: "Opt-in logo gold" })).toHaveCSS("background-color", logoGold);
+  await expect(page.getByRole("switch", { name: "Opt-in ink" })).toHaveCSS("background-color", ink);
+  await expect(page.getByRole("switch")).toHaveCount(3);
 
   await page.goto("/design/focus");
   const standalone = page.getByRole("textbox", { name: "Matter reference" });

@@ -21,6 +21,16 @@ async function expectNoAxeViolations(page: Page) {
   expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([])
 }
 
+async function expectMatterTriggerIsolation(trigger: Locator, isolated: boolean) {
+  await expect.poll(() => trigger.evaluate((element, hidden) => Boolean(element.closest(
+    hidden ? '[inert][aria-hidden="true"]' : '[inert], [aria-hidden="true"]',
+  )), isolated)).toBe(isolated)
+}
+
+function matterSaveStatus(page: Page) {
+  return page.locator('[data-slot="matter-actions"]').getByRole("status")
+}
+
 async function freezeMotion(page: Page) {
   // Pause the CSS transitions as they start and the Presence keyframe from its first frame.
   await page.addStyleTag({ content: `@media (prefers-reduced-motion: no-preference) {
@@ -186,7 +196,8 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   const closing = await expectExit(panel)
   const backdropClosing = await expectExit(backdrop)
   await expect(panel).toHaveAttribute("inert", "")
-  await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
+  await expectMatterTriggerIsolation(trigger, true)
+  await expect(matterSaveStatus(page)).toHaveAttribute("aria-live", "polite")
   await expectNoAxeViolations(page)
   expect(await panel.evaluate((surface) => {
     const input = surface.querySelector("input")!
@@ -207,13 +218,17 @@ test("dialog scales about its center and fades with its backdrop in narrow RTL",
   await finish(panel)
   await finish(backdrop)
 
-  await page.keyboard.press("Escape")
+  await footer.getByRole("button", { name: "Save changes" }).press("Enter")
   await expectExit(panel)
+  await expectMatterTriggerIsolation(trigger, true)
+  const status = matterSaveStatus(page)
+  await expect(status).toHaveText("Matter details saved.")
+  expect(await status.evaluate((node) => node.closest("[inert]") === null)).toBe(true)
   await finish(panel)
   await finish(backdrop)
   await expect(panel).toHaveCount(0)
   await expect(backdrop).toHaveCount(0)
-  await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
+  await expectMatterTriggerIsolation(trigger, false)
   await expect(trigger).toBeFocused()
 })
 
@@ -456,11 +471,12 @@ test("clicking the modal Dialog backdrop still dismisses it and releases the bac
   const panel = page.locator("[data-matter-editor]")
   const backdrop = page.locator('[data-slot="dialog-overlay"]')
   await trigger.click()
-  await expect(page.locator(sidebar)).toHaveAttribute("inert", "")
+  await expectMatterTriggerIsolation(trigger, true)
+  await expect(matterSaveStatus(page)).toHaveAttribute("aria-live", "polite")
   await expect(backdrop).not.toHaveAttribute("inert")
   await backdrop.click({ position: { x: 20, y: 20 } })
   await expect(panel).toHaveCount(0)
-  await expect(page.locator(sidebar)).not.toHaveAttribute("inert")
+  await expectMatterTriggerIsolation(trigger, false)
   await expect(trigger).toBeFocused()
 })
 
