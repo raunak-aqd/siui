@@ -1,9 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Check, CircleCheck, Clock3, Download, Ellipsis, Pin, PinOff } from "@/lib/icons"
 
 import { Button } from "@/components/ui/button"
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuPortal,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +32,7 @@ import {
 const itemClass = "min-h-9 gap-2.5 px-2.5"
 
 export default function DropdownMenuSpecimen() {
+  const contextLabel = useId()
   const [pinned, setPinned] = useState(false)
   const [reviewed, setReviewed] = useState(false)
   const [feedback, setFeedback] = useState("")
@@ -107,6 +119,61 @@ export default function DropdownMenuSpecimen() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <section aria-labelledby={contextLabel} className="grid gap-2 border-t border-border px-4 py-3 sm:px-6">
+        <h3 id={contextLabel} className="text-sm font-medium">Context menu example</h3>
+        <ContextMenu>
+          <ContextMenuTrigger
+            tabIndex={0}
+            aria-label="Matter context actions"
+            className="block rounded-md border border-dashed border-input px-3 py-2 text-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            onKeyDown={(event) => {
+              if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return
+              event.preventDefault()
+              const trigger = event.currentTarget
+              const { left, width, bottom } = trigger.getBoundingClientRect()
+              trigger.dispatchEvent(new MouseEvent("contextmenu", {
+                bubbles: true,
+                cancelable: true,
+                clientX: left + width / 2,
+                clientY: bottom,
+                button: 2,
+              }))
+            }}
+          >
+            Right-click here or press <kbd>Shift+F10</kbd>.
+          </ContextMenuTrigger>
+          <ContextMenuContent aria-label="Matter context actions" collisionPadding={12}>
+            <ContextMenuGroup>
+              <ContextMenuItem
+                className={itemClass}
+                onSelect={() => {
+                  setPinned(!pinned)
+                  setFeedback(pinned ? "Matter unpinned." : "Matter pinned.")
+                }}
+              >
+                {pinned ? "Unpin from context menu" : "Pin from context menu"}
+              </ContextMenuItem>
+            </ContextMenuGroup>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger className={itemClass}>Review options</ContextMenuSubTrigger>
+              <ContextMenuPortal>
+                <ContextMenuSubContent collisionPadding={12}>
+                  <ContextMenuItem
+                    className={itemClass}
+                    onSelect={() => {
+                      setReviewed(!reviewed)
+                      setFeedback(reviewed ? "Matter returned to review." : "Matter marked as reviewed.")
+                    }}
+                  >
+                    {reviewed ? "Return to pending review" : "Mark reviewed"}
+                  </ContextMenuItem>
+                </ContextMenuSubContent>
+              </ContextMenuPortal>
+            </ContextMenuSub>
+          </ContextMenuContent>
+        </ContextMenu>
+      </section>
 
       <p role="status" className="min-h-10 border-t border-border px-4 py-2.5 text-sm text-muted-foreground sm:px-6">
         {feedback}

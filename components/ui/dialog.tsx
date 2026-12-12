@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { XIcon } from "@/lib/icons"
 
 /** Restore focus when Presence keeps the same surface mounted across a reopen. */
@@ -62,10 +63,17 @@ function useRetainedOverlayFocus(
   }
 }
 
+const DialogModalContext = React.createContext(true)
+
 function Dialog({
+  modal = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return (
+    <DialogModalContext value={modal}>
+      <DialogPrimitive.Root data-slot="dialog" modal={modal} {...props} />
+    </DialogModalContext>
+  )
 }
 
 function DialogTrigger({
@@ -108,12 +116,15 @@ function DialogContent({
   onAnimationStart,
   onInteractOutside,
   onOpenAutoFocus,
+  ref,
   children,
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const modal = React.useContext(DialogModalContext)
+  const contentRef = useInertOverlayBackground(ref, modal)
   const autoFocusEventType = React.useRef<string>(null)
   const focusHandlers = useRetainedOverlayFocus(onFocus, onAnimationStart, (surface) => {
     // Reuse Radix's autofocus listener on this retained surface so a consumer
@@ -135,8 +146,9 @@ function DialogContent({
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay data-overlay-backdrop="" />
       <DialogPrimitive.Content
+        ref={contentRef}
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm",
