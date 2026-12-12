@@ -343,6 +343,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(field).toHaveAccessibleDescription("Example MAT-042 Error. Enter a matter reference.");
     await expect(field).toBeFocused();
+    await expect(field).toHaveCSS("border-top-color", "rgb(161, 34, 39)");
+    await expect(field).toHaveCSS("outline-color", "rgb(161, 34, 39)");
     await expect(result.getByText("Error", { exact: true })).toBeVisible();
     expect(await geometry()).toEqual(initial);
     await field.fill("MAT-42");
@@ -358,6 +360,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(field).toHaveAttribute("aria-invalid", "false");
     await expect(field).toHaveAccessibleDescription("Example MAT-042 Valid format. Matter reference format is valid.");
     await expect(field).toHaveValue("MAT-042");
+    await expect(field).toHaveCSS("border-top-color", "rgb(33, 99, 63)");
+    await expect(field).toHaveCSS("outline-color", "rgb(33, 99, 63)");
     await expect(result).toHaveCSS("transition-property", reduced ? "none" : "translate");
     await result.evaluate(async (row) => {
       await Promise.all(row.getAnimations().map((animation) => animation.finished));

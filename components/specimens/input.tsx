@@ -3,12 +3,13 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { ValidationFeedback } from "@/components/guide/validation-feedback";
+import validationStyles from "@/components/guide/validation-field.module.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CircleAlert, FileText } from "@/lib/icons";
+import { CircleAlert, CircleCheck, FileText } from "@/lib/icons";
 import styles from "./input.module.css";
 
 const example = "2026-0042";
@@ -62,7 +63,7 @@ export default function InputSpecimen() {
         </h3>
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
-          <InputGroup>
+          <InputGroup className={validationStyles.field} data-validation={feedback ?? undefined}>
             {invalid && (
               <span
                 key={`${feedback}-${validationAttempt}`}
@@ -74,6 +75,8 @@ export default function InputSpecimen() {
             <InputGroupAddon>
               {invalid ? (
                 <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-(--siui-badge-danger-foreground)" />
+              ) : feedback === "valid" ? (
+                <CircleCheck aria-hidden="true" weight="fill" className="text-(--siui-badge-success-foreground)" />
               ) : (
                 <FileText aria-hidden="true" />
               )}

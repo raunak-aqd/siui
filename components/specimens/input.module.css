@@ -7,7 +7,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .errorGlow {
-    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--siui-badge-danger-foreground) 38%, transparent);
+    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--validation-color) 38%, transparent);
     animation: errorGlow var(--siui-duration-normal) var(--siui-ease) both;
   }
 }
