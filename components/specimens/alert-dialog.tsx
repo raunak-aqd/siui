@@ -25,8 +25,8 @@ const feedbackStates = {
 
 export default function AlertDialogSpecimen() {
   const heading = useRef<HTMLHeadingElement>(null)
-  const [removed, setRemoved] = useState(false)
   const [result, setResult] = useState<keyof typeof feedbackStates>()
+  const removed = result === "removed"
   const feedback = result && feedbackStates[result]
 
   return (
@@ -46,7 +46,6 @@ export default function AlertDialogSpecimen() {
           <AlertDialog>
             {removed ? (
               <Button variant="outline" className={actionClassName} onClick={() => {
-                setRemoved(false)
                 setResult("restored")
                 heading.current?.focus()
               }}>
@@ -62,7 +61,6 @@ export default function AlertDialogSpecimen() {
                 if (removed) {
                   event.preventDefault()
                   heading.current?.focus()
-                  setResult("removed")
                 }
               }}
             >
@@ -77,13 +75,14 @@ export default function AlertDialogSpecimen() {
               </AlertDialogHeader>
               <AlertDialogFooter className="flex-col sm:flex-row">
                 <AlertDialogCancel>Keep draft</AlertDialogCancel>
-                <AlertDialogAction onClick={() => setRemoved(true)}>Remove draft</AlertDialogAction>
+                <AlertDialogAction onClick={() => setResult("removed")}>Remove draft</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </div>
       </div>
-      <p role="status" className="mt-2 flex min-h-5 items-start gap-1.5 text-sm text-muted-foreground">
+      {/* Radix preserves explicit live regions while hiding the rest of the background. */}
+      <p role="status" aria-live="polite" aria-atomic="true" className="mt-2 flex min-h-5 items-start gap-1.5 text-sm text-muted-foreground">
         {feedback && (
           <span key={result} data-slot="draft-feedback-icon" aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center motion-safe:animate-in fade-in-50 zoom-in-90 duration-(--siui-duration-normal) ease-siui">
             <feedback.Icon weight="duotone" className="size-4" />
