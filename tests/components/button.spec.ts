@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test"
+import { directionCookie, modeCookie } from "../../components/guide/navigation"
 
-test("saves a review from the keyboard and keeps focus through feedback", async ({ page }) => {
+test("saves from the keyboard and keeps feedback readable in narrow dark RTL", async ({ baseURL, context, page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
+  await context.addCookies([
+    { name: directionCookie, value: "rtl", url: baseURL },
+    { name: modeCookie, value: "dark", url: baseURL },
+  ])
   await page.clock.install()
   await page.goto("/components/button")
 
@@ -9,7 +14,10 @@ test("saves a review from the keyboard and keeps focus through feedback", async 
   const notes = specimen.getByRole("textbox", { name: "Review notes" })
   const button = specimen.getByRole("button")
   const status = specimen.getByRole("status")
+  const englishStatus = status.locator('bdi[lang="en"][dir="ltr"]')
 
+  await expect(page.locator("html")).toContainClass("dark")
+  await expect(status).toHaveCSS("direction", "rtl")
   await expect(button).toHaveAccessibleName("Save review")
   await notes.focus()
   await page.keyboard.press("Tab")
@@ -21,7 +29,7 @@ test("saves a review from the keyboard and keeps focus through feedback", async 
   await expect(button).toBeFocused()
   await expect(button).toBeDisabled()
   await expect(button).toHaveAttribute("aria-busy", "true")
-  await expect(status).toHaveText("Saving review.")
+  await expect(englishStatus).toHaveText("Saving review.")
   expect(await button.boundingBox()).toEqual(idleBounds)
   await page.keyboard.press("Space")
   await page.clock.runFor(900)
@@ -29,7 +37,7 @@ test("saves a review from the keyboard and keeps focus through feedback", async 
   await expect(button).toHaveAccessibleName("Save review")
   await expect(button).toBeFocused()
   await expect(button).not.toHaveAttribute("aria-busy", "true")
-  await expect(status).toHaveText("Review saved.")
+  await expect(englishStatus).toHaveText("Review saved.")
   expect(await button.boundingBox()).toEqual(idleBounds)
   await notes.fill("A revised review.")
   await expect(button).toHaveAccessibleName("Save review")
