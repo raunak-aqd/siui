@@ -31,7 +31,7 @@ pnpm build
 pnpm test:e2e tests/components/select.spec.ts
 ```
 
-For manual review in a local Conductor worktree, start Next.js on that workspace’s allocated port and open `/components/select` there.
+For manual review in a local Conductor worktree, use the default **Run** action (`preview`). It starts Next.js at `http://127.0.0.1:$CONDUCTOR_PORT`. Open `/components/select` there, or start the same server from the worktree terminal.
 
 ```sh
 pnpm dev --hostname 127.0.0.1 --port "$CONDUCTOR_PORT"
