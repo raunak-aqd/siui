@@ -1,0 +1,137 @@
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ComponentType } from "react";
+
+import ButtonSpecimen from "../../../components/specimens/button";
+import CheckboxSpecimen from "../../../components/specimens/checkbox";
+import DialogSpecimen from "../../../components/specimens/dialog";
+import DropdownMenuSpecimen from "../../../components/specimens/dropdown-menu";
+import InputSpecimen from "../../../components/specimens/input";
+import SelectSpecimen from "../../../components/specimens/select";
+import SwitchSpecimen from "../../../components/specimens/switch";
+import TableSpecimen from "../../../components/specimens/table";
+import TabsSpecimen from "../../../components/specimens/tabs";
+import TooltipSpecimen from "../../../components/specimens/tooltip";
+import { catalog, componentHref, type ComponentSlug } from "../../../lib/catalog";
+
+const specimens = {
+  button: ButtonSpecimen,
+  input: InputSpecimen,
+  checkbox: CheckboxSpecimen,
+  switch: SwitchSpecimen,
+  select: SelectSpecimen,
+  tabs: TabsSpecimen,
+  dialog: DialogSpecimen,
+  "dropdown-menu": DropdownMenuSpecimen,
+  tooltip: TooltipSpecimen,
+  table: TableSpecimen,
+} satisfies Record<ComponentSlug, ComponentType>;
+
+const guidanceTopics = [
+  ["usage", "Usage"],
+  ["keyboard", "Keyboard"],
+  ["motion", "Reduced motion"],
+  ["rtl", "Right-to-left layout"],
+] as const;
+
+type ComponentPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export function generateStaticParams() {
+  return catalog.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: ComponentPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const entry = catalog.find((component) => component.slug === slug);
+
+  if (!entry) notFound();
+
+  return { title: entry.name, description: entry.summary };
+}
+
+export default async function ComponentPage({ params }: ComponentPageProps) {
+  const { slug } = await params;
+  const index = catalog.findIndex((component) => component.slug === slug);
+  const entry = catalog[index];
+
+  if (!entry) notFound();
+
+  const Specimen = specimens[entry.slug];
+  const previous = catalog[index - 1];
+  const next = catalog[index + 1];
+
+  return (
+    <article className="mx-auto w-full min-w-0 max-w-5xl px-4 py-10 sm:px-8 sm:py-16">
+      <header className="pb-8 sm:pb-12">
+        <Link
+          className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          href="/components"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+          All components
+        </Link>
+        <h1 className="mt-5 font-display text-4xl tracking-tight sm:text-6xl">
+          {entry.name}
+        </h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <bdi>{entry.summary}</bdi>
+        </p>
+      </header>
+
+      <section
+        aria-labelledby="live-preview"
+        className="min-w-0 rounded-xl border border-border bg-card text-card-foreground"
+      >
+        <h2 className="border-b border-border px-4 py-3 text-sm font-semibold sm:px-6" id="live-preview">
+          Live preview
+        </h2>
+        <div className="min-w-0 p-4 sm:p-8">
+          <Specimen />
+        </div>
+      </section>
+
+      <dl className="mt-8 grid gap-x-10 gap-y-5 sm:mt-10 sm:grid-cols-2">
+        {guidanceTopics.map(([key, label]) => (
+          <div className="border-t border-border pt-3" key={key}>
+            <dt className="font-semibold">{label}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              <bdi>{entry.guidance[key]}</bdi>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <nav
+        aria-label="Adjacent components"
+        className="mt-10 grid grid-cols-2 gap-3 border-t border-border pt-4 sm:mt-14"
+      >
+        {previous && (
+          <Link
+            className="col-start-1 row-start-1 rounded-md px-3 py-2 hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            href={componentHref(previous.slug)}
+            rel="prev"
+          >
+            <span className="block text-xs text-muted-foreground">Previous</span>
+            <span className="font-medium">{previous.name}</span>
+          </Link>
+        )}
+        {next && (
+          <Link
+            className="col-start-2 row-start-1 rounded-md px-3 py-2 text-end hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            href={componentHref(next.slug)}
+            rel="next"
+          >
+            <span className="block text-xs text-muted-foreground">Next</span>
+            <span className="font-medium">{next.name}</span>
+          </Link>
+        )}
+      </nav>
+    </article>
+  );
+}

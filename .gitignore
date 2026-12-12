@@ -1,0 +1,17 @@
+.context/
+.DS_Store
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/
+coverage/
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+test-results/
+blob-report/
+*.log

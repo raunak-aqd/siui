@@ -1,0 +1,145 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("mobile guide", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("opens and dismisses the sidebar, contains focus, and closes on navigation", async ({ page }) => {
+    await page.goto("/design/overview");
+
+    const open = page.getByRole("button", { name: "Open sidebar" });
+    const sidebar = page.getByRole("dialog", { name: "Sidebar", exact: true });
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    await expect(sidebar).toBeHidden();
+
+    await open.tap();
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Shift+Tab");
+    await expect(sidebar.locator(":focus")).toHaveCount(1);
+
+    await page.keyboard.press("Escape");
+    await expect(sidebar).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await open.tap();
+    await sidebar.getByRole("button", { name: "Close sidebar" }).tap();
+    await expect(sidebar).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await open.tap();
+    await sidebar.getByRole("link", { name: "Typography", exact: true }).tap();
+    await expect(page).toHaveURL("/design/typography");
+    await expect(sidebar).toBeHidden();
+    await expect(open).toBeFocused();
+    await expect(page.getByRole("heading", { name: "Typography", level: 1 })).toBeVisible();
+  });
+});
+
+test("collapses and reopens the desktop rail by keyboard", async ({ page }) => {
+  await page.goto("/design/overview");
+
+  const navigation = page.getByRole("navigation", { name: "Guide navigation" });
+  const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+  const reopen = page.getByRole("button", { name: "Open sidebar" });
+
+  await expect(navigation.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+  await collapse.press("Enter");
+  await expect(navigation).toBeHidden();
+  await expect(reopen).toHaveAttribute("aria-expanded", "false");
+  await expect(reopen).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(navigation).toBeVisible();
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  await expect(collapse).toBeFocused();
+});
+
+test("opens search with Command+K, restores focus on Escape, and routes by keyboard", async ({ page }) => {
+  await page.goto("/design/overview");
+  const skipLink = page.getByRole("link", { name: "Skip to content" });
+  const dialog = page.getByRole("dialog", { name: "Search guide" });
+  const query = dialog.getByRole("combobox");
+
+  await page.keyboard.press("Tab");
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press("Meta+k");
+  await expect(query).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(skipLink).toBeFocused();
+
+  await page.keyboard.press("Meta+k");
+  await expect(query).toBeFocused();
+  await query.fill("no-such-foundation");
+  await expect(dialog.getByText("No matching pages.")).toBeVisible();
+  await query.fill("typography");
+  await expect(dialog.getByRole("option", { name: "Typography" })).toBeVisible();
+  await expect(dialog.getByRole("option")).toHaveCount(1);
+  await query.press("Enter");
+
+  await expect(page).toHaveURL("/design/typography");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Typography", level: 1 })).toBeVisible();
+});
+
+test("keeps RTL and dark mode across navigation and reload", async ({ page }) => {
+  await page.goto("/design/overview");
+  const direction = page.getByRole("button", { name: "Right-to-left layout" });
+  const mode = page.getByRole("button", { name: "Dark mode" });
+  const root = page.locator("html");
+
+  await expect(direction).toHaveAttribute("aria-pressed", "false");
+  await expect(mode).toHaveAttribute("aria-pressed", "false");
+  await direction.click();
+  await mode.click();
+
+  await page.getByRole("navigation", { name: "Adjacent foundations" })
+    .getByRole("link", { name: "Next Colors" }).click();
+  await expect(page).toHaveURL("/design/colors");
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+
+  await page.reload();
+  await expect(direction).toHaveAttribute("aria-pressed", "true");
+  await expect(mode).toHaveAttribute("aria-pressed", "true");
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+});
+
+test("marks the overview matter reviewed, shows activity, and reopens it", async ({ page }) => {
+  await page.goto("/");
+  const preview = page.getByRole("region", { name: "Interactive matter preview" });
+  const status = preview.getByRole("status");
+
+  await expect(status).toHaveText("In review");
+  await preview.getByRole("button", { name: "Mark reviewed" }).press("Enter");
+  await expect(status).toHaveText("Reviewed");
+
+  await preview.getByRole("tab", { name: "Summary" }).press("ArrowRight");
+  await expect(preview.getByRole("tab", { name: "Activity" })).toBeFocused();
+  await expect(preview.getByRole("tabpanel", { name: "Activity" })).toContainText("Legal review completed");
+
+  await page.keyboard.press("ArrowLeft");
+  await preview.getByRole("button", { name: "Reopen review" }).press("Space");
+  await expect(status).toHaveText("In review");
+  await expect(preview.getByRole("button", { name: "Mark reviewed" })).toBeVisible();
+});
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+  test(`fits the typography foundation at ${viewport.width}px and links to adjacent pages`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/design/typography");
+    const article = page.getByRole("article");
+    const adjacent = article.getByRole("navigation", { name: "Adjacent foundations" });
+
+    await expect(article.getByRole("heading", { name: "Typography", level: 1 })).toBeInViewport();
+    await expect(article.getByRole("heading", { name: "Font families", level: 2 })).toBeVisible();
+    await expect(article.getByRole("heading", { name: "Geist Mono", exact: true })).toBeVisible();
+    await expect.poll(() => page.locator("html").evaluate((root) => root.scrollWidth - root.clientWidth))
+      .toBeLessThanOrEqual(1);
+    await expect(adjacent.getByRole("link", { name: "Previous Colors" })).toBeVisible();
+    await adjacent.getByRole("link", { name: "Next Radius" }).click();
+    await expect(page).toHaveURL("/design/radius");
+    await expect(article.getByRole("heading", { name: "Corner scale" })).toBeVisible();
+  });
+}
