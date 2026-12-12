@@ -83,8 +83,8 @@ for (const direction of ["ltr", "rtl"] as const) {
     }
 
     for (const { name, tone, size, travel, thumb, initial } of [
-      { name: "Matter updates", tone: "blue", size: "default", travel: 14, thumb: 16, initial: true },
-      { name: "Small switch", tone: "blue", size: "sm", travel: 10, thumb: 12, initial: false },
+      { name: "Matter updates", tone: "default", size: "default", travel: 14, thumb: 16, initial: true },
+      { name: "Small switch", tone: "default", size: "sm", travel: 10, thumb: 12, initial: false },
     ]) {
       const control = page.getByRole("switch", { name });
       await expect(control).toHaveCSS("direction", direction);
@@ -122,7 +122,69 @@ test("mirrors the Arabic example without changing the guide direction", async ({
   await expect.poll(() => thumbInsets(arabicUpdates)).toMatchObject({ start: 2, end: 16 });
 });
 
-test("keeps the three tone samples comparable and their thumbs legible in both modes", async ({ page }) => {
+for (const mode of ["light", "dark"] as const) {
+  test(`uses the action palette when checked and neutral colors when off in ${mode} mode`, async ({ page }) => {
+    if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
+    await expect(page.locator("html")).toHaveCSS("color-scheme", mode);
+
+    const control = page.getByRole("switch", { name: "Matter updates" });
+    const thumb = control.locator('[data-slot="switch-thumb"]');
+    const expectCheckedColors = async () => {
+      await expect(control).toBeChecked();
+      await expect(control).toHaveCSS("background-color", "rgb(23, 23, 23)");
+      await expect(thumb).toHaveCSS("background-color", "rgb(252, 210, 24)");
+    };
+
+    await expectCheckedColors();
+    if (mode === "dark") {
+      await expect(control).toHaveCSS("box-shadow", /rgb\(136, 136, 136\) 0px 0px 0px 1px inset/);
+      await control.evaluate((element) => element.setAttribute("aria-invalid", "true"));
+      await expect(control).toHaveCSS("box-shadow", /rgb\(245, 245, 245\) 0px 0px 0px 1px inset/);
+      await expectCheckedColors();
+      await control.evaluate((element) => element.removeAttribute("aria-invalid"));
+    }
+    const disabled = page.getByRole("switch", { name: "Deadline reminders" });
+    await expect(disabled).toHaveCSS("background-color", "rgb(23, 23, 23)");
+    await expect(disabled.locator('[data-slot="switch-thumb"]')).toHaveCSS("background-color", "rgb(252, 210, 24)");
+
+    await control.hover();
+    await expectCheckedColors();
+    await page.mouse.down();
+    try {
+      await expectCheckedColors();
+    } finally {
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    await control.press("Space");
+    await expect(control).not.toBeChecked();
+    await expect(control).toHaveCSS("background-color", "rgb(138, 138, 138)");
+    await expect(thumb).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await control.press("Space");
+    await expect(control).toBeFocused();
+    await expectCheckedColors();
+  });
+}
+
+test("inherits custom action colors and falls back to ink and gold without them", async ({ page }) => {
+  const control = page.getByRole("switch", { name: "Matter updates" });
+  const thumb = control.locator('[data-slot="switch-thumb"]');
+  await page.locator("html").evaluate((root) => {
+    root.style.setProperty("--siui-action-background", "#123456");
+    root.style.setProperty("--siui-action-foreground", "#FEDCBA");
+  });
+  await expect(control).toHaveCSS("background-color", "rgb(18, 52, 86)");
+  await expect(thumb).toHaveCSS("background-color", "rgb(254, 220, 186)");
+
+  await page.locator("html").evaluate((root) => {
+    root.style.setProperty("--siui-action-background", "initial");
+    root.style.setProperty("--siui-action-foreground", "initial");
+  });
+  await expect(control).toHaveCSS("background-color", "rgb(23, 23, 23)");
+  await expect(thumb).toHaveCSS("background-color", "rgb(252, 210, 24)");
+});
+
+test("keeps the explicit tone samples comparable and their thumbs legible in both modes", async ({ page }) => {
   const samples = page.getByRole("region", { name: "Switch tones" });
   for (const mode of ["light", "dark"]) {
     if (mode === "dark") {

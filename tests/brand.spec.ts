@@ -147,11 +147,11 @@ test("keeps the shared primary blue and neutral states high-contrast in light an
   }
 });
 
-test("compares the three switch tones at the same size with readable thumbs", async ({ page }) => {
+test("compares the switch tones at the same size with readable thumbs", async ({ page }) => {
   await page.goto("/components/switch");
   const comparison = page.getByRole("region", { name: "Switch tones" });
   const switches = comparison.getByRole("switch");
-  await expect(switches).toHaveCount(3);
+  await expect(switches).toHaveCount(4);
 
   for (const mode of ["light", "dark"] as const) {
     if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
@@ -159,12 +159,18 @@ test("compares the three switch tones at the same size with readable thumbs", as
     const sizes = await switches.evaluateAll((controls) =>
       controls.map((control) => [control.clientWidth, control.clientHeight]),
     );
-    expect(sizes).toEqual([sizes[0], sizes[0], sizes[0]]);
+    expect(sizes).toEqual(Array.from({ length: 4 }, () => sizes[0]));
 
-    for (const tone of ["blue", "ink", "gold"] as const) {
+    for (const tone of ["default", "blue", "ink", "gold"] as const) {
       const control = comparison.locator(`[role="switch"][data-tone="${tone}"]`);
       await expect(control).toBeChecked();
-      if (tone !== "ink") await expect(control).toHaveCSS("background-color", tone === "blue" ? blue : logoGold);
+      const expectedTrack = {
+        default: "rgb(23, 23, 23)",
+        blue,
+        ink: mode === "light" ? "rgb(23, 23, 23)" : "rgb(115, 115, 115)",
+        gold: logoGold,
+      };
+      await expect(control).toHaveCSS("background-color", expectedTrack[tone]);
       const track = await readColors(control, ["background-color"]);
       const thumb = await readColors(control.locator('[data-slot="switch-thumb"]'), ["background-color"]);
       expect(contrast(track["background-color"], thumb["background-color"]), `${mode} ${tone}`).toBeGreaterThanOrEqual(3);
@@ -174,7 +180,10 @@ test("compares the three switch tones at the same size with readable thumbs", as
 
 test("shows the switch palette and gives the grouped field one visible focus outline", async ({ page }) => {
   await page.goto("/design/colors");
-  await expect(page.getByRole("switch", { name: "Default blue" })).toHaveCSS("background-color", blue);
+  const defaultSwitch = page.getByRole("switch", { name: "Default", exact: true });
+  await expect(defaultSwitch).toHaveCSS("background-color", "rgb(23, 23, 23)");
+  await expect(defaultSwitch.locator('[data-slot="switch-thumb"]')).toHaveCSS("background-color", logoGold);
+  await expect(page.getByRole("switch", { name: "Opt-in blue" })).toHaveCSS("background-color", blue);
   await expect(page.getByRole("switch", { name: "Opt-in logo gold" })).toHaveCSS("background-color", logoGold);
 
   await page.goto("/design/focus");
