@@ -3,6 +3,10 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 import { ChevronRightIcon, MoreHorizontalIcon } from "@/lib/icons"
 
+// Adapted from shadcn Radix Nova Breadcrumb. SIUI keeps the upstream API and
+// semantics and adds 24 px link targets, tokenized link feedback, a weighted
+// current page, and wrapping that keeps separators beside their items.
+
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
@@ -19,7 +23,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground",
+        "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm wrap-break-word text-muted-foreground",
         className
       )}
       {...props}
@@ -31,7 +35,7 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
       data-slot="breadcrumb-item"
-      className={cn("inline-flex items-center gap-1", className)}
+      className={cn("inline-flex min-w-0 items-center gap-1", className)}
       {...props}
     />
   )
@@ -49,7 +53,10 @@ function BreadcrumbLink({
   return (
     <Comp
       data-slot="breadcrumb-link"
-      className={cn("transition-colors hover:text-foreground", className)}
+      className={cn(
+        "inline-flex min-h-6 min-w-0 items-center rounded-sm decoration-1 underline-offset-4 transition-[color,text-decoration-color] duration-(--siui-duration-normal) ease-siui hover:text-foreground hover:underline motion-reduce:transition-none",
+        className
+      )}
       {...props}
     />
   )
@@ -62,7 +69,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn("font-normal text-foreground", className)}
+      className={cn("inline-flex min-h-6 min-w-0 items-center font-medium text-foreground", className)}
       {...props}
     />
   )
@@ -78,12 +85,10 @@ function BreadcrumbSeparator({
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn("[&>svg]:size-3.5", className)}
+      className={cn("flex shrink-0 items-center [&>svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? (
-        <ChevronRightIcon className="rtl:rotate-180" />
-      )}
+      {children ?? <ChevronRightIcon className="rtl:rotate-180" />}
     </li>
   )
 }
@@ -103,8 +108,7 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <MoreHorizontalIcon
-      />
+      <MoreHorizontalIcon />
       <span className="sr-only">More</span>
     </span>
   )
