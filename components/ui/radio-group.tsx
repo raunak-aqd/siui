@@ -8,13 +8,60 @@ import "./radio-group.css"
 
 function RadioGroup({
   className,
+  onClickCapture,
+  onFocus,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+  const pendingArrow = React.useRef<{ from: HTMLElement } | null>(null)
+
   return (
     <RadioGroupPrimitive.Root
       data-slot="radio-group"
       className={cn("grid w-full gap-2", className)}
       {...props}
+      onKeyDown={(event) => {
+        const { currentTarget, target, key } = event
+        const handledByRadix = event.defaultPrevented
+        onKeyDown?.(event)
+        if (
+          !handledByRadix ||
+          !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key) ||
+          !(target instanceof HTMLElement) ||
+          !target.matches('[role="radio"]') ||
+          target.closest('[role="radiogroup"]') !== currentTarget
+        ) return
+
+        // Radix queues roving focus in a timer. A fast keyup can clear its
+        // arrow flag before that focus event, so keep intent through the queued move.
+        const pending = { from: target }
+        pendingArrow.current = pending
+        setTimeout(() => {
+          if (pendingArrow.current === pending) pendingArrow.current = null
+        })
+      }}
+      onClickCapture={(event) => {
+        const radio = event.target instanceof Element && event.target.closest('[role="radio"]')
+        // A held arrow already makes Radix click the newly focused item.
+        if (radio && radio.closest('[role="radiogroup"]') === event.currentTarget) {
+          pendingArrow.current = null
+        }
+        onClickCapture?.(event)
+      }}
+      onFocus={(event) => {
+        onFocus?.(event)
+        const { currentTarget, target, relatedTarget } = event
+        if (
+          relatedTarget !== pendingArrow.current?.from ||
+          !target.matches('[role="radio"]:not(:disabled)') ||
+          target.closest('[role="radiogroup"]') !== currentTarget
+        ) return
+
+        pendingArrow.current = null
+        if (!event.defaultPrevented && target.getAttribute("aria-checked") !== "true") {
+          target.click()
+        }
+      }}
     />
   )
 }
