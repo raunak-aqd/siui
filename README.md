@@ -1,0 +1,45 @@
+# SIUI
+
+SIUI is a source-owned Next.js design guide and shadcn Radix Nova component library. Folio is the first theme, with an inset workspace for an AI-native legal OS and other operational SaaS.
+
+## Run the local guide
+
+Use the pnpm version declared in [`package.json`](package.json).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [localhost:3000](http://localhost:3000). Start with Foundations → Overview or open `/components` for the catalog. The Next.js guide hosts the live specimens and review notes. Toggle **Dark mode** or **Right-to-left layout** in the header. Use your browser or system settings to check reduced motion.
+
+## Component catalog
+
+The baseline is the upstream shadcn `radix-nova` component set in [`components/ui`](components/ui). The first ten enhanced components have live specimens at `/components/<slug>`.
+
+`button`, `input`, `checkbox`, `switch`, `select`, `tabs`, `dialog`, `dropdown-menu`, `tooltip`, `table`.
+
+The remaining upstream source groups are available to adopt:
+
+| Area | Slugs |
+| --- | --- |
+| Inputs and actions | `button-group`, `calendar`, `combobox`, `field`, `input-group`, `input-otp`, `label`, `native-select`, `radio-group`, `slider`, `textarea`, `toggle`, `toggle-group` |
+| Navigation, overlays, and direction | `accordion`, `alert-dialog`, `breadcrumb`, `collapsible`, `command`, `context-menu`, `direction`, `drawer`, `hover-card`, `menubar`, `navigation-menu`, `pagination`, `popover`, `scroll-area`, `sheet`, `sidebar` |
+| Structure and display | `aspect-ratio`, `avatar`, `badge`, `card`, `carousel`, `chart`, `code-block`, `item`, `kbd`, `marker`, `resizable`, `separator` |
+| Feedback and messages | `alert`, `attachment`, `bubble`, `empty`, `message`, `message-scroller`, `progress`, `questionnaire`, `skeleton`, `sonner`, `spinner`, `trace` |
+
+The Radix Nova registry lists 64 UI entries. The 63 entries with source are vendored. The registry’s [`form` entry](https://ui.shadcn.com/r/styles/radix-nova/form.json) contains metadata only. Use `field` with your application’s form handling.
+
+## Guides
+
+| Guide | Use it for |
+| --- | --- |
+| [Design guide](Design/README.md) | Design rules, interaction states, accessibility, RTL, and motion |
+| [Folio](Design/Folio.md) | Legal workspace and page priorities |
+| [References](Design/REFERENCES.md) | Screenshot and local design sources |
+| [Theming](docs/theming.md) | Folio tokens and adding a theme |
+| [Adoption](docs/adoption.md) | Copy components into another project |
+| [Factory](docs/factory.md) | Local component work and integration |
+| [Verification](docs/verification.md) | Browser checks for the Next.js guide |
+
+Run `pnpm typecheck` and `pnpm build` for local integration checks. See [Verification](docs/verification.md) for the Playwright setup and test commands.
