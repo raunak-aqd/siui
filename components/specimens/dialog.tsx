@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useRef, useState, type FormEvent } from "react"
+import { flushSync } from "react-dom"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { CircleAlert } from "@/lib/icons"
 
 const initialMatter = {
   name: "Alder House lease",
@@ -23,29 +25,53 @@ const initialMatter = {
   summary: "Review the draft lease and prepare comments for the client.",
 }
 
+const requiredFields = {
+  name: { label: "Matter name", message: "Enter a matter name.", dir: "auto" },
+  reference: { label: "Reference", message: "Enter a matter reference.", dir: "ltr" },
+} as const
+const fieldOrder = ["name", "reference"] as const
+const noErrors = { name: false, reference: false }
+const saveMessage = "Matter details saved."
+
 export default function DialogSpecimen() {
   const id = useId()
   const [matter, setMatter] = useState(initialMatter)
   const [open, setOpen] = useState(false)
   const [feedback, setFeedback] = useState("")
+  const [errors, setErrors] = useState(noErrors)
+  const editor = useRef<HTMLFormElement>(null)
   const saved = useRef(false)
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
       saved.current = false
       setFeedback("")
+      if (editor.current) editor.current.reset()
+      else setErrors(noErrors)
     }
     setOpen(nextOpen)
   }
 
   function saveMatter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    setMatter({
+    const editor = event.currentTarget
+    const form = new FormData(editor)
+    const draft = {
       name: String(form.get("name")).trim(),
       reference: String(form.get("reference")).trim(),
       summary: String(form.get("summary")).trim(),
-    })
+    }
+    const nextErrors = { name: !draft.name, reference: !draft.reference }
+    const firstInvalid = fieldOrder.find((field) => nextErrors[field])
+    if (firstInvalid) {
+      // Commit the accessible description before focus moves to the field.
+      flushSync(() => setErrors(nextErrors))
+      const input = editor.elements.namedItem(firstInvalid)
+      if (input instanceof HTMLInputElement) input.focus()
+      return
+    }
+
+    setMatter(draft)
     saved.current = true
     setOpen(false)
   }
@@ -66,7 +92,7 @@ export default function DialogSpecimen() {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-muted/30 px-5 py-3 sm:px-7">
+        <div data-slot="matter-actions" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-muted/30 px-5 py-3 sm:px-7">
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
               <Button>Edit matter details</Button>
@@ -76,10 +102,10 @@ export default function DialogSpecimen() {
               showCloseButton={false}
               className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 text-start shadow-xl sm:max-w-lg"
               onCloseAutoFocus={() => {
-                if (saved.current) setFeedback("Matter details saved.")
+                if (saved.current) setFeedback(saveMessage)
               }}
             >
-              <form onSubmit={saveMatter} className="min-w-0">
+              <form ref={editor} noValidate onSubmit={saveMatter} onReset={() => setErrors(noErrors)} className="min-w-0">
                 <DialogHeader className="gap-2 border-b px-5 py-5 text-start sm:px-7">
                   <DialogTitle className="font-serif text-2xl font-medium tracking-tight">
                     Edit matter details
@@ -87,14 +113,46 @@ export default function DialogSpecimen() {
                   <DialogDescription>Update the matter name, reference, and summary.</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 px-5 py-5 sm:px-7">
-                  <div className="grid gap-2">
-                    <Label htmlFor={`${id}-name`}>Matter name</Label>
-                    <Input id={`${id}-name`} name="name" dir="auto" defaultValue={matter.name} required pattern={String.raw`.*\S.*`} />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor={`${id}-reference`}>Reference</Label>
-                    <Input id={`${id}-reference`} name="reference" dir="ltr" className="font-mono text-start" defaultValue={matter.reference} required pattern={String.raw`.*\S.*`} />
-                  </div>
+                  {fieldOrder.map((field) => {
+                    const { label, message, dir } = requiredFields[field]
+                    const fieldId = `${id}-${field}`
+                    const errorId = `${fieldId}-error`
+                    const invalid = errors[field]
+
+                    return (
+                      <div key={field} className="grid min-w-0 gap-2">
+                        <Label htmlFor={fieldId} className="wrap-anywhere">{label}</Label>
+                        <Input
+                          id={fieldId}
+                          name={field}
+                          dir={dir}
+                          className={field === "reference" ? "font-mono text-start" : undefined}
+                          defaultValue={matter[field]}
+                          required
+                          aria-invalid={invalid || undefined}
+                          aria-describedby={invalid ? errorId : undefined}
+                          onChange={(event) => {
+                            if (invalid && event.currentTarget.value.trim()) {
+                              setErrors((current) => ({ ...current, [field]: false }))
+                            }
+                          }}
+                        />
+                        <p id={errorId} role="status" aria-atomic="true" className="sr-only">
+                          {invalid && message}
+                        </p>
+                        {/* Keep the full wrapped message in flow even while it is hidden. */}
+                        <p
+                          aria-hidden="true"
+                          data-slot="matter-field-error"
+                          data-visible={invalid}
+                          className="invisible -my-1 flex min-w-0 items-start gap-2 rounded-sm border-s-2 border-foreground/45 bg-muted px-2.5 py-1 text-sm font-medium text-foreground opacity-0 data-[visible=true]:visible data-[visible=true]:opacity-100 motion-safe:transition-[opacity,visibility] motion-safe:duration-250 motion-safe:ease-out motion-reduce:transition-none forced-colors:border-[CanvasText]"
+                        >
+                          <CircleAlert weight="fill" className="mt-0.5 size-4 shrink-0" />
+                          <span dir="auto" className="min-w-0 wrap-anywhere">{message}</span>
+                        </p>
+                      </div>
+                    )
+                  })}
                   <div className="grid gap-2">
                     <Label htmlFor={`${id}-summary`}>Summary</Label>
                     <Textarea id={`${id}-summary`} name="summary" dir="auto" defaultValue={matter.summary} rows={3} />
@@ -109,7 +167,12 @@ export default function DialogSpecimen() {
               </form>
             </DialogContent>
           </Dialog>
-          <p role="status" className="text-sm font-medium">{feedback}</p>
+          <div
+            data-feedback={saveMessage}
+            className="grid min-w-0 max-w-full text-sm font-medium wrap-anywhere after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-feedback)]"
+          >
+            <p role="status" className="col-start-1 row-start-1"><bdi>{feedback}</bdi></p>
+          </div>
         </div>
       </div>
     </section>
