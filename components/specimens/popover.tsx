@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react"
 
+import { NumberRoll } from "@/components/motion/number-roll"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Popover, PopoverContent, PopoverDescription, PopoverTrigger } from "@/components/ui/popover"
@@ -29,17 +30,23 @@ export default function PopoverSpecimen() {
     <div className="mx-auto max-w-lg text-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p role="status" aria-atomic="true" className="sr-only">{activeFilter.summary}</p>
-        <div aria-hidden="true" className="grid min-w-0 text-sm text-muted-foreground wrap-anywhere">
-          {filterOptions.map((option) => (
-            <span
-              key={option.label}
-              data-current={option === activeFilter}
-              className={`${styles.count} col-start-1 row-start-1 self-center justify-self-start rounded-sm`}
-            >
-              {option.summary}
+        {/* The count rolls its digits; the filter name swaps in its own reserved slot. */}
+        <p aria-hidden="true" data-slot="filter-summary" className="min-w-0 text-sm text-muted-foreground wrap-anywhere">
+          <bdi>
+            <NumberRoll value={activeFilter.matters.length} maxValue={matters.length} /> matters ·{" "}
+            <span className="inline-grid align-top">
+              {filterOptions.map((option) => (
+                <span
+                  key={option.label}
+                  data-current={option === activeFilter}
+                  className={`${styles.count} col-start-1 row-start-1 justify-self-start rounded-sm`}
+                >
+                  {option.label}
+                </span>
+              ))}
             </span>
-          ))}
-        </div>
+          </bdi>
+        </p>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="h-auto min-h-8 max-w-full py-1 whitespace-normal data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&[data-state=open]>svg]:rotate-180">

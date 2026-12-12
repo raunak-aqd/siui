@@ -7,6 +7,8 @@ function specimen(page: Page) {
 
   return {
     status: preview.getByRole("status"),
+    count: preview.locator('[data-slot="review-count"]'),
+    countStrip: preview.locator('[data-slot="review-count"] [data-digit]'),
     visibleMessage: preview.locator('p[data-current="true"]'),
     bar,
     fill: bar.locator('[data-slot="progress-indicator"]'),
@@ -60,7 +62,7 @@ test("exposes the review count, animates the fill and retains keyboard focus at 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/components/progress");
-  const { bar, fill, status, visibleMessage, advance, reset, exhibits } = specimen(page);
+  const { bar, fill, status, visibleMessage, advance, reset, exhibits, count, countStrip } = specimen(page);
 
   await expect(bar).toHaveAttribute("aria-valuemin", "0");
   await expect(bar).toHaveAttribute("aria-valuemax", "4");
@@ -117,6 +119,9 @@ test("exposes the review count, animates the fill and retains keyboard focus at 
   await page.keyboard.press("Space");
   await expect(bar).toHaveAttribute("aria-valuenow", "3");
   await expect(status).toHaveText("3 of 4 exhibits reviewed. Next for review: Revised loss schedule.");
+  // The visible count rolls its digit; only the final value is text.
+  await expect(count).toHaveText("3 of 4");
+  await expect(countStrip).toHaveAttribute("data-digit", "3");
   const intermediate = await sample.evaluate(({ frame }) => frame);
   await sample.dispose();
   expect(intermediate).toBeGreaterThan(0.51);
@@ -168,7 +173,7 @@ test("mirrors the fill and immediately shows final states in narrow dark RTL wit
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 
-  const { bar, fill, status, visibleMessage, advance, reset } = specimen(page);
+  const { bar, fill, status, visibleMessage, advance, reset, count, countStrip } = specimen(page);
   await expect(bar).toHaveAttribute("aria-valuenow", "2");
   expect(await fillMetrics(fill)).toMatchObject({ fraction: 0.5, rightGap: 0, animations: 0 });
 
@@ -180,6 +185,8 @@ test("mirrors the fill and immediately shows final states in narrow dark RTL wit
 
     await advance.press("Space");
     expect(await fillMetrics(fill)).toMatchObject({ fraction: 0.75, rightGap: 0, animations: 0 });
+    await expect(count).toHaveText("3 of 4");
+    expect(await countStrip.evaluate((element) => element.getAnimations().length)).toBe(0);
     await advance.press("Enter");
     expect(await fillMetrics(fill)).toMatchObject({ fraction: 1, rightGap: 0, animations: 0 });
     expect(await visibleMessage.evaluate((element) => ({
