@@ -5,12 +5,19 @@ import { cn } from "cn"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useInertOverlayBackground } from "@/components/ui/overlay-inert"
 import { XIcon } from "@/lib/icons"
 
 import "./sheet.css"
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+const SheetModalContext = React.createContext(true)
+
+function Sheet({ modal = true, ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  return (
+    <SheetModalContext value={modal}>
+      <SheetPrimitive.Root data-slot="sheet" modal={modal} {...props} />
+    </SheetModalContext>
+  )
 }
 
 function SheetTrigger({
@@ -49,6 +56,7 @@ function SheetOverlay({
 
 function SheetContent({
   className,
+  ref,
   children,
   side = "right",
   showCloseButton = true,
@@ -57,10 +65,14 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const modal = React.useContext(SheetModalContext)
+  const contentRef = useInertOverlayBackground(ref, modal)
+
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay data-overlay-backdrop="" />
       <SheetPrimitive.Content
+        ref={contentRef}
         data-slot="sheet-content"
         data-side={side}
         className={cn(

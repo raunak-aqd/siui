@@ -1,3 +1,4 @@
+import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
 test("opens by keyboard, scrolls evidence, traps focus and restores the opener", async ({ page }) => {
@@ -47,6 +48,47 @@ test("opens by keyboard, scrolls evidence, traps focus and restores the opener",
   await trigger.click()
   await backdrop.click({ position: { x: 8, y: 8 } })
   await expect(sheet).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
+test("keeps the hidden background inert until the retained exit finishes", async ({ page }) => {
+  await page.goto("/components/sheet")
+  await page.addStyleTag({ content: `
+    :is([data-slot="sheet-content"], [data-slot="sheet-overlay"])[data-state="closed"] {
+      animation-play-state: paused;
+    }
+  ` })
+
+  const trigger = page.getByRole("button", { name: "View matter evidence", includeHidden: true })
+  const background = page.locator('[data-slot="sidebar-wrapper"]')
+  const surface = page.locator('[data-slot="sheet-content"]')
+  const backdrop = page.locator('[data-slot="sheet-overlay"]')
+  await trigger.focus()
+  await page.keyboard.press("Enter")
+  await expect(background).toHaveAttribute("aria-hidden", "true")
+  await expect(background).toHaveAttribute("inert", "")
+  await expect(backdrop).not.toHaveAttribute("inert")
+  await expect(page.getByRole("region", { name: "Evidence documents" })).toBeFocused()
+
+  await page.keyboard.press("Escape")
+  await expect(surface).toHaveAttribute("data-state", "closed")
+  await expect(surface).toHaveCSS("animation-play-state", "paused")
+  await expect(surface).toHaveAttribute("inert", "")
+  await expect(background).toHaveAttribute("aria-hidden", "true")
+  await expect(background).toHaveAttribute("inert", "")
+  await trigger.evaluate((node) => node.focus())
+  await expect(trigger).not.toBeFocused()
+
+  const { violations } = await new AxeBuilder({ page }).withRules(["aria-hidden-focus"]).analyze()
+  expect(violations).toEqual([])
+
+  for (const layer of [backdrop, surface]) {
+    await layer.evaluate((node) => node.getAnimations().forEach((animation) => animation.finish()))
+  }
+  await expect(surface).toHaveCount(0)
+  await expect(backdrop).toHaveCount(0)
+  await expect(background).not.toHaveAttribute("inert")
+  await expect(background).not.toHaveAttribute("aria-hidden")
   await expect(trigger).toBeFocused()
 })
 
