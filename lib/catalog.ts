@@ -739,6 +739,66 @@ export const catalog = [
       rtl: "Align skeleton pieces to the same logical edges as the final content.",
     },
   },
+  {
+    slug: "slider",
+    name: "Slider",
+    group: "Actions and inputs",
+    summary: "Adjust a numeric review preference within a known range.",
+    guidance: {
+      usage: "Give the slider a visible label, a useful step size, and a readable current value.",
+      keyboard: "Tab to the thumb. Use arrows to adjust the value and Home or End to reach the limits.",
+      motion: "Update the value and thumb immediately. Keep decorative feedback steady and show the final state with reduced motion.",
+      rtl: "Place the minimum at inline start and let horizontal arrows move the thumb in their physical direction.",
+    },
+  },
+  {
+    slug: "spinner",
+    name: "Spinner",
+    group: "Feedback",
+    summary: "Show that an operation is underway when its progress cannot be measured.",
+    guidance: {
+      usage: "Name the operation beside the spinner and use one polite status to announce pending and completion.",
+      keyboard: "Keep focus on the initiating action and guard repeated activation while work is pending.",
+      motion: "Reserve space for wrapped status text. With reduced motion, keep the indicator still and update the text immediately.",
+      rtl: "Put the indicator at inline start and isolate matter IDs from surrounding text.",
+    },
+  },
+  {
+    slug: "toggle",
+    name: "Toggle",
+    group: "Actions and inputs",
+    summary: "Turn a document view preference on or off with a pressed button.",
+    guidance: {
+      usage: "Keep the label stable, expose the pressed state, and pair the selected tone with a visible mark.",
+      keyboard: "Tab focuses the toggle. Enter or Space changes its pressed state and keeps focus on the button.",
+      motion: "Apply the preference immediately and ease press and glyph feedback in place. Show the final state immediately with reduced motion.",
+      rtl: "Put the icon at inline start and preserve the checkmark shape.",
+    },
+  },
+  {
+    slug: "toggle-group",
+    name: "Toggle Group",
+    group: "Actions and inputs",
+    summary: "Switch between related views of the same document.",
+    guidance: {
+      usage: "Give the group a visible label. Keep one view selected when the document always needs a view.",
+      keyboard: "Tab enters on the selected view. Arrow keys move focus past disabled options. Enter or Space applies the focused view.",
+      motion: "Apply the selection immediately and ease the excerpt into its reserved space. With reduced motion, show it in place.",
+      rtl: "Place the first option at inline start. Horizontal arrows follow the visual order and vertical arrows keep their meaning.",
+    },
+  },
+  {
+    slug: "trace",
+    name: "Trace",
+    group: "Feedback",
+    summary: "Show what a task did, what is still running, and what needs review.",
+    guidance: {
+      usage: "Label each step’s state. Reveal source details or recovery guidance where it helps the reader act.",
+      keyboard: "Tab reaches expandable steps. Enter or Space toggles the detail and keeps focus on its trigger.",
+      motion: "Ease the caret and reveal details within a reserved slot. Show the final state immediately with reduced motion.",
+      rtl: "Align icons and details at inline start and mirror the closed caret.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

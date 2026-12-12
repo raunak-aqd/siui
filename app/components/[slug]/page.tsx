@@ -58,12 +58,17 @@ import SeparatorSpecimen from "../../../components/specimens/separator";
 import SheetSpecimen from "../../../components/specimens/sheet";
 import SidebarSpecimen from "../../../components/specimens/sidebar";
 import SkeletonSpecimen from "../../../components/specimens/skeleton";
+import SliderSpecimen from "../../../components/specimens/slider";
 import SonnerSpecimen from "../../../components/specimens/sonner";
+import SpinnerSpecimen from "../../../components/specimens/spinner";
 import SwitchSpecimen from "../../../components/specimens/switch";
 import TableSpecimen from "../../../components/specimens/table";
 import TabsSpecimen from "../../../components/specimens/tabs";
 import TextareaSpecimen from "../../../components/specimens/textarea";
+import ToggleGroupSpecimen from "../../../components/specimens/toggle-group";
+import ToggleSpecimen from "../../../components/specimens/toggle";
 import TooltipSpecimen from "../../../components/specimens/tooltip";
+import TraceSpecimen from "../../../components/specimens/trace";
 import { catalog, componentHref, type ComponentSlug } from "../../../lib/catalog";
 
 const specimens = {
@@ -127,6 +132,11 @@ const specimens = {
   separator: SeparatorSpecimen,
   sidebar: SidebarSpecimen,
   skeleton: SkeletonSpecimen,
+  slider: SliderSpecimen,
+  spinner: SpinnerSpecimen,
+  toggle: ToggleSpecimen,
+  "toggle-group": ToggleGroupSpecimen,
+  trace: TraceSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
