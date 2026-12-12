@@ -11,10 +11,12 @@ test("selects available evidence by keyboard and announces the current count", a
   const statement = evidence.getByRole("checkbox", { name: "Witness statement" });
   const archive = evidence.getByRole("checkbox", { name: "Correspondence archive" });
   const status = page.getByRole("region", { name: "Live preview" }).getByRole("status");
-  const mixedIndicator = bulk.locator("svg.lucide-minus");
-  const checkedIndicator = bulk.locator("svg.lucide-check");
+  const indicator = bulk.locator('[data-slot="checkbox-indicator"]');
+  const mixedIndicator = indicator.locator('[data-slot="checkbox-mixed-icon"]');
+  const checkedIndicator = indicator.locator('[data-slot="checkbox-check-icon"]');
 
   await expect(bulk).toHaveAttribute("aria-checked", "mixed");
+  await expect(indicator).toHaveAttribute("data-state", "indeterminate");
   await expect(mixedIndicator).toBeVisible();
   await expect(checkedIndicator).toBeHidden();
   await expect(agreement).toBeChecked();
@@ -29,6 +31,7 @@ test("selects available evidence by keyboard and announces the current count", a
   await expect(bulk).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Space");
   await expect(bulk).toBeChecked();
+  await expect(indicator).toHaveAttribute("data-state", "checked");
   await expect(checkedIndicator).toBeVisible();
   await expect(mixedIndicator).toBeHidden();
   await expect(agreement).toBeChecked();

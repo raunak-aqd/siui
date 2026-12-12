@@ -1,10 +1,10 @@
-# Folio
+# Legal workflows
 
 Use these page recipes for the AI-native legal OS. The order is the recommended rollout from the aqd shell, navigation, and detail layouts. The recipes describe product composition and can be applied in an app that consumes SIUI.
 
 ## Workspace anatomy
 
-Use a persistent navigation rail and a rounded inset work surface. At the top of the surface, show location and title at inline start and contextual actions at inline end. Below that, lead with the current task, then provide supporting context. Use a reading measure for prose and full available width for work queues, paired documents, and audit tables.
+Use a persistent navigation rail and a rounded inset work surface. At the top of the surface, show location and title at inline start and contextual actions at inline end. Below that, lead with the current task, then provide supporting context. Use the ink-and-cream neutral surfaces to organize the workspace. Reserve yellow for a mark or the primary action. Use a reading measure for prose and full available width for work queues, paired documents, and audit tables.
 
 At narrow widths, make workspace navigation dismissible and put evidence after the main task in reading order. Keep sticky actions from obscuring focus or validation. Preserve record identity, active filter, and draft content when switching between related views.
 
@@ -17,7 +17,7 @@ At narrow widths, make workspace navigation dismissible and put evidence after t
 | 3 | Contract detail and review | Keep record identity, document version, and lifecycle visible. Put review findings beside the document when space allows, with location links that open the cited clause. Preserve original text and clearly label proposed changes. Expose accept and reject as separate actions with feedback. |
 | 4 | AI workspace | Show the task, documents in scope, and run state. Keep citations near claims and link them to the source record and version. Distinguish AI suggestions from human decisions in labels and history. Show failure and retry in place, with the prompt and selection preserved. |
 | 5 | Approvals and signatures | Place the action, exact document version, scope, recipient, and effect together. Make progress, completion, and audit details readable. Keep confirmation cancellable and guard against repeat submissions. |
-| 6 | Playbooks, workflows, and audit | Make rule order, versions, ownership, and publication state visible. Show what changed and who acted. Match the navigation visible to a role with the corresponding route access. Use text with state color in dense timelines. |
+| 6 | Playbooks, workflows, and audit | Make rule order, versions, ownership, and publication state visible. Show what changed and who acted. Match the navigation visible to a role with the corresponding route access. Use explicit status labels and regular-weight glyphs in dense timelines. |
 
 ## Compose with the first ten
 

@@ -18,7 +18,7 @@ Use one local Conductor worktree per component and one integration workspace for
 | Acceptance behaviors | The label names the trigger. The keyboard can open the list, navigate, select, and dismiss it. Closing restores focus. The popup aligns in RTL and remains usable with reduced motion. |
 | Shared dependencies | Coordinate new packages, tokens, providers, or catalog changes with that owner. |
 
-Begin with the vendored Radix Nova primitive. Preserve upstream props, structure, focus behavior, and controlled or uncontrolled use. Add interaction feedback with semantic tokens and CSS where that covers the need. Put usage examples and scenario state in the specimen. Use a default export with no required props so the guide can render it. In the Playwright test, find the **Live preview** region for inline controls and query the page for portalled controls. See [Verification](verification.md) and [Design rules](../Design/README.md).
+Begin with the vendored Radix Nova primitive. Preserve upstream props, structure, focus behavior, and controlled or uncontrolled use. Add interaction feedback with semantic tokens and CSS where that covers the need. Use the default neutral state tokens and import icons through `@/lib/icons`. Put usage examples and scenario state in the specimen. Use a default export with no required props so the guide can render it. In the Playwright test, find the **Live preview** region for inline controls and query the page for portalled controls. See [Verification](verification.md) and [Design rules](../Design/README.md).
 
 ## Run local checks
 
@@ -37,7 +37,7 @@ For manual review in a local Conductor worktree, use the default **Run** action 
 pnpm dev --hostname 127.0.0.1 --port "$CONDUCTOR_PORT"
 ```
 
-Outside Conductor, `pnpm dev` serves the guide on the default port. When multiple worktrees run at once, point each test run at its own dev server. The default Playwright server uses port 3100 and can reuse a running server on that port.
+Outside Conductor, `pnpm dev` serves the guide on the default port. When multiple worktrees run at once, point each test run at its own dev server. The [Playwright configuration](../playwright.config.ts) defines the default local port and can reuse a running server there.
 
 ```sh
 PLAYWRIGHT_BASE_URL="http://127.0.0.1:$CONDUCTOR_PORT" pnpm test:e2e tests/components/select.spec.ts

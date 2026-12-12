@@ -1,8 +1,10 @@
 import * as React from "react"
 import {
   createHighlighterCore,
+  getTokenStyleObject,
   type GrammarState,
   type HighlighterCore,
+  type ThemeRegistration,
 } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
@@ -37,12 +39,26 @@ const aliases: Record<string, keyof typeof languages> = {
 
 let highlighter: Promise<HighlighterCore> | undefined
 
+const codeTheme = {
+  name: "siui",
+  type: "dark",
+  colors: {
+    "editor.foreground": "var(--foreground)",
+    "editor.background": "var(--background)",
+  },
+  tokenColors: [
+    { scope: "comment", settings: { foreground: "var(--muted-foreground)", fontStyle: "italic" } },
+    { scope: ["keyword", "storage", "markup.bold", "markup.heading"], settings: { fontStyle: "bold" } },
+    { scope: ["markup.italic", "string.quoted.docstring"], settings: { fontStyle: "italic" } },
+    { scope: ["markup.underline", "markup.changed"], settings: { fontStyle: "underline" } },
+    { scope: "markup.inserted", settings: { fontStyle: "bold" } },
+    { scope: "markup.deleted", settings: { fontStyle: "strikethrough" } },
+  ],
+} satisfies ThemeRegistration
+
 function getHighlighter() {
   highlighter ??= createHighlighterCore({
-    themes: [
-      import("shiki/themes/github-light.mjs"),
-      import("shiki/themes/github-dark.mjs"),
-    ],
+    themes: [codeTheme],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   })
@@ -86,8 +102,7 @@ export async function loadHighlighter(language: string) {
       const tokenize = (text: string) =>
         shiki.codeToTokens(text, {
           lang,
-          themes: { light: "github-light", dark: "github-dark" },
-          defaultColor: false,
+          theme: codeTheme.name,
           grammarState: state,
         }).tokens
 
@@ -100,15 +115,26 @@ export async function loadHighlighter(language: string) {
 
       return {
         lines: tokens.map((line) =>
-          line.map((token, index) => (
-            <span
-              key={index}
-              style={token.htmlStyle as React.CSSProperties}
-              className="text-(--shiki-light) dark:text-(--shiki-dark)"
-            >
-              {token.content}
-            </span>
-          ))
+          line.map((token, index) => {
+            const style = getTokenStyleObject(token)
+
+            return (
+              <span
+                key={index}
+                style={{
+                  // Terminal output can contain arbitrary RGB escapes. Keep emphasis and
+                  // represent any ANSI background with the same neutral surface token.
+                  color: lang === "ansi" ? undefined : style.color,
+                  backgroundColor: lang === "ansi" && token.bgColor ? "var(--muted)" : undefined,
+                  fontStyle: style["font-style"],
+                  fontWeight: style["font-weight"],
+                  textDecoration: style["text-decoration"],
+                }}
+              >
+                {token.content}
+              </span>
+            )
+          })
         ),
         state: shiki.getLastGrammarState(tokens),
       }

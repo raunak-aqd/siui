@@ -9,9 +9,9 @@ import { directionCookie, modeCookie } from "@/components/guide/navigation"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: { default: "Folio | SIUI Design System", template: "%s | Folio" },
-  description: "The foundations and components of the SIUI legal operating system.",
-  icons: { icon: "/folio-mark.svg" },
+  title: { default: "SIUI Design System", template: "%s | SIUI Design System" },
+  description: "Design foundations and interactive components for legal workflows.",
+  icons: { icon: "/siui-mark.svg" },
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

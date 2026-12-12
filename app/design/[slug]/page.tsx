@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "@/lib/icons"
 
 import { FoundationExample } from "@/components/guide/foundation-examples"
 import { foundations } from "@/components/guide/navigation"
@@ -28,24 +28,24 @@ export default async function FoundationPage({ params }: RouteProps) {
   const next = foundations[index + 1]
 
   return (
-    <article className="folio-foundation">
-      <header className="folio-foundation-header">
-        <p className="folio-kicker">Foundations</p>
+    <article className="siui-foundation">
+      <header className="siui-foundation-header">
+        <p className="siui-kicker">Foundations</p>
         <h1>{page.title}</h1>
         <p>{page.description}</p>
       </header>
       <FoundationExample slug={page.slug} />
-      <nav aria-label="Adjacent foundations" className="folio-pagination">
+      <nav aria-label="Adjacent foundations" className="siui-pagination">
         {previous && (
           <Link href={`/design/${previous.slug}`}>
-            <ArrowLeft className="folio-forward" size={17} aria-hidden="true" />
+            <ArrowLeft className="siui-forward" size={17} aria-hidden="true" />
             <span><small>Previous</small>{previous.title}</span>
           </Link>
         )}
         {next && (
           <Link href={`/design/${next.slug}`}>
             <span><small>Next</small>{next.title}</span>
-            <ArrowRight className="folio-forward" size={17} aria-hidden="true" />
+            <ArrowRight className="siui-forward" size={17} aria-hidden="true" />
           </Link>
         )}
       </nav>

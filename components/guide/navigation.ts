@@ -1,5 +1,5 @@
 export const foundations = [
-  { slug: "overview", title: "Overview", description: "The principles behind Folio and how the foundations fit together." },
+  { slug: "overview", title: "Overview", description: "How navigation, work surfaces, and workflow states fit together." },
   { slug: "colors", title: "Colors", description: "Semantic colors for surfaces, text, actions, and workflow states." },
   { slug: "typography", title: "Typography", description: "A typographic hierarchy for reading, working, and referencing." },
   { slug: "radius", title: "Radius", description: "Corner treatments that distinguish controls, panels, and badges." },

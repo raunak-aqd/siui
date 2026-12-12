@@ -1,10 +1,22 @@
 # Upstream shadcn/ui source
 
-The UI modules in this directory, `hooks/use-highlighted-code.ts`,
+The original UI modules in this directory, `hooks/use-highlighted-code.ts`,
 `hooks/use-mobile.ts`, `lib/highlighter.tsx`, and `lib/utils.ts` were
 generated from the official shadcn/ui Radix Nova registry on 2026-12-12 using
-shadcn CLI 4.24.1 and this project's RTL and Lucide configuration.
+shadcn CLI 4.24.1 with RTL enabled and Lucide as the baseline icon library.
 The vendored source is covered by the [upstream MIT notice](./LICENSE.shadcn).
+
+SIUI Design System configures the CLI for Phosphor. The maintained primitives
+import icons through [the shared adapter](../../lib/icons.ts), which uses
+Phosphor's SSR exports. SIUI also applies local accessibility, direction,
+motion, and semantic color changes. The AQD branding manifest at
+`aqd-monorepo/app/public/branding.json` specifies the palette used by
+[the default theme](../../styles/default.css). The design notes at
+`aqd-monorepo/docs/design/AQD-DESIGN.md` specify regular weight for controls
+and duotone for status and emphasis.
+
+The commands below record how the original baseline was generated with its
+historical configuration.
 
 ```sh
 pnpm dlx shadcn@4.24.1 add --all --yes
@@ -19,5 +31,5 @@ Of its 64 UI entries, 63 had source files. The
 contained no files, so the CLI generated no corresponding module.
 
 The [registry's `index` item](https://ui.shadcn.com/r/styles/radix-nova/index.json)
-declares shared dependencies and stylesheet setup. Its dependencies are in the
-project lockfile. The app owns its stylesheet separately.
+declares shared dependencies and stylesheet setup. The project lockfile records
+the current dependencies, including Phosphor. The app owns its stylesheet.

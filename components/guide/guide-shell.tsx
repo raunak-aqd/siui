@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { ArrowDownUp, ArrowLeftRight, ArrowUpRight, ChevronRight, House, LibraryBig, Moon, Search, Sun } from "lucide-react"
+import { ArrowDownUp, ArrowLeftRight, ArrowUpRight, ChevronRight, House, LibraryBig, Moon, Search, Sun } from "@/lib/icons"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -56,7 +56,7 @@ export function GuideShell({ children, initialMode, initialDirection, initialSid
   return (
     <DirectionProvider dir={direction}>
       <TooltipProvider delayDuration={250}>
-        <SidebarProvider className="folio-shell" defaultOpen={initialSidebarOpen}>
+        <SidebarProvider className="siui-shell" defaultOpen={initialSidebarOpen}>
           <GuideChrome mode={mode} direction={direction} toggleMode={toggleMode} toggleDirection={toggleDirection}>
             {children}
           </GuideChrome>
@@ -118,27 +118,27 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
 
   return (
     <>
-      <a className="folio-skip" href="#main-content">Skip to content</a>
+      <a className="siui-skip" href="#main-content">Skip to content</a>
       <Sidebar side={direction === "rtl" ? "right" : "left"} variant="inset" dir={direction} inert={!isMobile && !open} aria-label="Guide sidebar">
-        <SidebarHeader className="folio-sidebar-header">
-          <div className="folio-brand-row">
-            <Link className="folio-brand" href="/" onClick={selectRoute}>
-              <Image src="/folio-mark.svg" width="35" height="35" alt="" />
-              <span><strong>Folio</strong><small>SIUI Design System</small></span>
+        <SidebarHeader className="siui-sidebar-header">
+          <div className="siui-brand-row">
+            <Link className="siui-brand" href="/" onClick={selectRoute}>
+              <Image src="/siui-mark.svg" width="35" height="35" alt="" />
+              <span><strong>SIUI</strong><small>Design System</small></span>
             </Link>
             {isMobile && <SidebarTrigger aria-label="Close sidebar" aria-expanded={openMobile} />}
           </div>
-          <Button ref={searchTrigger} variant="outline" onClick={openSearch} className="folio-search-trigger" aria-keyshortcuts="Control+K Meta+K">
+          <Button ref={searchTrigger} variant="outline" onClick={openSearch} className="siui-search-trigger" aria-keyshortcuts="Control+K Meta+K">
             <Search aria-hidden="true" /> <span>Search guide</span><kbd aria-hidden="true">⌘ K</kbd>
           </Button>
         </SidebarHeader>
-        <SidebarContent className="folio-sidebar-content">
+        <SidebarContent className="siui-sidebar-content">
           <nav aria-label="Guide navigation">
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === "/"} className="folio-nav-home">
+                    <SidebarMenuButton asChild isActive={pathname === "/"} className="siui-nav-home">
                       <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={selectRoute}>
                         <House aria-hidden="true" /> Home
                       </Link>
@@ -165,7 +165,7 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
             ))}
           </nav>
         </SidebarContent>
-        <SidebarFooter className="folio-sidebar-footer">
+        <SidebarFooter className="siui-sidebar-footer">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === componentDirectory.href}>
@@ -178,25 +178,25 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="folio-inset">
-        <header className="folio-topbar">
-          <div className="folio-location">
+      <SidebarInset className="siui-inset">
+        <header className="siui-topbar">
+          <div className="siui-location">
             <SidebarTrigger ref={topbarTrigger} aria-label={!isMobile && open ? "Collapse sidebar" : "Open sidebar"}
               aria-expanded={isMobile ? openMobile : open} />
-            <nav className="folio-breadcrumbs" aria-label="Breadcrumb">
+            <nav className="siui-breadcrumbs" aria-label="Breadcrumb">
               <Link href="/">Guide</Link>
               <ChevronRight aria-hidden="true" />
               {group && <>
                 {group.title === "Components" ? (
-                  <Link className="folio-breadcrumb-group" href={componentDirectory.href}>{group.title}</Link>
-                ) : <span className="folio-breadcrumb-group">{group.title}</span>}
-                <ChevronRight className="folio-breadcrumb-group" aria-hidden="true" />
+                  <Link className="siui-breadcrumb-group" href={componentDirectory.href}>{group.title}</Link>
+                ) : <span className="siui-breadcrumb-group">{group.title}</span>}
+                <ChevronRight className="siui-breadcrumb-group" aria-hidden="true" />
               </>}
               <span aria-current="page">{currentTitle}</span>
             </nav>
           </div>
-          <div className="folio-toolbar">
-            <Button ref={mobileSearchTrigger} variant="ghost" size="icon" className="folio-mobile-search" aria-label="Search guide" onClick={openSearch}><Search aria-hidden="true" /></Button>
+          <div className="siui-toolbar">
+            <Button ref={mobileSearchTrigger} variant="ghost" size="icon" className="siui-mobile-search" aria-label="Search guide" onClick={openSearch}><Search aria-hidden="true" /></Button>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Dark mode" aria-pressed={mode === "dark"} onClick={toggleMode}>
@@ -207,7 +207,7 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" className="folio-direction" aria-label={`Right-to-left layout, ${direction.toUpperCase()}`} aria-pressed={direction === "rtl"} onClick={toggleDirection}>
+                <Button variant="ghost" className="siui-direction" aria-label={`Right-to-left layout, ${direction.toUpperCase()}`} aria-pressed={direction === "rtl"} onClick={toggleDirection}>
                   <ArrowLeftRight aria-hidden="true" /> <span>{direction.toUpperCase()}</span>
                 </Button>
               </TooltipTrigger>
@@ -215,7 +215,7 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
             </Tooltip>
           </div>
         </header>
-        <div className="folio-main" id="main-content" tabIndex={-1}>{children}</div>
+        <div className="siui-main" id="main-content" tabIndex={-1}>{children}</div>
       </SidebarInset>
       <GuideSearch open={searchOpen} onOpenChange={setSearchOpen} onSelect={selectRoute} restoreFocus={() => {
         const target = previousFocus.current
@@ -239,7 +239,7 @@ function GuideSearch({ open, onOpenChange, onSelect, restoreFocus }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="folio-search-dialog" onOpenAutoFocus={(event) => {
+      <DialogContent className="siui-search-dialog" onOpenAutoFocus={(event) => {
         event.preventDefault()
         input.current?.focus()
       }} onCloseAutoFocus={(event) => {
@@ -252,7 +252,7 @@ function GuideSearch({ open, onOpenChange, onSelect, restoreFocus }: {
         </DialogHeader>
         <Command label="Search guide pages" loop>
           <CommandInput ref={input} placeholder="Find a foundation or component…" />
-          <CommandList className="folio-search-results" label="Guide pages">
+          <CommandList className="siui-search-results" label="Guide pages">
             <CommandEmpty>No matching pages.</CommandEmpty>
             {searchGroups.map(({ title, items }) => (
               <CommandGroup key={title} heading={title}>
@@ -269,7 +269,7 @@ function GuideSearch({ open, onOpenChange, onSelect, restoreFocus }: {
             ))}
           </CommandList>
         </Command>
-        <div className="folio-search-keys" aria-hidden="true"><ArrowDownUp size={12} /> Navigate <kbd>↵</kbd> Open <kbd>Esc</kbd> Close</div>
+        <div className="siui-search-keys" aria-hidden="true"><ArrowDownUp size={12} /> Navigate <kbd>↵</kbd> Open <kbd>Esc</kbd> Close</div>
       </DialogContent>
     </Dialog>
   )

@@ -1,0 +1,175 @@
+/* SIUI semantic theme for Tailwind v4. Apply .dark to the document root for dark mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* AQD color source: aqd-monorepo/app/public/branding.json */
+  --siui-brand-yellow: #FEEE00;
+  --siui-brand-ink: #1A1600;
+  --siui-brand-cream: #FAFAF7;
+
+  --background: var(--siui-brand-cream);
+  --foreground: var(--siui-brand-ink);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--siui-brand-yellow);
+  --primary-foreground: var(--siui-brand-ink);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  --muted-foreground: color-mix(in srgb, var(--foreground) 66%, var(--background));
+  --accent: color-mix(in srgb, var(--foreground) 9%, var(--background));
+  --accent-foreground: var(--foreground);
+  --destructive: var(--foreground);
+  --destructive-foreground: var(--background);
+  --border: color-mix(in srgb, var(--foreground) 18%, var(--background));
+  --input: var(--muted-foreground);
+  --ring: var(--foreground);
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --success: var(--foreground);
+  --success-surface: var(--muted);
+  --warning: var(--foreground);
+  --warning-surface: var(--accent);
+  --chart-1: var(--foreground);
+  --chart-2: var(--muted-foreground);
+  --chart-3: color-mix(in srgb, var(--foreground) 82%, var(--background));
+  --chart-4: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  --chart-5: color-mix(in srgb, var(--foreground) 60%, var(--background));
+
+  --radius: 0.625rem;
+  --siui-font-sans: var(--font-geist-sans, system-ui, sans-serif);
+  --siui-font-mono: var(--font-geist-mono, ui-monospace, monospace);
+  --siui-font-display: Georgia, "Times New Roman", serif;
+  --siui-preview-ink: var(--siui-brand-cream);
+  --siui-preview-muted: color-mix(in srgb, var(--siui-brand-cream) 68%, var(--siui-brand-ink));
+  --siui-preview-highlight: color-mix(in srgb, var(--siui-brand-cream) 11%, transparent);
+  --siui-preview-grid: color-mix(in srgb, var(--siui-brand-cream) 13%, transparent);
+  --siui-preview-shadow: 0 16px 30px color-mix(in srgb, var(--siui-brand-ink) 34%, transparent);
+  --siui-shadow-soft: color-mix(in srgb, var(--siui-brand-ink) 9%, transparent);
+  --siui-shadow-strong: color-mix(in srgb, var(--siui-brand-ink) 24%, transparent);
+  --siui-shadow-surface: 0 1px 2px var(--siui-shadow-soft), 0 12px 36px -24px var(--siui-shadow-strong);
+  --siui-shadow-popover: 0 4px 8px -4px var(--siui-shadow-soft), 0 16px 36px -14px var(--siui-shadow-strong);
+  --siui-shadow-dialog: 0 10px 24px -10px var(--siui-shadow-soft), 0 28px 70px -24px var(--siui-shadow-strong);
+  --siui-focus-width: 2px;
+  --siui-focus-offset: 2px;
+  --siui-duration-fast: 120ms;
+  --siui-duration-normal: 200ms;
+  --siui-duration-slow: 280ms;
+  --siui-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --siui-layer-base: 0;
+  --siui-layer-sticky: 10;
+  --siui-layer-overlay: 50;
+}
+
+.dark {
+  --background: var(--siui-brand-ink);
+  --foreground: var(--siui-brand-cream);
+  --card: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  --popover: color-mix(in srgb, var(--foreground) 8%, var(--background));
+  --muted: color-mix(in srgb, var(--foreground) 8%, var(--background));
+  --muted-foreground: color-mix(in srgb, var(--foreground) 68%, var(--background));
+  --accent: color-mix(in srgb, var(--foreground) 12%, var(--background));
+  --border: color-mix(in srgb, var(--foreground) 24%, var(--background));
+  --siui-shadow-soft: color-mix(in srgb, var(--siui-brand-ink) 48%, transparent);
+  --siui-shadow-strong: color-mix(in srgb, var(--siui-brand-ink) 78%, transparent);
+}
+
+@theme inline {
+  --font-sans: var(--siui-font-sans);
+  --font-mono: var(--siui-font-mono);
+  --font-display: var(--siui-font-display);
+  --font-serif: var(--siui-font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  /* Text, including text-primary variants, needs contrast on the page surface. */
+  --text-color-primary: var(--foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --background-color-input: var(--muted);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-xs: calc(var(--radius) - 6px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --shadow-sm: var(--siui-shadow-surface);
+  --shadow-md: var(--siui-shadow-popover);
+  --shadow-lg: var(--siui-shadow-popover);
+  --shadow-xl: var(--siui-shadow-dialog);
+  --shadow-surface: var(--siui-shadow-surface);
+  --shadow-popover: var(--siui-shadow-popover);
+  --shadow-dialog: var(--siui-shadow-dialog);
+  --ease-siui: var(--siui-ease);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+}
+
+/* Keep the ring visible even on primitives with an outline reset. */
+:where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):focus-visible {
+  outline: var(--siui-focus-width) solid var(--ring);
+  outline-offset: var(--siui-focus-offset);
+}
+
+@media (forced-colors: active) {
+  :where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
