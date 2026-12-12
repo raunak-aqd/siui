@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Ellipsis, FileText, Search, ShieldCheck, X } from "@/lib/icons"
 
+import { IconTransitionExample } from "./icon-transition-example"
 import { MotionExample } from "./motion-example"
 import { foundations } from "./navigation"
 
@@ -176,23 +177,29 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
       return <MotionExample />
     case "iconography":
       return (
-        <Panel title="Phosphor icons">
-          <div className="siui-icon-grid">
-            {icons.map(({ Icon, name, use, weight }) => (
-              <div key={name} className="min-w-0">
-                <Icon size={weight === "duotone" ? 16 : 18} weight={weight} aria-hidden="true" />
-                <code className="wrap-anywhere">{name}</code>
-                <p>{use}</p>
-              </div>
-            ))}
-          </div>
-          <p className="siui-panel-note">
-            Use regular for navigation, controls, and dense rows. Use duotone at 15 px or larger
-            for prominent status icons and pair them with a label. Give icon-only controls an
-            accessible name and mirror directional arrows with the layout.{" "}
-            <a className="underline underline-offset-4" href="https://github.com/aqd-law/aqd-monorepo/blob/main/docs/design/AQD-DESIGN.md#iconography">aqd iconography notes</a>
-          </p>
-        </Panel>
+        <>
+          <Panel title="Phosphor icons">
+            <div className="siui-icon-grid">
+              {icons.map(({ Icon, name, use, weight }) => (
+                <div key={name} className="min-w-0">
+                  <Icon size={weight === "duotone" ? 16 : 18} weight={weight} aria-hidden="true" />
+                  <code className="wrap-anywhere">{name}</code>
+                  <p>{use}</p>
+                </div>
+              ))}
+            </div>
+            <p className="siui-panel-note">
+              Use regular for navigation, controls, and dense rows. Use duotone at 15 px or larger
+              for prominent status icons and pair them with a label. Give icon-only controls an
+              accessible name and mirror directional arrows with the layout.{" "}
+              <a className="underline underline-offset-4" href="https://github.com/aqd-law/aqd-monorepo/blob/main/docs/design/AQD-DESIGN.md#iconography">aqd iconography notes</a>
+            </p>
+          </Panel>
+          <section className="siui-doc-panel" aria-labelledby="icon-transitions">
+            <h2 id="icon-transitions">Icon transitions</h2>
+            <IconTransitionExample />
+          </section>
+        </>
       )
     case "focus":
       return (
