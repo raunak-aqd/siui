@@ -1,0 +1,15 @@
+.feedback[data-current="false"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feedback[data-current="true"] {
+    animation: feedback-enter var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  @keyframes feedback-enter {
+    from {
+      transform: translateY(3px);
+    }
+  }
+}
