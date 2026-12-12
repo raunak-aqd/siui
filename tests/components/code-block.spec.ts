@@ -41,7 +41,7 @@ test("copies the exact export by keyboard and animates confirmation in place", a
   await expect(copy).toHaveAccessibleName("Copy JSON")
   const confirmation = feedback.getByText("Copied", { exact: true })
   await expect(confirmation).toHaveCSS("transition-duration", "0.22s")
-  await expect(confirmation).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)")
+  await expect(confirmation).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
   expect(await measure(copy, code, wrap, adjacent)).toEqual(before)
   await expect(confirmation).toHaveCSS("opacity", "1")
   expect(await measure(copy, code, wrap, adjacent)).toEqual(before)

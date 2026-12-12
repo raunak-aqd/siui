@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test, type Locator } from "@playwright/test"
+import { everySide, hitAreaProbes } from "../hit-area"
 
 function geometry(...landmarks: Locator[]) {
   return Promise.all(landmarks.map((landmark) => landmark.evaluate((element) => {
@@ -122,4 +123,18 @@ test("keeps wrapped content and neighbors steady in narrow dark RTL with reduced
     await expect(toggle).toBeFocused()
     expect(await geometry(...landmarks)).toEqual(before)
   }
+})
+
+test("extends a small Toggle to a centered 40px hit area", async ({ page }) => {
+  await page.goto("/components/toggle")
+  const toggle = page.getByRole("region", { name: "Live preview" }).getByRole("button", { name: "Show changes", exact: true })
+  // The specimen enlarges its Toggle; return it to the 28px sm height to probe the primitive.
+  await toggle.evaluate((element: HTMLElement) => Object.assign(element.style, { minHeight: "0", height: "28px" }))
+  const probes = await hitAreaProbes(toggle)
+  expect(probes.height).toBe(28)
+  expect(probes.inside).toEqual(everySide(true))
+  expect(probes.outside).toEqual(everySide(false))
+  const box = (await toggle.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 + 19)
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
 })

@@ -1,6 +1,6 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="radio-group-indicator"] > span {
-    animation: siui-radio-select 220ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: siui-radio-select var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
   }
 }
 

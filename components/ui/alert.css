@@ -4,10 +4,10 @@
    media query, so reduced motion shows the alert in place immediately. */
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="alert"][data-siui-reveal] {
-    animation: siui-alert-reveal var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.23, 1, 0.32, 1)) backwards;
+    animation: siui-alert-reveal var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) backwards;
 
     & > svg {
-      animation: siui-alert-glyph var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.23, 1, 0.32, 1)) backwards;
+      animation: siui-alert-glyph var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) backwards;
     }
   }
 }

@@ -2,13 +2,18 @@
   interactivity: inert;
 }
 
+/* The height change reveals or removes the panel's content rather than moving
+   an on-screen element from A to B, so both directions use the ease-out
+   entrance/exit curve: the panel responds on the first frame and settles
+   gently. Expand takes the 220ms control tier; collapse is the 180ms exit
+   (about 75% of the entrance). */
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="accordion-content"][data-state="open"] {
-    animation: siui-accordion-expand 240ms cubic-bezier(0.2, 0, 0, 1);
+    animation: siui-accordion-expand var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   }
 
   [data-slot="accordion-content"][data-state="closed"]:not([hidden]) {
-    animation: siui-accordion-collapse 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: siui-accordion-collapse var(--siui-duration-exit, 180ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) forwards;
   }
 }
 

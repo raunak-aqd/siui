@@ -59,7 +59,8 @@ test("reads lifecycle labels and tabs to the linked badge", async ({ page }) => 
   expect(new Set(marks).size).toBe(4);
   await expect(lifecycle.getByRole("img")).toHaveCount(0);
   await expect(link).toHaveAccessibleName("Review details");
-  await expect(link).toHaveCSS("transition-duration", "0.2s");
+  await expect(link).toHaveCSS("transition-duration", "0.22s");
+  await expect(link).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)");
 
   await page.getByRole("link", { name: "Skip to content" }).press("Enter");
   for (let i = 0; i < 12; i++) {

@@ -1,5 +1,7 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 import { directionCookie, modeCookie } from "../../components/guide/navigation"
+import { buttonVariants } from "../../components/ui/button"
+import { everySide, hitAreaProbes } from "../hit-area"
 
 test("saves from the keyboard and keeps feedback readable in narrow dark RTL", async ({ baseURL, context, page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
@@ -187,7 +189,7 @@ test("interpolates the primary press color without moving the button", async ({ 
   const button = page.getByRole("region", { name: "Saving a review" }).getByRole("button")
   await button.hover()
   await expect(button).toHaveCSS("background-color", "rgb(41, 41, 41)")
-  const bounds = await button.boundingBox()
+  const bounds = await layoutBox(button)
   await page.mouse.down()
   const press = await button.evaluate((element) => {
     const animation = element.getAnimations().find((item) =>
@@ -207,7 +209,103 @@ test("interpolates the primary press color without moving the button", async ({ 
   expect(press?.end).toBe("rgb(16, 16, 16)")
   expect(press?.halfway).not.toBe(press?.end)
   expect(press?.halfway).not.toBe("rgb(41, 41, 41)")
-  expect(await button.boundingBox()).toEqual(bounds)
+  expect(await layoutBox(button)).toEqual(bounds)
   await page.mouse.move(0, 0)
   await page.mouse.up()
+})
+
+// Offset metrics ignore the visual press scale.
+function layoutBox(button: Locator) {
+  return button.evaluate((element: HTMLElement) => ({
+    left: element.offsetLeft,
+    top: element.offsetTop,
+    width: element.offsetWidth,
+    height: element.offsetHeight,
+  }))
+}
+
+test("scales to 0.97 under a pointer press but not under keyboard activation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/components/button")
+  const specimen = page.getByRole("region", { name: "Saving a review" })
+  const notes = specimen.getByRole("textbox", { name: "Review notes" })
+  const button = specimen.getByRole("button", { name: "Save review" })
+  const scaleTransitions = () => button.evaluate((element) =>
+    element.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === "scale").length
+  )
+  const resting = await layoutBox(button)
+  await expect(button).toHaveCSS("scale", "none")
+  await expect(button).toHaveCSS("transition-property", "background-color, color, scale")
+  await expect(button).toHaveCSS("transition-duration", "0.22s, 0.22s, 0.14s")
+  await expect(button).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1)")
+  await expect(button).toHaveCSS("will-change", "auto")
+
+  // Pointer: the fill and the 0.97 scale both apply, and the layout box stays put.
+  await button.hover()
+  await page.mouse.down()
+  await expect(button).toHaveCSS("background-color", "rgb(16, 16, 16)")
+  await expect(button).toHaveCSS("scale", "0.97")
+  expect(await layoutBox(button)).toEqual(resting)
+  // Release away from the button so the press does not save.
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  await expect(button).toHaveCSS("scale", "none")
+  expect(await layoutBox(button)).toEqual(resting)
+
+  // Keyboard: Space applies the pressed fill without scaling.
+  await notes.focus()
+  await page.keyboard.press("Tab")
+  await expect(button).toBeFocused()
+  await page.keyboard.down("Space")
+  expect(await button.evaluate((element) => element.matches(":active:focus-visible"))).toBe(true)
+  await expect(button).toHaveCSS("background-color", "rgb(16, 16, 16)")
+  await page.waitForTimeout(200)
+  await expect(button).toHaveCSS("scale", "none")
+  expect(await scaleTransitions()).toBe(0)
+  // Blur before releasing so the keyboard press does not save.
+  await button.evaluate((element) => element.blur())
+  await page.keyboard.up("Space")
+})
+
+test("keeps the pressed fill without scaling when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/components/button")
+  const button = page.getByRole("region", { name: "Saving a review" }).getByRole("button", { name: "Save review" })
+  await button.hover()
+  await page.mouse.down()
+  await expect(button).toHaveCSS("background-color", "rgb(16, 16, 16)")
+  await page.waitForTimeout(200)
+  await expect(button).toHaveCSS("scale", "none")
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+})
+
+test("link Buttons keep the fill only, while other variants carry the pointer press scale", () => {
+  for (const variant of ["default", "outline", "secondary", "ghost", "destructive"] as const) {
+    expect(buttonVariants({ variant })).toContain("motion-safe:active:not-focus-visible:not-disabled:not-aria-disabled:not-aria-busy:scale-97")
+  }
+  expect(buttonVariants({ variant: "link" })).not.toContain("scale-97")
+})
+
+test("extends small Buttons to a centered 40px hit area and turns it off in groups", async ({ page }) => {
+  await page.goto("/components/table")
+  const follow = page.getByRole("button", { name: /^Follow Alder House lease/ })
+  const icon = await hitAreaProbes(follow)
+  expect([icon.width, icon.height]).toEqual([32, 32])
+  expect(icon.inside).toEqual(everySide(true))
+  expect(icon.outside).toEqual(everySide(false))
+
+  await page.goto("/components/attachment")
+  const retry = page.getByRole("button", { name: /^Retry upload/ })
+  const extraSmall = await hitAreaProbes(retry)
+  expect(extraSmall.height).toBe(24)
+  // The neighbouring attachment action owns the space beside Retry, so probe the block axis.
+  expect([extraSmall.inside.top, extraSmall.inside.bottom]).toEqual([true, true])
+  expect([extraSmall.outside.top, extraSmall.outside.bottom]).toEqual([false, false])
+
+  // Grouped Buttons touch, so taps stay on each visible box.
+  await page.goto("/components/button-group")
+  const grouped = page.getByRole("region", { name: "Live preview" }).getByRole("button", { name: "Previous document" })
+  await expect(grouped).toHaveCSS("position", "relative")
+  expect(await grouped.evaluate((element) => getComputedStyle(element, "::after").display)).toBe("none")
 })
