@@ -102,13 +102,19 @@ test("retargets one underline from its current position during rapid pointer sel
     const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     const select = (tab: Element) => tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
     const left = () => line.getBoundingClientRect().left
+    function transformTransition() {
+      const transition = line.getAnimations().find((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty === "transform"
+      )
+      if (!transition) throw new Error("Expected an underline transform transition")
+      return transition
+    }
+
     const start = left()
     select(activity)
     await frame()
     // Sample the live transition at an exact time, independent of browser frame rate.
-    const travel = line.getAnimations().find((animation) =>
-      animation instanceof CSSTransition && animation.transitionProperty === "transform"
-    )!
+    const travel = transformTransition()
     travel.pause()
     travel.currentTime = 80
     const midFlight = left()
@@ -116,9 +122,15 @@ test("retargets one underline from its current position during rapid pointer sel
     const { transitionDuration, transitionTimingFunction } = timing
     select(review)
     await frame()
-    const resumed = left()
+    const retargeted = transformTransition()
+    // The first sampled frame can already include travel toward Review.
+    retargeted.pause()
+    retargeted.currentTime = 0
+    const retargetStart = left()
+    retargeted.play()
     return {
-      start, midFlight, resumed, transitionDuration, transitionTimingFunction,
+      start, midFlight, retargetStart, transitionDuration, transitionTimingFunction,
+      replacedTransition: retargeted !== travel,
       activityX: activity.getBoundingClientRect().left,
       overviewSelected: overview.getAttribute("aria-selected"),
       reviewSelected: review.getAttribute("aria-selected"),
@@ -126,7 +138,8 @@ test("retargets one underline from its current position during rapid pointer sel
   })
   expect(motion.midFlight).toBeGreaterThan(motion.start + 1)
   expect(motion.midFlight).toBeLessThan(motion.activityX - 1)
-  expect(Math.abs(motion.resumed - motion.midFlight)).toBeLessThan(1)
+  expect(motion.replacedTransition).toBe(true)
+  expect(Math.abs(motion.retargetStart - motion.midFlight)).toBeLessThan(1)
   expect(motion.transitionDuration).toBe("0.22s, 0.22s")
   expect(motion.transitionTimingFunction).toBe("cubic-bezier(0.2, 0.7, 0.3, 1), cubic-bezier(0.2, 0.7, 0.3, 1)")
   expect(motion.overviewSelected).toBe("false")
