@@ -173,8 +173,10 @@ for (const direction of ["ltr", "rtl"] as const) {
           animation instanceof CSSTransition && animation.transitionProperty === propertyName
         );
         if (transition) {
+          // Reversed transitions are shortened, so pause at a fraction of this one's duration.
+          const duration = Number(transition.effect?.getComputedTiming().duration ?? 220);
           transition.pause();
-          transition.currentTime = 70;
+          transition.currentTime = duration * 0.32;
         }
       });
     });
