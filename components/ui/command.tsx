@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/input-group"
 import { SearchIcon, CheckIcon } from "@/lib/icons"
 
+// Adapted from the shadcn Radix Nova Command, backed by cmdk.
 function Command({
   className,
   ...props
@@ -26,7 +27,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
+        "group/command flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
         className
       )}
       {...props}
@@ -47,19 +48,30 @@ function CommandDialog({
   className?: string
   showCloseButton?: boolean
 }) {
+  const opener = React.useRef<HTMLElement>(null)
+
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn(
           "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
           className
         )}
         showCloseButton={showCloseButton}
+        onOpenAutoFocus={(event) => {
+          const active = (event.target as HTMLElement).ownerDocument.activeElement
+          opener.current = active instanceof HTMLElement ? active : null
+        }}
+        onCloseAutoFocus={() => {
+          // The public wrapper opens without a Radix DialogTrigger.
+          opener.current?.focus({ preventScroll: true })
+          opener.current = null
+        }}
       >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
         {children}
       </DialogContent>
     </Dialog>
@@ -158,13 +170,14 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:text-muted-foreground data-selected:bg-accent data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group-has-[[cmdk-input]:focus-visible]/command:data-selected:outline-2 group-has-[[cmdk-input]:focus-visible]/command:data-selected:-outline-offset-2 group-has-[[cmdk-input]:focus-visible]/command:data-selected:outline-solid group-has-[[cmdk-input]:focus-visible]/command:data-selected:outline-ring forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2 forced-colors:data-selected:outline-solid forced-colors:data-selected:outline-[Highlight]",
         className
       )}
       {...props}
     >
       {children}
-      <CheckIcon className="ms-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
+      <CheckIcon aria-hidden="true" className="ms-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
     </CommandPrimitive.Item>
   )
 }
