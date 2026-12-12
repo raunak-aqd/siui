@@ -19,7 +19,9 @@ import { Switch } from "@/components/ui/switch"
 import { PendingTabPanel, TabLoadingStatus, TabPanelSkeleton, usePendingTabsDemo } from "@/components/guide/pending-tabs-demo"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { CircleAlert, CircleCheck, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
+import { CaretDown, CircleAlert, CircleCheck, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
+
+import styles from "./text-reveal.module.css"
 
 function SpecimenLink({ slug, children }: { slug: string; children: ReactNode }) {
   return (
@@ -182,6 +184,40 @@ function SelectionPattern() {
   )
 }
 
+function TextRevealExample() {
+  const noteId = useId()
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section className="siui-doc-panel" aria-labelledby="motion-text-reveal">
+      <h2 id="motion-text-reveal">Text reveal</h2>
+      <p>Open the review note to see how the heading leads the supporting text.</p>
+      <Button
+        type="button"
+        variant="outline"
+        className="group/reveal my-3"
+        aria-controls={noteId}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        Review note
+        <CaretDown
+          aria-hidden="true"
+          data-icon="inline-end"
+          className="group-aria-expanded/reveal:rotate-180 transition-transform duration-(--siui-duration-normal) ease-siui motion-reduce:transition-none"
+        />
+      </Button>
+      <span role="status" className="sr-only">{isOpen ? "Review note available." : ""}</span>
+      <div className="min-w-0 rounded-lg border border-border bg-muted/40 p-3 sm:p-4">
+        <div id={noteId} className={styles.copy} aria-hidden={!isOpen} inert={!isOpen}>
+          <h3>Confirm the signing authority</h3>
+          <p className={styles.supporting}>Check who can sign for each party before sending the agreement for approval.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function StaggerExample() {
   const checklistId = useId()
   const [checklist, setChecklist] = useState<"closed" | "entering" | "open">("closed")
@@ -256,6 +292,7 @@ export function MotionExample() {
         </Pattern>
       </div>
 
+      <TextRevealExample />
       <StaggerExample />
 
       <section className="siui-doc-panel" aria-labelledby="motion-timing">
