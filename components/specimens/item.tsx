@@ -87,7 +87,7 @@ function EvidenceRow({ record, included, onToggle }: {
         <Button
           type="button"
           variant={included ? "default" : "outline"}
-          className={`${actionClass} aria-pressed:border-(--siui-state-indicator)`}
+          className={`${actionClass} aria-pressed:border-(--siui-state-indicator) aria-pressed:focus-visible:border-transparent`}
           aria-label={`Include ${record.title} in bundle`}
           aria-pressed={included}
           onClick={onToggle}
