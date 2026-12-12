@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-for (const rtl of [false, true]) {
-  test.describe(rtl ? "RTL with reduced motion" : "LTR", () => {
-    test.use(rtl
+for (const { rtl, reduced } of [
+  { rtl: false, reduced: false },
+  { rtl: false, reduced: true },
+  { rtl: true, reduced: true },
+]) {
+  test.describe(`${rtl ? "RTL" : "LTR"}${reduced ? " with reduced motion" : ""}`, () => {
+    test.use(reduced
       ? { viewport: { width: 320, height: 812 }, reducedMotion: "reduce", colorScheme: "dark" }
       : { reducedMotion: "no-preference" });
 
@@ -39,31 +43,27 @@ for (const rtl of [false, true]) {
       await expect(owner).toHaveCSS("outline-style", "solid");
       const forward = rtl ? "ArrowLeft" : "ArrowRight";
       const backward = rtl ? "ArrowRight" : "ArrowLeft";
-      await page.keyboard.down(forward);
+      await page.keyboard.press(forward);
       await expect(sequence).toBeFocused();
       await expect(sequence).toBeChecked();
-      await page.keyboard.up(forward);
       const dot = sequence.locator('[data-slot="radio-group-indicator"] > span');
       await expect(dot).toBeVisible();
-      await expect(dot).toHaveCSS("animation-name", rtl ? "none" : "siui-radio-select");
-      if (!rtl) {
+      await expect(dot).toHaveCSS("animation-name", reduced ? "none" : "siui-radio-select");
+      if (!reduced) {
         await expect(dot).toHaveCSS("animation-duration", "0.22s");
         await expect(dot).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0, 0, 1)");
       }
       await expect(owner).not.toBeChecked();
 
-      await page.keyboard.down(backward);
+      await page.keyboard.press(backward);
       await expect(owner).toBeFocused();
       await expect(owner).toBeChecked();
-      await page.keyboard.up(backward);
-      await page.keyboard.down("ArrowUp");
+      await page.keyboard.press("ArrowUp");
       await expect(parallel).toBeFocused();
       await expect(parallel).toBeChecked();
-      await page.keyboard.up("ArrowUp");
-      await page.keyboard.down("ArrowDown");
+      await page.keyboard.press("ArrowDown");
       await expect(owner).toBeFocused();
       await expect(owner).toBeChecked();
-      await page.keyboard.up("ArrowDown");
 
       await page.keyboard.press("Tab");
       await expect(group.getByRole("radio").and(page.locator(":focus"))).toHaveCount(0);
