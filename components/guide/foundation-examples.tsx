@@ -16,8 +16,8 @@ const colors = [
   { title: "Workspace", token: "--background", ink: "--foreground", utility: "bg-background", detail: "Calm neutral surface" },
   { title: "Text", token: "--foreground", ink: "--background", utility: "text-foreground", detail: "Primary text" },
   { title: "Primary Button", token: "--siui-action-background", ink: "--siui-action-foreground", utility: "Button default variant", detail: "Near-black fill with logo gold text and icons" },
-  { title: "Shared primary", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Shared component accent" },
-  { title: "Interaction surface", token: "--accent", ink: "--accent-foreground", utility: "bg-accent", detail: "Active and hovered rows" },
+  { title: "Selected controls", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Gold text and marks on ink" },
+  { title: "Interaction surface", token: "--accent", ink: "--accent-foreground", utility: "bg-accent", detail: "Soft gold wash for hover and highlighting" },
   { title: "Muted", token: "--muted", ink: "--muted-foreground", utility: "bg-muted", detail: "Supporting surfaces" },
   { title: "Popover", token: "--popover", ink: "--popover-foreground", utility: "bg-popover", detail: "Menus and overlays" },
   { title: "Success", token: "--success-surface", ink: "--success", utility: "bg-success-surface", detail: "Label completed checks" },
@@ -104,7 +104,7 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
             <p className="mt-2">
               The default Button uses near-black with text and icons in aqd logo gold. Hover uses a
               charcoal fill and pressing darkens it further. The checked default Switch shares
-              the Button’s base palette. Field focus stays blue.
+              the Button’s base palette. Checked and selected controls use the same ink and gold.
             </p>
             <Button asChild className="mt-3">
               <Link href="/components/button">
@@ -197,7 +197,7 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
     case "focus":
       return (
         <Panel title="Keyboard focus">
-          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The <code>--ring</code> indicator surrounds a standalone field or the whole grouped field. A separate action keeps its own keyboard focus.</p>
+          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The <code>--ring</code> indicator uses ink in light mode and gold in dark mode. A soft gold halo accompanies the single perimeter around a standalone field or group. A separate action keeps its own keyboard focus.</p>
           <div className="siui-focus-row">
             <div className="siui-focus-field"><Label htmlFor="focus-reference">Matter reference</Label><Input id="focus-reference" placeholder="MAT-0248" /></div>
             <div className="siui-focus-field">
