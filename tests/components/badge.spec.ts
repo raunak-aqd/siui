@@ -21,6 +21,9 @@ test("reads lifecycle labels and tabs to the linked badge", async ({ page }) => 
     "Closed",
   ]);
   await expect(badges.nth(1)).toHaveAttribute("data-variant", "gold");
+  await expect(badges.nth(1)).toHaveCSS("background-color", "rgb(23, 23, 23)");
+  await expect(badges.nth(1)).toHaveCSS("color", "rgb(252, 210, 24)");
+  await expect(badges.nth(1).locator("svg")).toHaveCSS("color", "rgb(252, 210, 24)");
   const marks = await badges.locator('svg[aria-hidden="true"]').evaluateAll((icons) =>
     icons.map((icon) => icon.innerHTML)
   );

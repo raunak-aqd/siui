@@ -9,10 +9,7 @@
   --siui-switch-ink: var(--siui-ink);
   /* Gold sampled from the opaque pixels of aqd-circle.png. */
   --siui-logo-gold: #FCD218;
-  --siui-switch-gold: var(--siui-logo-gold);
   --siui-switch-thumb: var(--siui-white);
-  --siui-switch-gold-thumb: var(--siui-ink);
-  --siui-switch-gold-border: var(--input);
   --siui-switch-off: #8A8A8A;
 
   --background: var(--siui-white);
@@ -107,7 +104,6 @@
   --sidebar: #1C1C1C;
   --siui-action-border: #808080;
   --siui-switch-ink: #737373;
-  --siui-switch-gold-border: transparent;
   --siui-overlay: color-mix(in srgb, #000000 26%, transparent);
   --siui-shadow-soft: color-mix(in srgb, #000000 28%, transparent);
   --siui-shadow-strong: color-mix(in srgb, #000000 52%, transparent);
@@ -238,17 +234,24 @@
   background-color: var(--siui-state-indicator);
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :where([data-slot="input"], [data-slot="textarea"]):not([data-input-group-control]):focus-visible,
-  :where([data-slot="input-group"]):has(> [data-input-group-control]:focus-visible) {
-    animation-name: siui-gold-field-halo;
+/* Draw the diffuse halo on the same surface as the field's sharp outline. */
+@media (forced-colors: none) {
+  :where(
+    :is([data-slot="input"], [data-slot="textarea"]):not([data-input-group-control]):focus-visible,
+    [data-slot="input-group"]:has(> [data-input-group-control]:focus-visible)
+  ) {
+    box-shadow: 0 0 8px 1px var(--siui-focus-halo);
   }
-}
 
-@keyframes siui-gold-field-halo {
-  0% { box-shadow: 0 0 0 0 transparent; }
-  25% { box-shadow: 0 0 6px 3px var(--siui-focus-halo); }
-  100% { box-shadow: 0 0 9px 4px transparent; }
+  :where([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"]):where(:not([data-input-group-control])) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: box-shadow var(--siui-duration-normal) var(--siui-ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+  }
 }
 
 @media (forced-colors: active) {

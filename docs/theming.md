@@ -11,7 +11,7 @@ The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text a
 | `--ring`, `--siui-field-focus`, `--siui-focus-halo` | Crisp mode-aware outline and soft gold halo |
 | `--siui-state-indicator` | Ink on light surfaces and gold on dark surfaces for selection marks and fills that need contrast |
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
-| `--siui-switch-blue`, `--siui-switch-ink`, `--siui-switch-gold` | Checked tracks, with ink adjusted in dark mode for visibility. Gold uses `#FCD218`, sampled from the logo. |
+| `--siui-switch-blue`, `--siui-switch-ink` | Optional checked tracks. Ink lightens in dark mode for visibility. |
 | `--muted`, `--border`, `--input` | Supporting surfaces, quiet separators, and identifiable control boundaries |
 
 Start in [`styles/default.css`](../styles/default.css) for exact token values. [`app/globals.css`](../app/globals.css) imports it and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root. Use that boundary for an app-wide theme so body-level portals inherit the same values.
@@ -32,7 +32,7 @@ Tailwind maps semantic variables to utilities such as `bg-background`, `text-mut
 
 ## Switch and field examples
 
-The default Switch takes its checked colors from the primary action tokens and falls back to ink and gold when those tokens are absent. An inset border uses `--input` to keep the checked track visible in dark mode. The off state uses a gray track and white thumb. Use `tone="blue"`, `tone="ink"`, or `tone="gold"` to opt into another checked track color. The gold tone uses a dark thumb. Keep the label stable across states.
+The default Switch takes its checked colors from the primary action tokens and falls back to ink and gold when those tokens are absent. An inset border uses `--input` to keep the checked track visible in dark mode. The off state uses a gray track and white thumb. Use `tone="blue"` or `tone="ink"` to opt into an alternate checked track with a white thumb. Keep the label stable across states.
 
 ```tsx
 <Label htmlFor="matter-updates">Matter updates</Label>
@@ -40,12 +40,9 @@ The default Switch takes its checked colors from the primary action tokens and f
 
 <Label htmlFor="digest">Weekly digest</Label>
 <Switch id="digest" tone="ink" defaultChecked />
-
-<Label htmlFor="highlights">Brand highlights</Label>
-<Switch id="highlights" tone="gold" defaultChecked />
 ```
 
-The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 220 ms. With reduced motion, both snap to their end states. Use a standalone `Input` for a plain field and `InputGroup` with `InputGroupInput` for a field with an addon. The group draws one focus perimeter while the input keeps the caret and accessible name. The halo uses the existing 220 ms timing, and reduced motion and forced colors keep the perimeter without the animated halo. Check focus in both modes, including an independently focusable action when a group has one.
+The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 220 ms. With reduced motion, both snap to their end states. Use a standalone `Input` or `Textarea` for a plain field. For a field with an addon, use `InputGroup` with `InputGroupInput` or `InputGroupTextarea`. The group draws one focus perimeter while its field keeps the caret and accessible name. The gold halo stays visible while the field matches `:focus-visible` and eases in and out over 220 ms. Reduced motion shows the halo immediately. Forced colors uses the system focus outline. Check focus in both modes, including an independently focusable action when a group has one.
 
 ## Add a theme
 

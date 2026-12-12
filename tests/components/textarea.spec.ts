@@ -22,7 +22,9 @@ test("preserves native keyboard editing, selection, focus and resizing", async (
   await expect(draft).toBeFocused();
   await expect(draft).toHaveCSS("outline-width", "2px");
   await expect(draft).toHaveCSS("outline-style", "solid");
-  await expect(draft).toHaveCSS("animation-duration", "0.25s");
+  await expect(draft).toHaveCSS("transition-property", "box-shadow");
+  await expect(draft).toHaveCSS("transition-duration", "0.22s");
+  await expect(draft).toHaveCSS("box-shadow", / 0px 0px 8px 1px$/);
   await page.keyboard.type("First");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Second");
@@ -31,6 +33,7 @@ test("preserves native keyboard editing, selection, focus and resizing", async (
 
   await page.keyboard.press("Tab");
   await expect(submitted).toBeFocused();
+  await expect(draft).toHaveCSS("box-shadow", "none");
   await expect(submitted).toHaveCSS("outline-width", "2px");
   await expect(submitted).toHaveAttribute("readonly", "");
   const original = await submitted.inputValue();

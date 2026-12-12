@@ -215,7 +215,7 @@ for (const { direction, dark, forcedColors } of [
     await expect(field).toHaveCSS("outline-width", "2px");
     await expect(field).toHaveCSS("outline-style", "solid");
     await expect(field).toHaveCSS("outline-offset", "-1px");
-    await expect(field).toHaveCSS("box-shadow", "none");
+    await expect(field).toHaveCSS("box-shadow", forcedColors ? "none" : / 0px 0px 8px 1px$/);
     await expect(query).toHaveCSS("outline-style", "none");
     await expect(query).toHaveCSS("border-top-width", "0px");
     await expect(query).toHaveCSS("box-shadow", "none");
