@@ -49,4 +49,8 @@ PLAYWRIGHT_BASE_URL="http://127.0.0.1:$CONDUCTOR_PORT" pnpm test:e2e tests/compo
 2. Hand off the component branch or revision, changed paths, specimen URL path, commands run and their results, and any remaining limitation. Review the diff in Conductor and record local review feedback on the relevant lines.
 3. In the integration workspace, merge the reviewed component branch locally and wire its slug into the catalog when needed. Bring in related shared changes with their owners. Run `pnpm typecheck`, `pnpm build`, and `pnpm test:e2e` against the combined tree. Open the catalog and the integrated specimen to verify the actual entry point. Resolve integration failures before moving to the next component.
 
+## End-of-task cleanup
+
+The coordinator must use Conductor `ArchiveWorkspaces` for completed, agent-created SIUI task worktrees once their sessions have settled, their Git working trees are clean, their task commits are on the target branch, and needed artifacts have been preserved. Keep the coordinator workspace, user-created workspaces, and unfinished workspaces. Preserve all branches.
+
 See [Conductor workspaces and branches](https://www.conductor.build/docs/concepts/workspaces-and-branches) and the [Diff Viewer](https://www.conductor.build/docs/reference/diff-viewer) for app controls.
