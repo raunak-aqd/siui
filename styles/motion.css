@@ -1,0 +1,133 @@
+@property --siui-overlay-travel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components {
+  :where(
+    [data-slot="dialog-content"],
+    [data-slot="dialog-overlay"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="tooltip-content"]
+  )[data-state="closed"] {
+    /* Radix can supply pointer-events inline on its layers. */
+    pointer-events: none !important;
+    interactivity: inert;
+    opacity: 0;
+
+    /* Keep the exit name when the preference changes mid-exit so Presence
+       can still receive its animationend. */
+    animation: siui-overlay-exit var(--siui-overlay-exit, 0.01ms) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(
+      [data-slot="dialog-content"],
+      [data-slot="dialog-overlay"],
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="tooltip-content"]
+    ) {
+      transition-property: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      [data-slot="dialog-content"],
+      [data-slot="dialog-overlay"],
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="tooltip-content"]
+    ) {
+      --siui-overlay-enter: 150ms;
+      --siui-overlay-exit: 110ms;
+      --siui-overlay-enter-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+      --siui-overlay-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+
+      transition-property: opacity, scale, --siui-overlay-travel;
+      transition-duration: var(--siui-overlay-enter);
+      transition-timing-function: var(--siui-overlay-enter-ease);
+
+      &[data-state="closed"] {
+        transition-duration: var(--siui-overlay-exit);
+        transition-timing-function: var(--siui-overlay-exit-ease);
+      }
+
+      @starting-style {
+        &:is([data-state="open"], [data-state$="-open"]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    :is([data-slot="dialog-content"], [data-slot="dialog-overlay"]) {
+      --siui-overlay-enter: 180ms;
+      --siui-overlay-exit: 130ms;
+    }
+
+    [data-slot="dialog-content"] {
+      &[data-state="closed"] { scale: 0.98; }
+
+      @starting-style {
+        &[data-state="open"] { scale: 0.98; }
+      }
+    }
+
+    [data-slot="tooltip-content"] {
+      --siui-overlay-enter: 120ms;
+      --siui-overlay-exit: 90ms;
+    }
+
+    /* A retained focus scope does not run Radix's mount autofocus again.
+       Signal reopening even when the visual transition has no distance left. */
+    :where(
+      [data-slot="dialog-content"],
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"]
+    )[data-state="open"] {
+      animation-name: siui-overlay-enter;
+      animation-duration: 1ms;
+    }
+
+    /* Radix reports the final physical side after collision handling.
+       Item-aligned Select has no side and fades in place. */
+    :where(
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="tooltip-content"]
+    )[data-side] {
+      translate:
+        calc(var(--siui-overlay-x, 0px) * var(--siui-overlay-travel))
+        calc(var(--siui-overlay-y, 0px) * var(--siui-overlay-travel));
+
+      &[data-side="top"] { --siui-overlay-y: 5px; }
+      &[data-side="bottom"] { --siui-overlay-y: -5px; }
+      &[data-side="left"] { --siui-overlay-x: 5px; }
+      &[data-side="right"] { --siui-overlay-x: -5px; }
+      &[data-state="closed"] { --siui-overlay-travel: 1; }
+
+      @starting-style {
+        &:is([data-state="open"], [data-state$="-open"]) {
+          --siui-overlay-travel: 1;
+        }
+      }
+    }
+  }
+}
+
+@keyframes siui-overlay-enter {
+  from { visibility: visible; }
+}
+
+@keyframes siui-overlay-exit {
+  from { visibility: visible; }
+  to { visibility: hidden; }
+}

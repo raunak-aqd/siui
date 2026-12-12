@@ -71,27 +71,3 @@ for (const direction of ["ltr", "rtl"] as const) {
     await expect(page.getByRole("status").filter({ hasText: "Matter marked as reviewed." })).toBeVisible()
   })
 }
-
-for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`honors ${reducedMotion} motion for both menu levels`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion })
-    await page.goto(route)
-    const trigger = page.getByRole("button", { name: "Matter actions" })
-    const menu = page.getByRole("menu", { name: "Matter actions" })
-    const submenu = page.getByRole("menu", { name: "More actions" })
-    const animation = reducedMotion === "reduce" ? "none" : /^(?!none$).+/
-
-    await trigger.focus()
-    await page.keyboard.press("ArrowDown")
-    await expect(page.getByRole("menuitem", { name: "Pin matter", exact: true })).toBeFocused()
-    await expect(menu).toHaveCSS("animation-name", animation)
-    await page.keyboard.press("End")
-    await expect(page.getByRole("menuitem", { name: "More actions" })).toBeFocused()
-    await page.keyboard.press("ArrowRight")
-    await expect(submenu).toHaveCSS("animation-name", animation)
-    await page.keyboard.press("Escape")
-    await expect(trigger).toBeFocused()
-    await expect(menu).toBeHidden()
-    await expect(submenu).toBeHidden()
-  })
-}

@@ -7,6 +7,61 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "@/lib/icons"
 
+/** Restore focus when Presence keeps the same surface mounted across a reopen. */
+function useRetainedOverlayFocus(
+  onFocus: React.FocusEventHandler<HTMLDivElement> | undefined,
+  onAnimationStart: React.AnimationEventHandler<HTMLDivElement> | undefined,
+  restoreFocus?: (surface: HTMLDivElement) => void,
+  onInteractOutside?: React.ComponentProps<typeof DialogPrimitive.Content>["onInteractOutside"],
+) {
+  const opener = React.useRef<Element>(null)
+  const lastFocused = React.useRef<{ surface: HTMLDivElement; target: HTMLElement }>(null)
+
+  return {
+    onFocus(event: React.FocusEvent<HTMLDivElement>) {
+      const { currentTarget: surface, relatedTarget, target } = event
+      if (surface.contains(target)) {
+        if (lastFocused.current?.surface !== surface) opener.current = null
+        if (relatedTarget?.getAttribute("aria-controls") === surface.id) opener.current = relatedTarget
+        lastFocused.current = { surface, target }
+      }
+      onFocus?.(event)
+    },
+    onInteractOutside(event: Parameters<NonNullable<typeof onInteractOutside>>[0]) {
+      onInteractOutside?.(event)
+      const surface = lastFocused.current?.surface
+      if (surface?.dataset.state !== "closed" || !(event.target instanceof Node)) return
+
+      // A trigger that reopens this retained surface is still its focus-return target.
+      const label = surface.getAttribute("aria-labelledby")
+      const trigger = opener.current ?? (label ? surface.ownerDocument.getElementById(label) : null)
+      if (trigger?.contains(event.target)) event.preventDefault()
+    },
+    onAnimationStart(event: React.AnimationEvent<HTMLDivElement>) {
+      onAnimationStart?.(event)
+      const surface = event.currentTarget
+      if (
+        event.defaultPrevented ||
+        event.target !== surface ||
+        event.animationName !== "siui-overlay-enter" ||
+        surface.dataset.state !== "open" ||
+        lastFocused.current?.surface !== surface
+      ) return
+
+      const { ownerDocument } = surface
+      const active = ownerDocument.activeElement
+      if (active !== ownerDocument.body && active?.getAttribute("aria-controls") !== surface.id) return
+
+      const { target } = lastFocused.current
+      if (surface.contains(target)) target.focus({ preventScroll: true })
+      if (!surface.contains(ownerDocument.activeElement)) {
+        if (restoreFocus) restoreFocus(surface)
+        else surface.focus({ preventScroll: true })
+      }
+    },
+  }
+}
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -39,7 +94,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-foreground/10 dark:bg-background/40 duration-100 supports-backdrop-filter:backdrop-blur-xs motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-foreground/10 dark:bg-background/40 supports-backdrop-filter:backdrop-blur-xs",
         className
       )}
       {...props}
@@ -49,21 +104,49 @@ function DialogOverlay({
 
 function DialogContent({
   className,
+  onFocus,
+  onAnimationStart,
+  onInteractOutside,
+  onOpenAutoFocus,
   children,
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const autoFocusEventType = React.useRef<string>(null)
+  const focusHandlers = useRetainedOverlayFocus(onFocus, onAnimationStart, (surface) => {
+    // Reuse Radix's autofocus listener on this retained surface so a consumer
+    // can still direct focus or cancel the default.
+    const type = autoFocusEventType.current
+    if (type && !surface.dispatchEvent(new CustomEvent(type, { cancelable: true }))) return
+    if (surface.contains(surface.ownerDocument.activeElement)) return
+
+    const candidates = surface.querySelectorAll<HTMLElement>(
+      'button, input, select, textarea, summary, [contenteditable], [tabindex]:not(a)',
+    )
+    for (const candidate of candidates) {
+      if (candidate.tabIndex < 0 || candidate.matches(":disabled")) continue
+      candidate.focus({ preventScroll: true })
+      if (surface.ownerDocument.activeElement === candidate) return
+    }
+    surface.focus({ preventScroll: true })
+  }, onInteractOutside)
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm",
           className
         )}
+        {...focusHandlers}
+        onOpenAutoFocus={(event) => {
+          autoFocusEventType.current = event.type
+          onOpenAutoFocus?.(event)
+        }}
         {...props}
       >
         {children}
@@ -165,4 +248,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  useRetainedOverlayFocus,
 }

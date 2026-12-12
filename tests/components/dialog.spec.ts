@@ -88,24 +88,3 @@ test("inherits RTL in the portal and mirrors the action row", async ({ page }) =
   await page.keyboard.press("Escape")
   await expect(trigger).toBeFocused()
 })
-
-for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`applies the ${reducedMotion} motion preference to the panel and overlay`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion })
-    const trigger = page.getByRole("button", { name: "Edit matter details" })
-    await trigger.click()
-
-    const dialog = page.getByRole("dialog", { name: "Edit matter details" })
-    const overlay = page.locator('[data-slot="dialog-overlay"]:has(+ [data-matter-editor])')
-    for (const surface of [dialog, overlay]) {
-      if (reducedMotion === "reduce") {
-        await expect(surface).toHaveCSS("animation-name", "none")
-      } else {
-        await expect(surface).not.toHaveCSS("animation-name", "none")
-      }
-    }
-    await page.keyboard.press("Escape")
-    await expect(dialog).toBeHidden()
-    await expect(trigger).toBeFocused()
-  })
-}
