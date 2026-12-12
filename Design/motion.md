@@ -42,9 +42,9 @@ Measure the budget from the start of the visual transition. Request time follows
 
 ## Input error feedback
 
-The Input specimen demonstrates a missing required value and an invalid matter-number format. Each error keeps the value in place, marks the field invalid, and shows a specific correction beside it. Submitting an invalid value returns focus to the field. The validation examples let you replay either error directly. [Input specimen](/components/input)
+Show a red **Error** label with a warning glyph and a specific correction for a missing or malformed value. Show a green **Valid format** label with a check glyph once the format is verified. Use the danger and success Badge foreground and surface pairs. After the first check, update the visible result in its reserved space as the user edits. Clear it on Reset and announce changes through one status region. Associate errors with their field, preserve the value, and focus the field after an invalid submission. [Input specimen](/components/input) · [Validation feedback](/design/motion)
 
-Use one soft gold glow around the field group on validation failure. The glow peaks briefly and fades in place over 220 ms. Keep the field outline, caret, message, and surrounding controls steady. With reduced motion or forced colors, use the static error message, icon, and distinct field boundary.
+In the Input specimen, replay either error to see a soft red glow peak and fade around the field group over 220 ms. The gold focus cue stays tied to keyboard focus. Keep the field outline, caret, message, and surrounding controls steady. With reduced motion, show feedback in place immediately. In forced colors, keep the label, glyph, and distinct invalid field boundary visible in system colors.
 
 ## Text state changes
 

@@ -11,6 +11,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
   const check = specimen.getByRole("button", { name: "Check format" });
   const feedback = specimen.getByRole("status");
+  const activeResult = specimen.locator('[data-slot="validation-feedback"] [data-current="true"]');
   const group = specimen.locator('[data-slot="input-group"]');
   const errorIcon = group.locator('[data-slot="field-error-icon"]');
 
@@ -22,7 +23,11 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(number).not.toHaveAttribute("aria-invalid", "true");
   await number.focus();
   await page.keyboard.press("Enter");
-  await expect(feedback).toHaveText("Enter a matter number.");
+  await expect(feedback).toHaveCount(1);
+  await expect(feedback).toHaveText("Error. Enter a matter number.");
+  await expect(activeResult.getByText("Error", { exact: true })).toBeVisible();
+  await expect(activeResult).toHaveCSS("color", "rgb(161, 34, 39)");
+  await expect(activeResult).toHaveCSS("background-color", "rgb(253, 236, 235)");
 
   await page.keyboard.type("2026-004");
   await page.keyboard.press("Tab");
@@ -39,7 +44,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(number).toHaveCSS("border-top-width", "0px");
   await expect(number).toHaveCSS("outline-style", "none");
   await expect(number).toHaveCSS("box-shadow", "none");
-  await expect(feedback).toHaveText("Enter four digits on each side of the hyphen.");
+  await expect(feedback).toHaveText("Error. Enter four digits on each side of the hyphen.");
   await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
 
   await page.keyboard.press("End");
@@ -49,11 +54,14 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(errorIcon).toHaveCount(0);
   await expect(group).toHaveCSS("border-top-style", "solid");
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
-  await expect(feedback).toHaveText("Matter number format is valid.");
+  await expect(feedback).toHaveText("Valid format. Matter number format is valid.");
+  await expect(activeResult.getByText("Valid format", { exact: true })).toBeVisible();
+  await expect(activeResult).toHaveCSS("color", "rgb(33, 99, 63)");
+  await expect(activeResult).toHaveCSS("background-color", "rgb(231, 245, 236)");
 
   await page.keyboard.press("Backspace");
   await expect(number).toHaveAttribute("aria-invalid", "true");
-  await expect(feedback).toHaveText("Enter four digits on each side of the hyphen.");
+  await expect(feedback).toHaveText("Error. Enter four digits on each side of the hyphen.");
   await page.keyboard.press("Tab");
   await expect(check).toBeFocused();
   await page.keyboard.press("Tab");
@@ -63,15 +71,17 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(number).not.toHaveAttribute("aria-invalid");
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(feedback).toBeEmpty();
+  await expect(activeResult).toHaveCount(0);
   await number.fill("2026-0042");
   await expect(feedback).toBeEmpty();
   await number.press("Enter");
-  await expect(feedback).toHaveText("Matter number format is valid.");
+  await expect(feedback).toHaveText("Valid format. Matter number format is valid.");
   await page.keyboard.press("Tab");
   await expect(check).toBeFocused();
   await expect(group).toHaveCSS("outline-style", "none");
   await expect(group).toHaveCSS("transition-duration", "0.22s");
   await expect(group).toHaveCSS("box-shadow", "none");
+  await expect(activeResult.getByText("Valid format", { exact: true })).toBeVisible();
 });
 
 test("keeps the assigned number focusable and skips the disabled field", async ({ page }) => {
@@ -95,7 +105,7 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await expect(pending).toBeDisabled();
   await expect(pending).toHaveAccessibleDescription("Available after intake approval.");
   await check.click();
-  await expect(specimen.getByRole("status")).toHaveText("Enter a matter number.");
+  await expect(specimen.getByRole("status")).toHaveText("Error. Enter a matter number.");
   await page.keyboard.press("Tab");
   await expect(check).toBeFocused();
   await page.keyboard.press("Tab");
@@ -157,7 +167,7 @@ test("mirrors the panels in RTL and keeps the identifier left to right", async (
   })).toEqual({ iconAtStart: true, entryOnRight: true });
   await number.fill("2026-0042");
   await number.press("Enter");
-  await expect(specimen.getByRole("status")).toHaveText("Matter number format is valid.");
+  await expect(specimen.getByRole("status")).toHaveText("Valid format. Matter number format is valid.");
 });
 
 for (const mode of ["reduce", "no-preference"] as const) {
@@ -171,11 +181,11 @@ for (const mode of ["reduce", "no-preference"] as const) {
     const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
     const status = specimen.getByRole("status");
     const group = specimen.locator('[data-slot="input-group"]');
-    const feedback = specimen.locator('[data-slot="matter-number-feedback"]');
+    const feedback = specimen.locator('[data-slot="validation-feedback"]');
     const invalid = feedback.locator('[data-feedback="format"]');
     const valid = feedback.locator('[data-feedback="valid"]');
     const geometry = () => specimen.evaluate((element) => {
-      const selectors = ["form", '[data-slot="matter-number-feedback"]', '[type="submit"]', '[type="reset"]', "textarea"];
+      const selectors = ["form", '[data-slot="validation-feedback"]', '[type="submit"]', '[type="reset"]', "textarea"];
       return selectors.map((selector) => {
         const { x, y, width, height } = element.querySelector(selector)!.getBoundingClientRect();
         return { x, y, width, height };
@@ -197,11 +207,13 @@ for (const mode of ["reduce", "no-preference"] as const) {
       await expect(invalid).toHaveCSS("transition-duration", "0.22s");
       await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
     }
-    await expect(status).toHaveText("Enter four digits on each side of the hyphen.");
+    await expect(status).toHaveText("Error. Enter four digits on each side of the hyphen.");
     await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
     await expect(invalid).toHaveCSS("border-right-width", "2px");
     expect(await geometry()).toEqual(initial);
     await expect(invalid).toHaveCSS("visibility", "visible");
+    await expect(invalid).toHaveCSS("color", "rgb(255, 173, 168)");
+    await expect(invalid).toHaveCSS("background-color", "rgb(64, 33, 37)");
     if (mode === "no-preference") await expect(invalid).toHaveCSS("translate", "0px");
     expect(await invalid.evaluate((row) => {
       const copy = row.querySelector("span")!;
@@ -209,15 +221,16 @@ for (const mode of ["reduce", "no-preference"] as const) {
       range.selectNodeContents(copy);
       const lines = Array.from(range.getClientRects());
       const bounds = row.parentElement!.getBoundingClientRect();
-      return lines.length >= 2 && lines.every((line) =>
+      const icon = row.querySelector("svg")!.getBoundingClientRect();
+      return lines.length >= 2 && icon.left >= lines[0].right && lines.every((line) =>
         line.left >= bounds.left && line.right <= bounds.right && line.bottom <= bounds.bottom,
       );
     })).toBe(true);
 
     for (const [value, incoming, message] of [
-      ["2026-0042", valid, "Matter number format is valid."],
-      ["2026-004", invalid, "Enter four digits on each side of the hyphen."],
-      ["2026-0042", valid, "Matter number format is valid."],
+      ["2026-0042", valid, "Valid format. Matter number format is valid."],
+      ["2026-004", invalid, "Error. Enter four digits on each side of the hyphen."],
+      ["2026-0042", valid, "Valid format. Matter number format is valid."],
     ] as const) {
       const swap = await incoming.evaluateHandle((row) => {
         const samples: { duration: number | null; travel: number; opacity: string; visibility: string }[] = [];
@@ -264,6 +277,8 @@ for (const mode of ["reduce", "no-preference"] as const) {
     expect(await geometry()).toEqual(initial);
     await expect(invalid).toHaveCSS("visibility", "hidden");
     await expect(valid).toHaveCSS("opacity", "1");
+    await expect(valid).toHaveCSS("color", "rgb(136, 212, 166)");
+    await expect(valid).toHaveCSS("background-color", "rgb(25, 54, 40)");
     await expect(valid.locator("svg")).toBeVisible();
     await specimen.getByRole("button", { name: "Reset" }).click();
     await expect(status).toBeEmpty();
@@ -278,6 +293,7 @@ test("keeps one system focus perimeter and a distinct invalid boundary in forced
   const specimen = page.getByRole("region", { name: "Matter number entry" });
   const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
   const group = specimen.locator('[data-slot="input-group"]');
+  const result = specimen.locator('[data-slot="validation-feedback"] [data-current="true"]');
 
   await number.press("Enter");
   await expect(number).toBeFocused();
@@ -289,7 +305,16 @@ test("keeps one system focus perimeter and a distinct invalid boundary in forced
   await number.press("Tab");
   await expect(group).toHaveCSS("outline-style", "none");
   await expect(group).toHaveCSS("border-top-style", "dashed");
-  await expect(specimen.getByRole("status")).toHaveText("Enter a matter number.");
+  await expect(specimen.getByRole("status")).toHaveText("Error. Enter a matter number.");
+  await expect(result.getByText("Error", { exact: true })).toBeVisible();
+  await expect(result.locator("svg")).toBeVisible();
+  expect(await result.evaluate((row) => getComputedStyle(row).color))
+    .not.toBe(await result.evaluate((row) => getComputedStyle(row).backgroundColor));
+  const errorGlyph = await result.locator("svg").innerHTML();
+  await number.fill("2026-0042");
+  await expect(result.getByText("Valid format", { exact: true })).toBeVisible();
+  await expect(result.locator("svg")).toBeVisible();
+  expect(await result.locator("svg").innerHTML()).not.toBe(errorGlyph);
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -299,9 +324,10 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
     const status = specimen.getByRole("status");
     const glow = specimen.locator('[data-slot="field-error-glow"]');
+    const result = specimen.locator('[data-slot="validation-feedback"] [data-current="true"]');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const geometry = () => specimen.evaluate((section) =>
-      [...section.querySelectorAll('input, button, [data-slot="matter-number-feedback"]')].map((element) => {
+      [...section.querySelectorAll('input, button, [data-slot="validation-feedback"]')].map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const { scale, transform, translate } = getComputedStyle(element);
         return { x: x + scrollX, y: y + scrollY, width, height, scale, transform, translate };
@@ -318,8 +344,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await example.click();
       expect(await number.getAttribute("aria-invalid")).toBe("true");
       expect(await number.inputValue()).toBe(value);
-      expect(await status.textContent()).toBe(message);
-      await expect(number).toHaveAccessibleDescription(`Example 2026-0042 ${message}`);
+      expect(await status.textContent()).toBe(`Error. ${message}`);
+      await expect(number).toHaveAccessibleDescription(`Example 2026-0042 Error. ${message}`);
       await expect(example).toBeFocused();
       if (previousGlow) {
         expect(await previousGlow.evaluate((element) => element.isConnected)).toBe(false);
@@ -337,6 +363,12 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         return { duration, peak, settled: getComputedStyle(element).opacity };
       });
       expect(pulse).toEqual(reducedMotion === "reduce" ? null : { duration: 220, peak: "1", settled: "0" });
+      expect(await geometry()).toEqual(before);
+      await result.evaluate(async (row) => {
+        await Promise.all(row.getAnimations().map((animation) => animation.finished));
+      });
+      await expect(result.getByText("Error", { exact: true })).toBeVisible();
+      await expect(result.getByText(message, { exact: true })).toBeVisible();
       expect(await geometry()).toEqual(before);
     }
     await previousGlow?.dispose();

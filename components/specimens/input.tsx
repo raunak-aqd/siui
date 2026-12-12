@@ -1,14 +1,14 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { cn } from "cn";
 
+import { ValidationFeedback } from "@/components/guide/validation-feedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CircleAlert, CircleCheck, FileText } from "@/lib/icons";
+import { CircleAlert, FileText } from "@/lib/icons";
 import styles from "./input.module.css";
 
 const example = "2026-0042";
@@ -73,7 +73,7 @@ export default function InputSpecimen() {
             )}
             <InputGroupAddon>
               {invalid ? (
-                <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-foreground" />
+                <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-(--siui-badge-danger-foreground)" />
               ) : (
                 <FileText aria-hidden="true" />
               )}
@@ -96,39 +96,7 @@ export default function InputSpecimen() {
           <p id={`${id}-help`} className="text-sm text-muted-foreground">
             Example <bdi className="font-mono" dir="ltr">{example}</bdi>
           </p>
-          <div className="relative">
-            <p id={`${id}-feedback`} role="status" aria-atomic="true" className="sr-only">
-              {feedback && messages[feedback]}
-            </p>
-            {/* Overlapping grid items reserve the height of the longest wrapped message. */}
-            <div aria-hidden="true" data-slot="matter-number-feedback" className="grid min-w-0">
-              {Object.entries(messages).map(([state, message]) => {
-                const success = state === "valid";
-
-                return (
-                  <p
-                    key={state}
-                    data-feedback={state}
-                    data-current={state === feedback}
-                    className={cn(
-                      "invisible col-start-1 row-start-1 -my-1.5 flex min-w-0 items-start gap-2 self-start rounded-sm border-s-2 px-2.5 py-1.5 text-sm text-foreground data-[current=true]:visible",
-                      "transition-none motion-safe:translate-y-0.5 motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui motion-safe:data-[current=true]:translate-y-0 motion-safe:data-[current=true]:transition-[translate]",
-                      success
-                        ? "border-transparent"
-                        : "border-foreground/45 bg-muted font-medium forced-colors:border-[CanvasText]",
-                    )}
-                  >
-                    {success && (
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted">
-                        <CircleCheck className="size-4" />
-                      </span>
-                    )}
-                    <span className="min-w-0 wrap-anywhere">{message}</span>
-                  </p>
-                );
-              })}
-            </div>
-          </div>
+          <ValidationFeedback id={`${id}-feedback`} result={feedback} messages={messages} />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" className="min-h-11 max-w-full">
