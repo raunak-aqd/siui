@@ -1,0 +1,62 @@
+.state {
+  grid-area: 1 / 1;
+}
+
+.state[inert],
+.results > [inert] {
+  visibility: hidden;
+}
+
+.results > [inert] {
+  order: 1;
+}
+
+.documentStack {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: var(--foreground);
+}
+
+.documentStack::before,
+.documentStack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+}
+
+.documentStack::before {
+  inset-block: -0.25rem 0.25rem;
+  inset-inline: 0.35rem -0.35rem;
+  background: var(--muted);
+  rotate: 10deg;
+}
+
+.documentStack:dir(rtl)::before {
+  rotate: -10deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .state [data-reveal],
+  .results:not([inert]) > :not([inert]) {
+    animation: reveal var(--siui-duration-normal) var(--siui-ease) backwards;
+  }
+
+  .results:not([inert]) > :not([inert]) + :not([inert]) {
+    animation-delay: 20ms;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.94;
+    translate: 0 4px;
+  }
+}
