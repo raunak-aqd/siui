@@ -87,7 +87,7 @@ for (const scenario of [
       const check = preview.getByRole("button", { name: "Check format" });
       const reset = preview.getByRole("button", { name: "Reset" });
       const status = preview.getByRole("status");
-      const feedback = preview.locator('[data-slot="matter-number-feedback"]');
+      const feedback = preview.locator('[data-slot="validation-feedback"]');
       await check.focus();
       const stable = await watchGeometry({
         input,
@@ -97,20 +97,20 @@ for (const scenario of [
       });
 
       await check.press("Enter");
-      await expect(status).toHaveText("Enter a matter number.");
+      await expect(status).toHaveText("Error. Enter a matter number.");
       await expect(input).toBeFocused();
       await stable("empty error");
       await finishFeedback(feedback);
       await stable("settled empty error");
 
       await input.fill("bad");
-      await expect(status).toHaveText("Enter four digits on each side of the hyphen.");
+      await expect(status).toHaveText("Error. Enter four digits on each side of the hyphen.");
       await stable("format error");
       await finishFeedback(feedback);
       await stable("settled format error");
 
       await input.fill("2026-0042");
-      await expect(status).toHaveText("Matter number format is valid.");
+      await expect(status).toHaveText("Valid format. Matter number format is valid.");
       await stable("valid");
       await finishFeedback(feedback);
       await stable("settled valid");
