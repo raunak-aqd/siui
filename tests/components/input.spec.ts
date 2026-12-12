@@ -101,6 +101,10 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await page.keyboard.press("Tab");
   await expect(specimen.getByRole("button", { name: "Reset" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(specimen.getByRole("button", { name: "Missing value" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(specimen.getByRole("button", { name: "Invalid format" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(assigned).toBeFocused();
   await expect(assigned).toHaveCSS("transition-property", "box-shadow");
   await expect(assigned).toHaveCSS("transition-duration", "0.22s");
@@ -280,9 +284,61 @@ test("keeps one system focus perimeter and a distinct invalid boundary in forced
   await expect(group).toHaveCSS("outline-width", "2px");
   await expect(group).toHaveCSS("outline-style", "solid");
   await expect(group).toHaveCSS("box-shadow", "none");
+  await expect(specimen.locator('[data-slot="field-error-glow"]')).toHaveCSS("animation-name", "none");
   await expect(number).toHaveCSS("outline-style", "none");
   await number.press("Tab");
   await expect(group).toHaveCSS("outline-style", "none");
   await expect(group).toHaveCSS("border-top-style", "dashed");
   await expect(specimen.getByRole("status")).toHaveText("Enter a matter number.");
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`replays each error in place with motion set to ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    const specimen = page.getByRole("region", { name: "Matter number entry" });
+    const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
+    const status = specimen.getByRole("status");
+    const glow = specimen.locator('[data-slot="field-error-glow"]');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const geometry = () => specimen.evaluate((section) =>
+      [...section.querySelectorAll('input, button, [data-slot="matter-number-feedback"]')].map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const { scale, transform, translate } = getComputedStyle(element);
+        return { x: x + scrollX, y: y + scrollY, width, height, scale, transform, translate };
+      })
+    );
+    const before = await geometry();
+    let previousGlow;
+    for (const [label, value, message] of [
+      ["Missing value", "", "Enter a matter number."],
+      ["Invalid format", "2026-004", "Enter four digits on each side of the hyphen."],
+      ["Invalid format", "2026-004", "Enter four digits on each side of the hyphen."],
+    ]) {
+      const example = specimen.getByRole("button", { name: label });
+      await example.click();
+      expect(await number.getAttribute("aria-invalid")).toBe("true");
+      expect(await number.inputValue()).toBe(value);
+      expect(await status.textContent()).toBe(message);
+      await expect(number).toHaveAccessibleDescription(`Example 2026-0042 ${message}`);
+      await expect(example).toBeFocused();
+      if (previousGlow) {
+        expect(await previousGlow.evaluate((element) => element.isConnected)).toBe(false);
+        await previousGlow.dispose();
+      }
+      previousGlow = await glow.elementHandle();
+      const pulse = await glow.evaluate((element) => {
+        const animation = element.getAnimations()[0];
+        const duration = animation?.effect?.getComputedTiming().activeDuration;
+        if (typeof duration !== "number") return null;
+        animation.pause();
+        animation.currentTime = duration / 4;
+        const peak = getComputedStyle(element).opacity;
+        animation.finish();
+        return { duration, peak, settled: getComputedStyle(element).opacity };
+      });
+      expect(pulse).toEqual(reducedMotion === "reduce" ? null : { duration: 220, peak: "1", settled: "0" });
+      expect(await geometry()).toEqual(before);
+    }
+    await previousGlow?.dispose();
+  });
+}

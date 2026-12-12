@@ -31,6 +31,18 @@ Measure the budget from the start of the visual transition. Request time follows
 - Keep the action label and its footprint stable while a request is pending. Reserve room for a pending label or indicator, prevent duplicate submissions, and keep failure and retry feedback near the action. Show a static pending label in reduced motion.
 - Reserve space for the longest expected inline feedback at the supported width. A border color change, icon, or short fade fits inside that space. Avoid shaking fields and animating height, width, padding, or margins around active controls. Keep hit targets, adjacent content, and scroll position steady. Allow longer translated or zoomed text to wrap without clipping.
 
+## Input error feedback
+
+The Input specimen demonstrates a missing required value and an invalid matter-number format. Each error keeps the value in place, marks the field invalid, and shows a specific correction beside it. Submitting an invalid value returns focus to the field. The validation examples let you replay either error directly. [Input specimen](/components/input)
+
+Use one soft gold glow around the field group on validation failure. The glow peaks briefly and fades in place over 220 ms. Keep the field outline, caret, message, and surrounding controls steady. With reduced motion or forced colors, use the static error message, icon, and distinct field boundary.
+
+## Text state changes
+
+Use a text swap when authored UI text changes in place, such as a status, result, count, or state label. Within the reserved text area, fade the outgoing text upward with a slight blur as the next text rises from below and comes into focus. Use the shared 220 ms duration and easing for the whole swap. Leave room for the longest wrapped state and let rapid changes settle on the latest text. [Text states swap reference](https://transitions.dev/detail.html?t=text-states-swap)
+
+Update the accessible text and live announcement as soon as the state changes. Hide any decorative outgoing copy from assistive technology and show the new text in place immediately with reduced motion. Apply typing, caret movement, and selection immediately.
+
 ## Direction and implementation
 
 Use logical insets and spacing, and mirror inline travel. The checked Switch thumb ends on the right in LTR and on the left in RTL. Anchor menus to the actual trigger or the invocation pointer for a pointer-opened Context Menu. Let the primitive resolve the physical side after collision detection and use that side for the motion axis and direction. Verify RTL arrow keys, visible focus, and alignment in portalled content. Vertical movement keeps its meaning in either direction.
