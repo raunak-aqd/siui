@@ -225,7 +225,7 @@ function TextRevealExample() {
         <CaretDown
           aria-hidden="true"
           data-icon="inline-end"
-          className="group-aria-expanded/reveal:rotate-180 transition-transform duration-(--siui-duration-normal) ease-siui motion-reduce:transition-none"
+          className="group-aria-expanded/reveal:rotate-180 transition-transform duration-(--siui-duration-normal) ease-siui-in-out motion-reduce:transition-none"
         />
       </Button>
       <span role="status" className="sr-only">{isOpen ? "Review note available." : ""}</span>

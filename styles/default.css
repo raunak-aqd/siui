@@ -94,6 +94,7 @@
   --siui-duration-normal: 220ms;
   --siui-duration-slow: 280ms;
   --siui-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --siui-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --siui-layer-base: 0;
   --siui-layer-sticky: 10;
   --siui-layer-overlay: 50;
@@ -200,6 +201,7 @@
   --shadow-popover: var(--siui-shadow-popover);
   --shadow-dialog: var(--siui-shadow-dialog);
   --ease-siui: var(--siui-ease);
+  --ease-siui-in-out: var(--siui-ease-in-out);
 }
 
 @layer base {

@@ -1,6 +1,6 @@
 # Icon transitions
 
-Use a blur crossfade as the default when a control swaps between two distinct glyphs, such as the pinned and unpinned states of a matter. Keep both icons mounted in the same square. Fade the outgoing glyph toward a 2.5 px blur while the incoming glyph fades to full opacity and sharpness. Use the shared 220 ms non-linear control timing. CSS transitions reverse from the current frame when the user changes direction before they settle.
+Use a blur crossfade as the default when a control swaps between two distinct glyphs, such as the pinned and unpinned states of a matter. Keep both icons mounted in the same square. Fade the outgoing glyph toward a 2.5 px blur while the incoming glyph fades to full opacity and sharpness. Use the shared 220 ms duration and `--siui-ease-in-out` for swaps and rotations. Both directions start and settle gently so either glyph can be the resting state. CSS transitions reverse from the current frame when the user changes direction before they settle.
 
 On successful submission, swap the pending glyph for a check in the same square. Use `IconTransition` with `scaleOnSwap` to shrink the outgoing glyph and bring the check to full size as they crossfade. Keep the action label, control bounds, and focus steady. Announce the result as soon as it arrives. [Save review specimen](/components/button) · [Icon swap reference](https://transitions.dev/detail.html?t=icon-swap)
 
