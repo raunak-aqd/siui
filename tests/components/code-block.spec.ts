@@ -102,7 +102,12 @@ test("contains overflow, wraps immediately, and keeps focus and neighbors steady
 
   await page.keyboard.press("Shift+Tab")
   await expect(code).toBeFocused()
-  await page.keyboard.press("End")
+  expect(await code.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
+  // Let Chrome update its native scroll target after wrapping switches the overflow axis.
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  }))
+  await code.press("ArrowDown")
   await expect.poll(() => code.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
 
   const results = await new AxeBuilder({ page }).include("#live-preview + div")
