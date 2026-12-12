@@ -100,7 +100,6 @@ test("mirrors the panels in RTL and keeps the identifier left to right", async (
   await page.setViewportSize({ width: 1440, height: 900 });
   const specimen = page.getByRole("region", { name: "Matter number entry" });
   const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
-  const assigned = specimen.getByRole("textbox", { name: "Assigned matter number" });
   const direction = page.getByRole("button", { name: "Right-to-left layout" });
   if ((await direction.getAttribute("aria-pressed")) !== "true") {
     await direction.click();
@@ -111,14 +110,13 @@ test("mirrors the panels in RTL and keeps the identifier left to right", async (
   const icon = specimen.locator('[data-slot="input-group-addon"] svg');
   await icon.click();
   await expect(number).toBeFocused();
-  const iconBounds = await icon.boundingBox();
-  const fieldBounds = await number.boundingBox();
-  expect(iconBounds!.x).toBeGreaterThanOrEqual(fieldBounds!.x + fieldBounds!.width);
-  await expect.poll(async () => {
-    const entryBounds = await number.boundingBox();
-    const recordBounds = await assigned.boundingBox();
-    return entryBounds && recordBounds && entryBounds.x > recordBounds.x + recordBounds.width;
-  }).toBe(true);
+  await expect.poll(() => specimen.evaluate(element => {
+    const icon = element.querySelector('[data-slot="input-group-addon"] svg')?.getBoundingClientRect();
+    const entry = element.querySelector("input[required]")?.getBoundingClientRect();
+    const record = element.querySelector("input[readonly]")?.getBoundingClientRect();
+    if (!icon || !entry || !record) return null;
+    return { iconAtStart: icon.left >= entry.right, entryOnRight: entry.left > record.right };
+  })).toEqual({ iconAtStart: true, entryOnRight: true });
   await number.fill("2026-0042");
   await number.press("Enter");
   await expect(specimen.getByRole("status")).toHaveText("Matter number format is valid.");

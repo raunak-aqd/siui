@@ -183,16 +183,16 @@ for (const { direction, dark, forcedColors } of [
     await expect(field).toHaveCSS("outline-color", expectedFocusColor);
     await expect(field).toHaveCSS("border-top-color", expectedFocusColor);
 
-    const icon = await field.locator("svg").boundingBox();
-    const input = await query.boundingBox();
-    const frame = await field.boundingBox();
-    expect(icon).toBeTruthy();
-    expect(input).toBeTruthy();
-    expect(frame).toBeTruthy();
-    const iconInset = direction === "rtl" ? frame!.x + frame!.width - icon!.x - icon!.width : icon!.x - frame!.x;
-    const textGap = direction === "rtl" ? icon!.x - input!.x - input!.width : input!.x - icon!.x - icon!.width;
-    expect(iconInset).toBeCloseTo(13, 0);
-    expect(textGap).toBeCloseTo(8, 0);
+    await expect.poll(() => field.evaluate((element, dir) => {
+      const frame = element.getBoundingClientRect();
+      const icon = element.querySelector("svg")?.getBoundingClientRect();
+      const input = element.querySelector("input")?.getBoundingClientRect();
+      if (!icon || !input) return null;
+      return {
+        iconInset: dir === "rtl" ? frame.right - icon.right : icon.left - frame.left,
+        textGap: dir === "rtl" ? icon.left - input.right : input.left - icon.right,
+      };
+    }, direction)).toEqual({ iconInset: 13, textGap: 8 });
 
     await query.pressSequentially("typography");
     await expect(dialog.getByRole("option", { name: "Typography" })).toBeVisible();
