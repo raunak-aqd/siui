@@ -4,7 +4,7 @@ Use a blur crossfade as the default when a control swaps between two distinct gl
 
 Use a morph only when the shapes share geometry with a clear correspondence. For a disclosure, rotate one downward caret 180 degrees around its center. The same glyph becomes the upward caret in both LTR and RTL. Mirror glyphs that indicate inline direction using the consuming control’s existing RTL rules. Use the crossfade when path correspondence is uncertain.
 
-Copy [the component](../components/ui/icon-transition.tsx) and [its CSS module](../components/ui/icon-transition.module.css) together. Pass matched decorative SVG glyphs to `IconTransition`, or pass one centered glyph to `IconRotation`. The square defaults to 1 rem and accepts an inherited `--siui-icon-transition-size` for other sizes. Import conventional icons from `@/lib/icons` so consumers can swap the icon library. Keep the glyphs non-focusable and use inherited color.
+Copy [the component](../components/motion/icon-transition.tsx) and [its CSS module](../components/motion/icon-transition.module.css) together. Pass matched decorative SVG glyphs to `IconTransition`, or pass one centered glyph to `IconRotation`. The square defaults to 1 rem and accepts an inherited `--siui-icon-transition-size` for other sizes. Import conventional icons from `@/lib/icons` so consumers can swap the icon library. Keep the glyphs non-focusable and use inherited color.
 
 Give the actual control a stable accessible name and update its state, such as `aria-pressed` or `aria-expanded`, with the same interaction that changes the glyph. The icon wrapper hides its contents from assistive technology. With reduced motion, the final icon appears immediately at full sharpness in the same square.
 

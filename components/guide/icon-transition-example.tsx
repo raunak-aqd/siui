@@ -3,7 +3,7 @@
 import { useId, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { IconRotation, IconTransition } from "@/components/ui/icon-transition"
+import { IconRotation, IconTransition } from "@/components/motion/icon-transition"
 import { ChevronDown, Pin, PinOff } from "@/lib/icons"
 
 export function IconTransitionExample() {
