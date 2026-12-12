@@ -14,7 +14,7 @@ const states = [
 ] as const
 
 const matter = "Alder House lease renewal"
-const buttonStyle = "min-h-11 whitespace-normal transition-[background-color,color] focus-visible:border-transparent focus-visible:ring-0 focus-visible:[box-shadow:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring duration-240 ease-out active:duration-240"
+const buttonStyle = `${styles.button} min-h-11 whitespace-normal focus-visible:border-transparent focus-visible:ring-0 focus-visible:[box-shadow:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`
 
 export default function CardSpecimen() {
   const titleId = useId()
@@ -30,7 +30,7 @@ export default function CardSpecimen() {
             key={option.value}
             type="button"
             variant="outline"
-            className={`${buttonStyle} aria-pressed:bg-muted`}
+            className={buttonStyle}
             aria-pressed={state === option}
             onClick={() => setState(option)}
           >
@@ -58,9 +58,9 @@ export default function CardSpecimen() {
           <div className={styles.state} data-active={state.value === "loading"}>
             <p className="mb-3 text-muted-foreground">{states[1].announcement}</p>
             <div className="grid gap-2" aria-hidden="true">
-              <Skeleton className="h-4 w-3/4 animate-none" />
-              <Skeleton className="h-4 w-full animate-none" />
-              <Skeleton className="h-3 w-1/3 animate-none" />
+              <Skeleton className="h-4 w-3/4 motion-reduce:animate-none" />
+              <Skeleton className="h-4 w-full motion-reduce:animate-none" />
+              <Skeleton className="h-3 w-1/3 motion-reduce:animate-none" />
             </div>
           </div>
           <div className={styles.state} data-active={state.value === "empty"}>

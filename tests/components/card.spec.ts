@@ -1,5 +1,15 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 import { directionCookie, modeCookie } from "../../components/guide/navigation"
+
+function buttonGeometry(preview: Locator) {
+  return preview.getByRole("button").evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect()
+      const { scale, transform } = getComputedStyle(button)
+      return { x: x + scrollX, y: y + scrollY, width, height, scale, transform }
+    })
+  )
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/components/card")
@@ -66,7 +76,9 @@ for (const width of [320, 375]) {
       if (label === "Loading") {
         await expect(preview.getByRole("status")).toHaveText("Loading matter summary…")
         await expect(card.locator('[data-slot="card-content"]')).toHaveAttribute("aria-busy", "true")
-        await expect(card.locator('[data-slot="skeleton"]').first()).toHaveCSS("animation-name", "none")
+        for (const skeleton of await card.locator('[data-slot="skeleton"]').all()) {
+          await expect(skeleton).toHaveCSS("animation-name", "none")
+        }
       } else {
         await expect(card.getByRole("heading", { name: "No matter selected" })).toBeVisible()
         await expect(preview.getByRole("status")).toHaveText("No matter selected.")
@@ -85,6 +97,58 @@ test("reveals a changed state with a short opacity animation", async ({ page }) 
   await preview.getByRole("button", { name: "Empty" }).press("Enter")
   await expect(preview.getByRole("heading", { name: "No matter selected" })).toBeVisible()
   const active = preview.locator('[data-active="true"]')
-  await expect(active).toHaveCSS("animation-duration", "0.24s")
-  await expect(active).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.75, 0.3, 1)")
+  await expect(active).toHaveCSS("animation-duration", "0.22s")
+  await expect(active).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+})
+
+test("selected controls retain press feedback and stay in place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  const preview = page.getByRole("region", { name: "Live preview" })
+  const pin = preview.getByRole("button", { name: "Pin matter" })
+  await pin.press("Space")
+  await expect(pin).toHaveAttribute("aria-pressed", "true")
+  await page.evaluate(() => document.fonts.ready)
+  const before = await buttonGeometry(preview)
+  expect(before.map(({ scale, transform }) => [scale, transform])).toEqual(
+    Array.from({ length: 4 }, () => ["none", "none"])
+  )
+
+  for (const button of [preview.getByRole("button", { name: "Loaded" }), pin]) {
+    await button.hover()
+    await expect(button).toHaveCSS("background-color", "rgb(41, 41, 41)")
+    await page.mouse.down()
+    await expect(button).toHaveCSS("transition-duration", "0.22s")
+    await expect(button).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+    await expect(button).toHaveCSS("background-color", "rgb(16, 16, 16)")
+    await expect(button).toHaveCSS("color", "rgb(252, 210, 24)")
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+    expect(await buttonGeometry(preview)).toEqual(before)
+    await page.mouse.up()
+    expect(await buttonGeometry(preview)).toEqual(before)
+    await expect(button).toHaveCSS("background-color", "rgb(41, 41, 41)")
+    expect(await buttonGeometry(preview)).toEqual(before)
+  }
+  await expect(pin).toHaveAttribute("aria-pressed", "false")
+})
+
+test.describe("narrow touch with reduced motion", () => {
+  test.use({ viewport: { width: 320, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" })
+
+  test("taps update Card state without changing control geometry", async ({ page }) => {
+    const preview = page.getByRole("region", { name: "Live preview" })
+    const pin = preview.getByRole("button", { name: "Pin matter" })
+    const panel = preview.locator('[data-slot="card-content"]')
+    await page.evaluate(() => document.fonts.ready)
+    const before = await buttonGeometry(preview)
+
+    for (const label of ["Loading", "Empty", "Loaded", "Pin matter", "Pin matter"]) {
+      const trigger = preview.getByRole("button", { name: label })
+      const wasPinned = label === "Pin matter" && await trigger.getAttribute("aria-pressed") === "true"
+      await trigger.tap()
+      expect(await trigger.getAttribute("aria-pressed")).toBe(String(!wasPinned))
+      expect(await panel.getAttribute("aria-busy")).toBe(String(label === "Loading"))
+      await expect(trigger).toHaveCSS("transition-property", "none")
+      expect(await buttonGeometry(preview)).toEqual(before)
+    }
+  })
 })
