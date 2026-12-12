@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { cn } from "cn";
 
+import textSwap from "@/components/motion/text-state-swap.module.css";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CheckIcon, CircleCheck, FileText, MinusIcon } from "@/lib/icons";
@@ -27,9 +28,19 @@ function reviewCount(value: number, max: number) {
 
 export default function ProgressSpecimen() {
   const labelId = useId();
-  const [reviewed, setReviewed] = useState(2);
+  const [{ reviewed, outgoing }, setReview] = useState<{ reviewed: number; outgoing: number | null }>({
+    reviewed: 2,
+    outgoing: null,
+  });
   const total = exhibits.length;
   const complete = reviewed === total;
+
+  function changeReview(action: "advance" | "reset") {
+    setReview((current) => {
+      const next = action === "reset" ? 0 : Math.min(current.reviewed + 1, total);
+      return next === current.reviewed ? current : { reviewed: next, outgoing: current.reviewed };
+    });
+  }
 
   return (
     <div className="mx-auto max-w-xl overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
@@ -65,8 +76,9 @@ export default function ProgressSpecimen() {
           {reviewMessages.map((message, index) => (
             <p
               key={message}
-              className={cn(styles.message, index === total ? "font-medium" : "text-muted-foreground")}
+              className={`${textSwap.copy} flex min-w-0 gap-2 ${index === total ? "font-medium" : "text-muted-foreground"}`}
               data-current={index === reviewed}
+              data-outgoing={index === outgoing ? "" : undefined}
             >
               {index === total ? (
                 <CircleCheck weight="duotone" className="mt-0.5 size-4 shrink-0" />
@@ -107,7 +119,7 @@ export default function ProgressSpecimen() {
           type="button"
           className="h-auto min-h-9 max-w-full py-2 text-start whitespace-normal wrap-anywhere aria-disabled:border-border aria-disabled:bg-muted aria-disabled:text-muted-foreground"
           aria-disabled={complete || undefined}
-          onClick={() => setReviewed((value) => Math.min(value + 1, total))}
+          onClick={() => changeReview("advance")}
         >
           <CheckIcon aria-hidden="true" data-icon="inline-start" />
           Mark next reviewed
@@ -116,7 +128,7 @@ export default function ProgressSpecimen() {
           type="button"
           variant="outline"
           className="h-auto min-h-9 max-w-full py-2 text-start whitespace-normal wrap-anywhere"
-          onClick={() => setReviewed(0)}
+          onClick={() => changeReview("reset")}
         >
           Reset review
         </Button>

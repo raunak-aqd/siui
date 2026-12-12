@@ -16,12 +16,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { ListReorderExample } from "@/components/guide/list-reorder-example"
 import { PendingTabPanel, TabLoadingStatus, TabPanelSkeleton, usePendingTabsDemo } from "@/components/guide/pending-tabs-demo"
-import { ValidationFeedback, type ValidationResult } from "@/components/guide/validation-feedback"
+import { ValidationErrorMotion, ValidationFeedback, type ValidationResult } from "@/components/guide/validation-feedback"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { CaretDown, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
 
+import checklistStyles from "./checklist-reveal.module.css"
 import styles from "./text-reveal.module.css"
 import validationStyles from "./validation-field.module.css"
 
@@ -114,6 +116,7 @@ function FeedbackPattern() {
   const field = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState("")
   const [checked, setChecked] = useState(false)
+  const [validationAttempt, setValidationAttempt] = useState(0)
   const reference = value.trim()
   const valid = /^MAT-[0-9]{3}$/.test(reference)
   const invalid = checked && !valid
@@ -122,12 +125,16 @@ function FeedbackPattern() {
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setChecked(true)
-    if (!valid) field.current?.focus()
+    if (!valid) {
+      setValidationAttempt((attempt) => attempt + 1)
+      field.current?.focus()
+    }
   }
 
   function reset() {
     setValue("")
     setChecked(false)
+    setValidationAttempt(0)
     field.current?.focus()
   }
 
@@ -139,18 +146,24 @@ function FeedbackPattern() {
     >
       <form className="grid max-w-xs min-w-0 gap-2" onSubmit={validate} onReset={reset} noValidate>
         <Label htmlFor={`${id}-reference`}>Matter reference</Label>
-        <Input
-          ref={field}
-          id={`${id}-reference`}
-          className={validationStyles.field}
-          data-validation={result ?? undefined}
-          dir="ltr"
-          required
-          aria-invalid={invalid}
-          aria-describedby={result ? `${id}-help ${id}-feedback` : `${id}-help`}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-        />
+        <div className="relative grid min-w-0 rounded-md">
+          <Input
+            ref={field}
+            id={`${id}-reference`}
+            className={validationStyles.field}
+            data-validation={result ?? undefined}
+            dir="ltr"
+            required
+            aria-invalid={invalid}
+            aria-describedby={result ? `${id}-help ${id}-feedback` : `${id}-help`}
+            value={value}
+            onChange={(event) => {
+              setValue(event.target.value)
+              setValidationAttempt(0)
+            }}
+          />
+          {invalid && validationAttempt > 0 && <ValidationErrorMotion key={validationAttempt} />}
+        </div>
         <p id={`${id}-help`}>Example <bdi dir="ltr">MAT-042</bdi></p>
         <ValidationFeedback id={`${id}-feedback`} result={result} messages={referenceMessages} />
         <div className="flex flex-wrap gap-2">
@@ -250,30 +263,41 @@ function StaggerExample() {
   return (
     <section className="siui-doc-panel" aria-labelledby="motion-checklist">
       <h2 id="motion-checklist">Staggered entrance</h2>
-      <p>Reveal the checklist to see a short entrance in reading order. Move focus into the list to settle it immediately.</p>
+      <p>Open the checklist to see the card expand as items enter in reading order. Tab into the list to settle it immediately.</p>
       <Button
         type="button"
         variant="outline"
-        className="my-2"
+        className="my-2 h-auto min-h-8 max-w-full"
         aria-controls={checklistId}
         aria-expanded={isOpen}
         onClick={() => setChecklist(isOpen ? "closed" : "entering")}
       >
-        {isOpen ? "Hide review checklist" : "Show review checklist"}
+        <span className={checklistStyles.labels}>
+          <span aria-hidden={isOpen}>Show review checklist</span>
+          <span aria-hidden={!isOpen}>Hide review checklist</span>
+        </span>
       </Button>
-      <ol
+      <div
         id={checklistId}
-        hidden={!isOpen}
-        className="list-decimal space-y-2 ps-5"
-        data-siui-stagger={checklist === "entering" ? "" : undefined}
+        className={checklistStyles.reveal}
+        data-open={isOpen}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
         onFocusCapture={() => setChecklist("open")}
       >
-        <li>Check <Link className="underline underline-offset-4" href="/design/spacing">spacing</Link> at narrow widths.</li>
-        <li>Check <Link className="underline underline-offset-4" href="/design/focus">focus</Link> with the keyboard.</li>
-        <li>Check <Link className="underline underline-offset-4" href="/design/layers">layers</Link> and focus return.</li>
-        <li>Turn on right-to-left layout and check alignment.</li>
-        <li>Enable reduced motion and repeat the interaction.</li>
-      </ol>
+        <div className={checklistStyles.clip}>
+          <ol
+            className="list-decimal space-y-2 py-1 ps-5"
+            data-siui-stagger={checklist === "entering" ? "" : undefined}
+          >
+            <li>Check <Link className="underline underline-offset-4" href="/design/spacing">spacing</Link> at narrow widths.</li>
+            <li>Check <Link className="underline underline-offset-4" href="/design/focus">focus</Link> with the keyboard.</li>
+            <li>Check <Link className="underline underline-offset-4" href="/design/layers">layers</Link> and focus return.</li>
+            <li>Turn on right-to-left layout and check alignment.</li>
+            <li>Enable reduced motion and repeat the interaction.</li>
+          </ol>
+        </div>
+      </div>
     </section>
   )
 }
@@ -318,6 +342,7 @@ export function MotionExample() {
 
       <TextRevealExample />
       <StaggerExample />
+      <ListReorderExample />
 
       <section className="siui-doc-panel" aria-labelledby="motion-timing">
         <h2 id="motion-timing">Motion timing targets</h2>

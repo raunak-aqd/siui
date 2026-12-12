@@ -1,0 +1,35 @@
+.copy {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  pointer-events: none;
+  transition-property: none;
+}
+
+.copy[data-current="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy {
+    translate: 0 4px;
+    filter: blur(1px);
+  }
+
+  .copy:is([data-current="true"], [data-outgoing]) {
+    transition:
+      opacity var(--siui-duration-normal) var(--siui-ease-in-out),
+      translate var(--siui-duration-normal) var(--siui-ease-in-out),
+      filter var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+
+  .copy[data-outgoing] {
+    translate: 0 -4px;
+  }
+
+  .copy[data-current="true"] {
+    translate: 0;
+    filter: blur(0);
+  }
+}

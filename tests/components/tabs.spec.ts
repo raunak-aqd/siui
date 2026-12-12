@@ -294,20 +294,64 @@ for (const viewport of [
 
     await page.keyboard.press("Tab")
     await expect(panel).toBeFocused()
+    const content = panel.locator('[data-slot="skeleton-reveal-content"]')
+    const outgoing = panel.locator('[data-slot="skeleton-reveal-placeholder"]')
+    if (!viewport.rtl) {
+      // Freeze the crossfade as soon as the content mounts.
+      await page.evaluate(() => {
+        new MutationObserver((_, observer) => {
+          if (!document.querySelector('[data-slot="skeleton-reveal-content"]')) return
+          document.getAnimations().forEach((animation) => {
+            if ((animation as CSSAnimation).animationName?.includes("reveal-")) animation.pause()
+          })
+          observer.disconnect()
+        }).observe(document.body, { childList: true, subtree: true })
+      })
+    }
     await page.clock.runFor(170)
     await expect(panel).toHaveAttribute("aria-busy", "false")
     await expect(panel).toBeFocused()
     await expect(loading).toHaveCount(0)
-    await expect(skeleton).toHaveCount(0)
     await expect(workspace.getByRole("tabpanel")).toHaveCount(1)
     await expect(panel.getByRole("heading", { name: "Liability cap" })).toBeVisible()
-    const reveal = panel.locator(":scope > div")
-    await expect(reveal).toHaveCSS("animation-name", viewport.rtl ? "none" : "enter")
-    if (!viewport.rtl) {
-      await expect(reveal).toHaveCSS("animation-duration", "0.22s")
-      await expect(reveal).toHaveCSS("animation-timing-function", /^cubic-bezier/)
-    }
     const action = panel.getByRole("button", { name: "Mark reviewed" })
+    if (viewport.rtl) {
+      await expect(outgoing).toHaveCount(0)
+      await expect(content).toHaveCSS("animation-name", "none")
+    } else {
+      // The arriving content and the outgoing placeholder crossfade in one box.
+      await expect(outgoing).toHaveAttribute("aria-hidden", "true")
+      await expect(outgoing).toHaveJSProperty("inert", true)
+      await expect(outgoing).toHaveCSS("position", "absolute")
+      expect(await action.boundingBox()).toEqual(actionBox)
+      expect(await panel.boundingBox()).toEqual(panelBox)
+      const frames = await panel.evaluate((element) => element.getAnimations({ subtree: true })
+        .filter((animation) => (animation as CSSAnimation).animationName?.includes("reveal-"))
+        .map((animation) => {
+          animation.currentTime = 110
+          const target = (animation.effect as KeyframeEffect).target as HTMLElement
+          const style = getComputedStyle(target)
+          return {
+            slot: target.dataset.slot,
+            duration: style.animationDuration,
+            easing: style.animationTimingFunction,
+            opacity: Number(style.opacity),
+            blurred: style.filter.startsWith("blur("),
+          }
+        }))
+      expect(frames.map(({ slot }) => slot).sort()).toEqual(["skeleton-reveal-content", "skeleton-reveal-placeholder"])
+      for (const frame of frames) {
+        expect(frame.duration).toBe("0.22s")
+        expect(frame.easing).toMatch(/^cubic-bezier/)
+        expect(frame.opacity).toBeGreaterThan(0)
+        expect(frame.opacity).toBeLessThan(1)
+        expect(frame.blurred).toBe(true)
+      }
+      await page.evaluate(() => document.getAnimations().forEach((animation) => animation.play()))
+    }
+    await expect(skeleton).toHaveCount(0)
+    await expect(content).toHaveCSS("opacity", "1")
+    await expect(content).toHaveCSS("filter", "none")
     expect(await action.boundingBox()).toEqual(actionBox)
     expect(await panel.boundingBox()).toEqual(panelBox)
     expect(await workspace.boundingBox()).toEqual(footprint)

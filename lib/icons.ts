@@ -26,6 +26,7 @@ export {
   CopyIcon,
   DotsThreeIcon as Ellipsis,
   DotsThreeIcon as MoreHorizontalIcon,
+  DotsSixVerticalIcon as GripVertical,
   DownloadSimpleIcon as Download,
   FileTextIcon as FileText,
   FolderOpenIcon as FolderOpen,

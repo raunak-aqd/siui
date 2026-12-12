@@ -31,7 +31,9 @@ SIUI follows shadcn’s copy-source model. Pin a SIUI revision, copy primitives 
 
 - For Tabs, copy `components/ui/tabs.tsx` and its imported sibling `components/ui/tabs.module.css` from the same revision. Use `<TabsList variant="line" indicator="slide">` to opt into the decorative sliding underline. Keep the stylesheet beside the primitive and retain the SIUI motion tokens. [Motion guide](../Design/motion.md)
 - For a text-only reveal, follow `TextRevealExample` in [the Motion specimen](../components/guide/motion-example.tsx) and copy its [CSS module](../components/guide/text-reveal.module.css). Use your app’s content and a disclosure button with `aria-expanded` and `aria-controls`. Keep the real, wrapped copy in the slot in both states and preserve the immediate accessibility and reduced-motion behavior.
-- For a loading panel, copy `components/ui/skeleton.tsx` and its imported sibling `components/ui/skeleton.module.css` from the same revision. Keep the stylesheet beside the primitive. See the [Skeleton guide](../Design/skeletons.md) for the placeholder, shared soft shimmer, and loaded state.
+- For text that replaces another state in place, copy the [text state swap styles](../components/motion/text-state-swap.module.css). Follow the [Progress specimen](../components/specimens/progress.tsx) to reserve the wrapped slot and mark the current and outgoing copies. Update the accessible status immediately. [Text state swap rule](../Design/motion.md#text-state-changes)
+- For a loading panel, copy `components/ui/skeleton.tsx` and its imported sibling `components/ui/skeleton.module.css` from the same revision. Keep the stylesheet beside the primitive. Use `SkeletonReveal` with `pending` and a `placeholder` that matches the content. [Skeleton guide](../Design/skeletons.md)
+- For a readable pending label, import [shimmer-text.css](../components/motion/shimmer-text.css) and render `data-siui-shimmer-text` on its text wrapper only during loading. Attachment and Trace use the same stylesheet for their pending titles. [Loading text shimmer rule](../Design/motion.md#loading-text-shimmer)
 
 ## Adopt or replace the icon library
 

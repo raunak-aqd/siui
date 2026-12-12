@@ -1,0 +1,43 @@
+.team > .member {
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .team > .member > .portrait {
+    translate: 0 var(--avatar-lift, 0px);
+    scale: var(--avatar-scale, 1);
+    transition:
+      translate var(--siui-duration-slow) cubic-bezier(0.32, 1.2, 0.5, 1),
+      scale var(--siui-duration-slow) cubic-bezier(0.32, 1.2, 0.5, 1);
+  }
+
+  .team:has(> .member:hover) > .member > .portrait {
+    transition:
+      translate var(--siui-duration-normal) var(--siui-ease),
+      scale var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .team > .member:has(+ .member + .member + .member:hover),
+  .team > .member:hover + .member + .member + .member {
+    --avatar-lift: -0.36px;
+  }
+
+  .team > .member:has(+ .member + .member:hover),
+  .team > .member:hover + .member + .member {
+    --avatar-lift: -0.81px;
+  }
+
+  .team > .member:has(+ .member:hover),
+  .team > .member:hover + .member {
+    --avatar-lift: -1.8px;
+  }
+
+  .team > .member:hover {
+    --avatar-lift: -4px;
+    --avatar-scale: 1.05;
+  }
+
+  .team > .member:hover > .portrait {
+    z-index: 1;
+  }
+}

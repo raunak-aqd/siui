@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useState } from "react"
 
+import "@/components/motion/shimmer-text.css"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton, SkeletonReveal } from "@/components/ui/skeleton"
 import { CircleCheck, Clock3, Download, FileText } from "@/lib/icons"
 
 import styles from "./skeleton.module.css"
@@ -32,6 +33,44 @@ function ExhibitText({ pending, text, className }: { pending: boolean; text: str
         <Skeleton className={`absolute inset-0 ${styles.textLines}`} />
       )}
     </div>
+  )
+}
+
+function ExhibitIndex({ pending }: { pending: boolean }) {
+  return (
+    <>
+      <ul aria-label="Exhibits" className="divide-y divide-border">
+        {exhibits.map(({ id, title, detail }) => (
+          <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[12px] py-3">
+            {pending ? (
+              <Skeleton className={fileTileClassName} />
+            ) : (
+              <span className={`grid place-items-center bg-muted text-muted-foreground ${fileTileClassName}`}>
+                <FileText aria-hidden="true" className="size-[16px]" />
+              </span>
+            )}
+            <div className="min-w-0 space-y-0.5">
+              <ExhibitText pending={pending} text={title} className="text-sm font-medium" />
+              <ExhibitText pending={pending} text={`${id} · ${detail}`} className="text-xs text-muted-foreground" />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-border py-3">
+        <div className="relative inline-grid max-w-full grid-cols-[minmax(0,1fr)] align-top">
+          <Button asChild variant="outline" className={`${actionClassName} ${pending ? "invisible" : ""}`}>
+            {pending ? (
+              <span>{downloadLabel}</span>
+            ) : (
+              <a href={downloadHref} download="ARB-2418-exhibit-index.txt">
+                {downloadLabel}
+              </a>
+            )}
+          </Button>
+          {pending && <Skeleton className="absolute inset-0 rounded-lg" />}
+        </div>
+      </div>
+    </>
   )
 }
 
@@ -72,41 +111,9 @@ export default function SkeletonSpecimen() {
       </header>
 
       <section id={indexId} aria-labelledby={headingId} aria-busy={pending} className="px-[16px] sm:px-5">
-        <ul
-          aria-label="Exhibits"
-          aria-hidden={pending || undefined}
-          className={`divide-y divide-border ${phase === "ready" ? styles.arrive : ""}`}
-        >
-          {exhibits.map(({ id, title, detail }) => (
-            <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[12px] py-3">
-              {pending ? (
-                <Skeleton className={fileTileClassName} />
-              ) : (
-                <span className={`grid place-items-center bg-muted text-muted-foreground ${fileTileClassName}`}>
-                  <FileText aria-hidden="true" className="size-[16px]" />
-                </span>
-              )}
-              <div className="min-w-0 space-y-0.5">
-                <ExhibitText pending={pending} text={title} className="text-sm font-medium" />
-                <ExhibitText pending={pending} text={`${id} · ${detail}`} className="text-xs text-muted-foreground" />
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="border-t border-border py-3">
-          <div className="relative inline-grid max-w-full grid-cols-[minmax(0,1fr)] align-top">
-            <Button asChild variant="outline" className={`${actionClassName} ${pending ? "invisible" : ""}`}>
-              {pending ? (
-                <span aria-hidden="true">{downloadLabel}</span>
-              ) : (
-                <a href={downloadHref} download="ARB-2418-exhibit-index.txt">
-                  {downloadLabel}
-                </a>
-              )}
-            </Button>
-            {pending && <Skeleton className="absolute inset-0 rounded-lg" />}
-          </div>
-        </div>
+        <SkeletonReveal pending={pending} placeholder={<ExhibitIndex pending />}>
+          <ExhibitIndex pending={false} />
+        </SkeletonReveal>
       </section>
 
       <div className="grid rounded-b-xl border-t border-border bg-muted/35 px-[16px] py-3 text-sm text-muted-foreground sm:px-5">
@@ -116,7 +123,7 @@ export default function SkeletonSpecimen() {
         <p role="status" className="col-start-1 row-start-1">
           <span key={phase} className={`flex items-start gap-2 ${phase === "initial" ? "" : styles.arrive}`}>
             <StatusIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span><bdi>{pending ? loadingMessage : readyMessage}</bdi></span>
+            <span data-siui-shimmer-text={pending ? "" : undefined}><bdi>{pending ? loadingMessage : readyMessage}</bdi></span>
           </span>
         </p>
       </div>

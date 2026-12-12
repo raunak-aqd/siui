@@ -81,6 +81,30 @@ test.describe("desktop light LTR", () => {
     await expect(page.getByRole("heading", { name: "Avatar", exact: true })).toBeVisible();
   });
 
+  test("lifts the Matter team portraits with distance falloff and fixed hit areas", async ({ page }) => {
+    const portrait = (name: string) => teamAvatar(page, name).locator(':scope > [aria-hidden="true"]');
+    const active = portrait("Marcus O’Connell-Reyes");
+    const neighbor = portrait("ليلى حداد");
+    const farther = portrait("Oluwaseun");
+    const before = await geometry(page);
+
+    await teamAvatar(page, "Marcus O’Connell-Reyes").hover();
+    await expect(active).toHaveCSS("translate", "0px -4px");
+    await expect(active).toHaveCSS("scale", "1.05");
+    await expect(neighbor).toHaveCSS("translate", "0px -1.8px");
+    await expect(neighbor).toHaveCSS("scale", "1");
+    await expect(farther).toHaveCSS("translate", "0px -0.81px");
+    expectSameGeometry(await geometry(page), before);
+
+    await teamAvatar(page, "ليلى حداد").hover();
+    await expect(neighbor).toHaveCSS("translate", "0px -4px");
+    await expect(active).toHaveCSS("translate", "0px -1.8px");
+    await page.mouse.move(0, 0);
+    await expect(neighbor).toHaveCSS("transition-duration", "0.28s, 0.28s");
+    await expect(neighbor).toHaveCSS("translate", "0px");
+    expectSameGeometry(await geometry(page), before);
+  });
+
   test("names people independently of their photos and falls back to caller initials", async ({ page }) => {
     const preview = livePreview(page);
     const team = preview.getByRole("group", { name: "Matter team" });
@@ -132,11 +156,11 @@ test.describe("desktop light LTR", () => {
     const marcusRadio = preview.getByRole("radio", { name: "Marcus O’Connell-Reyes" });
     await expect(marcusRadio).toBeFocused();
     await expect(marcusRadio).toBeChecked();
-    await expect(owner).toContainText("Marcus O’Connell-Reyes");
+    await expect(owner.locator('[data-current="true"]')).toContainText("Marcus O’Connell-Reyes");
     await expect(owner.locator('[data-slot="avatar-fallback"]')).toHaveText("MO");
     await expect(owner.locator('[data-slot="avatar-badge"]')).toHaveCount(0);
     await expect(status).toHaveText("Matter owner changed to Marcus O’Connell-Reyes.");
-    await expect(preview.getByRole("listitem").first()).toContainText("Marcus O’Connell-Reyes");
+    await expect(preview.getByRole("listitem").first().locator('[data-current="true"]')).toContainText("Marcus O’Connell-Reyes");
     expectSameGeometry(await geometry(page), before);
     await page.waitForTimeout(300);
     expectSameGeometry(await geometry(page), before);
@@ -160,6 +184,71 @@ test.describe("desktop light LTR", () => {
     expectSameGeometry(await geometry(page), before);
     await expect(outage).toBeFocused();
   });
+
+  test("swaps the owner summary, confirmation, and worklist text on the same selection", async ({ page }) => {
+    const preview = livePreview(page);
+    const marcus = preview.getByRole("radio", { name: "Marcus O’Connell-Reyes" });
+    const layla = preview.getByRole("radio", { name: "ليلى حداد" });
+    const status = preview.getByRole("status");
+    await preview.locator("label").filter({ hasText: "Marcus O’Connell-Reyes" }).click();
+    await expect(status).toHaveText("Matter owner changed to Marcus O’Connell-Reyes.");
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await preview.evaluate(async (element) => {
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
+    });
+    const before = await geometry(page);
+
+    const probe = await preview.evaluateHandle((scope) => ({
+      midSwap: new Promise<Array<{ incomingY: number; outgoingY: number; incomingOpacity: number; outgoingOpacity: number }>>((resolve) => {
+        function capture(event: Event) {
+          const target = event.target as HTMLElement;
+          if ((event as TransitionEvent).propertyName !== "opacity" || target.dataset.current !== "true" || !target.closest("[data-owner-card]")) return;
+          scope.removeEventListener("transitionrun", capture);
+          resolve(Array.from(scope.querySelectorAll("[data-owner-text-swap]"), (slot) => {
+            const incoming = slot.querySelector('[data-current="true"]')!;
+            const outgoing = slot.querySelector('[data-outgoing]')!;
+            for (const copy of [incoming, outgoing]) {
+              copy.getAnimations().forEach((animation) => { animation.currentTime = 70; });
+            }
+            const entering = getComputedStyle(incoming);
+            const leaving = getComputedStyle(outgoing);
+            return {
+              incomingY: Number.parseFloat(entering.translate.split(" ")[1]),
+              outgoingY: Number.parseFloat(leaving.translate.split(" ")[1]),
+              incomingOpacity: Number(entering.opacity),
+              outgoingOpacity: Number(leaving.opacity),
+            };
+          }));
+        }
+        scope.addEventListener("transitionrun", capture);
+      }),
+    }));
+
+    await marcus.press("ArrowDown");
+    await expect(layla).toBeChecked();
+    await expect(layla).toBeFocused();
+    await expect(status).toHaveText("Matter owner changed to ليلى حداد.");
+    await expect(ownerCard(page).locator('[data-current="true"]')).toContainText("Out of office until Monday");
+    await expect(preview.locator('[data-outgoing][aria-hidden="true"]')).toHaveCount(3);
+
+    const frames = await probe.evaluate(({ midSwap }) => midSwap);
+    await probe.dispose();
+    expect(frames).toHaveLength(3);
+    for (const frame of frames) {
+      expect(frame.incomingY).toBeGreaterThan(0);
+      expect(frame.outgoingY).toBeLessThan(0);
+      expect(frame.incomingOpacity).toBeGreaterThan(0);
+      expect(frame.incomingOpacity).toBeLessThan(1);
+      expect(frame.outgoingOpacity).toBeGreaterThan(0);
+      expect(frame.outgoingOpacity).toBeLessThan(1);
+    }
+    expectSameGeometry(await geometry(page), before);
+
+    await layla.press("ArrowDown");
+    await expect(status).toHaveText("Matter owner changed to Oluwaseun.");
+    await expect(preview.getByRole("listitem").first().locator('[data-current="true"]')).toHaveText("Oluwaseun");
+    expectSameGeometry(await geometry(page), before);
+  });
 });
 
 test.describe("narrow dark RTL with reduced motion", () => {
@@ -177,6 +266,8 @@ test.describe("narrow dark RTL with reduced motion", () => {
     const image = teamAvatar(page, "Priya Shah").locator('[data-slot="avatar-image"]');
     await expect(image).toBeVisible();
     await expect(image).toHaveCSS("animation-name", "none");
+    await teamAvatar(page, "Marcus O’Connell-Reyes").hover();
+    await expect(teamAvatar(page, "Marcus O’Connell-Reyes").locator(':scope > [aria-hidden="true"]')).toHaveCSS("translate", "none");
 
     // The badge sits at inline end (left in RTL) and keeps a gold fill on the dark surface.
     const avatar = owner.locator('[data-slot="avatar"]');
@@ -209,11 +300,16 @@ test.describe("narrow dark RTL with reduced motion", () => {
     await expect(preview.getByRole("radio", { name: "Marcus O’Connell-Reyes" })).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(preview.getByRole("radio", { name: "ليلى حداد" })).toBeChecked();
-    await expect(owner).toContainText("ليلى حداد");
+    await expect(owner.locator('[data-current="true"]')).toContainText("ليلى حداد");
     await expect(owner.locator('[data-slot="avatar-fallback"]')).toHaveText(arabicInitials);
     const message = preview.getByRole("status");
     await expect(message).toHaveText("Matter owner changed to ليلى حداد.");
-    await expect(message.locator("span").first()).toHaveCSS("animation-name", "none");
+    const currentCopies = await preview.locator('[data-owner-text-swap] [data-current="true"]').all();
+    expect(currentCopies).toHaveLength(3);
+    for (const copy of currentCopies) {
+      await expect(copy).toHaveCSS("transition-property", "none");
+      await expect(copy).toHaveCSS("opacity", "1");
+    }
     expectSameGeometry(await geometry(page), before);
 
     const outage = preview.getByRole("switch", { name: "Photo service unavailable" });

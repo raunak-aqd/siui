@@ -1,5 +1,6 @@
 import { cn } from "cn";
 
+import errorMotion from "@/components/motion/validation-error.module.css";
 import { CircleAlert, CircleCheck } from "@/lib/icons";
 
 const states = ["empty", "format", "valid"] as const;
@@ -7,6 +8,10 @@ export type ValidationResult = (typeof states)[number];
 
 function statusLabel(state: ValidationResult) {
   return state === "valid" ? "Valid format" : "Error";
+}
+
+export function ValidationErrorMotion() {
+  return <span aria-hidden="true" data-slot="field-error-glow" className={errorMotion.shakeGlow} />;
 }
 
 export function ValidationFeedback({

@@ -180,7 +180,8 @@ test.describe("desktop light LTR with motion", () => {
     await expect(c.card("ex-14")).toHaveAttribute("data-state", "uploading")
     await expect(c.card("ex-14")).toHaveAttribute("aria-busy", "true")
     await expect(c.status).toHaveText("Retrying the Exhibit 14 upload.")
-    await expect(title).toHaveCSS("animation-name", "siui-attachment-shimmer")
+    await expect(title).toHaveCSS("animation-name", "siui-shimmer-text")
+    await expect(title).toHaveCSS("animation-direction", "normal")
     await expect(c.row("ex-14")).toContainText(/Uploading · (58|73|88|100)% of 5\.1 MB/)
     expect(await geometry(page)).toEqual(before)
 

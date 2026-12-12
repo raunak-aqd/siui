@@ -11,3 +11,13 @@ description: Implement or review interaction motion in the SIUI repo, including 
 4. Review the actual demo with a quick click or tap and ordinary keyboard activation, including changes inside an already open surface. Capture a perceptible intermediate frame and compare stable landmarks before, during, and after the change. Reverse the action while motion is running. Check immediate focus and semantics, desktop LTR and 320 px RTL, light and dark, and the immediate final state with reduced motion. See [Verification](../../../docs/verification.md).
 
 For ordered Tabs and sequential forms, follow the [ordered panel switching rule](../../../Design/motion.md#ordered-panel-switching). Review forward and backward travel, progress reversal, and immediate focus in both directions.
+
+When authored text replaces text in the same spot, use the [text state swap rule](../../../Design/motion.md#text-state-changes). Follow each action through every dependent text slot, including summaries, confirmations, and related rows. Check both layers mid-swap, stable geometry, immediate announcements, and the result after rapid updates.
+
+For rejected validation, use the [error shake and glow rule](../../../Design/motion.md#input-error-feedback). Check replay on a fresh rejection, cancellation on editing, the fixed focus perimeter, and the steady error state with reduced motion.
+
+For readable pending labels, use the [loading text shimmer rule](../../../Design/motion.md#loading-text-shimmer). Check the inline sweep direction, steady text geometry, and readable static fallback in reduced motion and forced colors.
+
+For stacked avatars, follow the [avatar group hover rule](../../../Design/motion.md#avatar-group-hover). Check neighboring lift, quick pointer changes, and fixed hit targets.
+
+For user-ordered lists, follow the [manual list reorder rule](../../../Design/motion.md#manual-list-reorder). Check the destination gap, drop and cancellation, accessible move actions, and focus on the reordered item.

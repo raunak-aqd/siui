@@ -399,6 +399,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     );
     if (reduced) {
       expect(timing.map(([name]) => name)).toEqual(Array(5).fill("none"));
+      const reveal = article.getByRole("region", { name: "Staggered entrance" }).locator("[data-open]");
+      await expect(reveal).toHaveCSS("transition-property", "none");
+      expect((await reveal.boundingBox())!.height).toBe((await checklist.boundingBox())!.height);
     } else {
       expect(timing).toEqual(["0s", "0.02s", "0.04s", "0.06s", "0.08s"].map((delay) =>
         ["siui-group-enter", "0.22s", delay, "cubic-bezier(0.2, 0.7, 0.3, 1)"]
@@ -420,5 +423,66 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     })).toBe(reduced ? -14 : 14);
     await updates.press("Space");
     await expect(updates).not.toBeChecked();
+  });
+}
+
+for (const direction of ["ltr", "rtl"] as const) {
+  test(`staggered entrance resizes its card and reverses from the current height (${direction})`, async ({ page }) => {
+    await page.setViewportSize(direction === "ltr" ? { width: 1280, height: 900 } : { width: 320, height: 812 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/design/motion#motion-checklist");
+    if (direction === "rtl") {
+      await page.getByRole("button", { name: "Right-to-left layout" }).click();
+      await page.getByRole("button", { name: "Dark mode" }).click();
+    }
+
+    const card = page.getByRole("region", { name: "Staggered entrance" });
+    const trigger = card.getByRole("button", { name: /review checklist/ });
+    const reveal = card.locator("[data-open]");
+    const list = card.locator("ol");
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await trigger.scrollIntoViewIfNeeded();
+    const triggerBox = await trigger.boundingBox();
+    const collapsed = (await card.boundingBox())!.height;
+    const listHeight = (await list.boundingBox())!.height;
+    await expect(card.getByRole("list")).toHaveCount(0);
+
+    await reveal.evaluate((element) => {
+      element.addEventListener("transitionrun", (event) => {
+        if ((event as TransitionEvent).propertyName !== "grid-template-rows") return;
+        const [resize] = element.getAnimations();
+        resize.pause();
+        resize.currentTime = element.getAttribute("data-open") === "true" ? 80 : 0;
+      });
+    });
+
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(card.getByRole("listitem")).toHaveCount(5);
+    await expect.poll(() => reveal.evaluate((element) => element.getAnimations()[0]?.currentTime)).toBe(80);
+    const partial = (await card.boundingBox())!.height;
+    expect(partial).toBeGreaterThan(collapsed);
+    expect(partial).toBeLessThan(collapsed + listHeight);
+    expect(await trigger.boundingBox()).toEqual(triggerBox);
+
+    await trigger.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(reveal).toHaveAttribute("inert", "");
+    await expect(card.getByRole("list")).toHaveCount(0);
+    await expect.poll(() => reveal.evaluate((element) => element.getAnimations()[0]?.currentTime)).toBe(0);
+    expect(Math.abs((await card.boundingBox())!.height - partial)).toBeLessThanOrEqual(1);
+    await reveal.evaluate(async (element) => {
+      const [resize] = element.getAnimations();
+      resize.play();
+      await resize.finished;
+    });
+    expect((await card.boundingBox())!.height).toBe(collapsed);
+
+    await trigger.press("Enter");
+    await expect.poll(() => reveal.evaluate((element) => element.getAnimations()[0]?.currentTime)).toBe(80);
+    await page.keyboard.press("Tab");
+    await expect(card.getByRole("link", { name: "spacing" })).toBeFocused();
+    expect((await card.boundingBox())!.height).toBeCloseTo(collapsed + listHeight);
+    await expect(list.locator("li").first()).toHaveCSS("animation-name", "none");
   });
 }

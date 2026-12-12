@@ -229,6 +229,7 @@ for (const { mode, contrastPreference, forcedColors, focus } of [
     const standalone = page.getByRole("textbox", { name: "Matter reference" });
     const grouped = page.getByRole("textbox", { name: "Find a matter" });
     const group = page.getByRole("group").filter({ has: grouped });
+    const search = page.getByRole("button", { name: "Search guide", exact: true });
     const action = page.getByRole("link", { name: "Button states" });
     await expect(action).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -279,7 +280,7 @@ for (const { mode, contrastPreference, forcedColors, focus } of [
     const restingBorder = mode === "dark"
       ? [136, 136, 136, 204]
       : contrastPreference === "more" ? [117, 117, 117, 255] : lightRestingBorder;
-    for (const field of [standalone, group]) {
+    for (const field of [standalone, group, search]) {
       if (systemColors) {
         await expect(field).toHaveCSS("border-top-color", systemColors.buttonText);
       } else {

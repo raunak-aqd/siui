@@ -3,7 +3,7 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import { cn } from "cn"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton, SkeletonReveal } from "@/components/ui/skeleton"
 import { TabsContent } from "@/components/ui/tabs"
 
 export function usePendingTabsDemo(defaultValue: string) {
@@ -49,13 +49,9 @@ export function PendingTabPanel({
       aria-busy={pending}
       className={cn("motion-safe:data-active:animate-none!", className)}
     >
-      {pending ? (
-        <div aria-hidden="true">{placeholder}</div>
-      ) : (
-        <div className="motion-safe:animate-in fade-in-75 duration-(--siui-duration-normal) ease-siui focus-within:animate-none!">
-          {children}
-        </div>
-      )}
+      <SkeletonReveal pending={pending} placeholder={placeholder}>
+        {children}
+      </SkeletonReveal>
     </TabsContent>
   )
 }

@@ -1,0 +1,26 @@
+.list[data-reordering]::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--drop-top);
+  block-size: var(--drop-height);
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  background-color: var(--accent);
+  pointer-events: none;
+  content: "";
+}
+
+.list[data-reordering] > li {
+  translate: 0 var(--row-shift);
+}
+
+.list > li[data-dragged] {
+  z-index: 2;
+  box-shadow: var(--siui-shadow-popover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .list[data-reordering] > li:not([data-dragged]) {
+    transition: translate var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+}

@@ -61,13 +61,15 @@ for (const scenario of [
         expect(reducedMotion).toBe(scenario.reducedMotion === "reduce");
 
         if (href === "/components") {
-          const arrow = page.getByRole("main")
-            .locator('a[href="/components/button"]')
-            .locator('[aria-hidden="true"]');
-          const duration = await arrow.evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).transitionDuration),
-          );
-          expect(duration > 0.001).toBe(!reducedMotion);
+          const entry = page.getByRole("main").locator('a[href="/components/checkbox"]');
+          const arrow = entry.locator('[aria-hidden="true"]');
+          for (const part of [entry, arrow]) {
+            const duration = await part.evaluate((element) =>
+              Number.parseFloat(getComputedStyle(element).transitionDuration),
+            );
+            if (reducedMotion) expect(duration).toBeLessThanOrEqual(0.001);
+            else expect(duration).toBe(0.28);
+          }
           const disclosure = page.getByText(/^Browse \d+ primitives on GitHub$/);
           if (await disclosure.count()) await disclosure.press("Enter");
         }
@@ -106,6 +108,57 @@ for (const scenario of [
     }
   });
 }
+
+test("eases the catalog highlight in and out while the entry stays in place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/components");
+  const entry = page.getByRole("main").locator('a[href="/components/checkbox"]');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await entry.scrollIntoViewIfNeeded();
+  const box = await entry.boundingBox();
+  const background = () => entry.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const rest = await background();
+  await entry.evaluate((element) => {
+    element.addEventListener("transitionrun", (event) => {
+      if ((event as TransitionEvent).propertyName !== "background-color") return;
+      const fill = element.getAnimations().find((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty === "background-color"
+      );
+      if (fill) {
+        fill.pause();
+        fill.currentTime = 100;
+      }
+    });
+  });
+  const inspectFill = () => entry.evaluate((element) => element.getAnimations().find((animation) =>
+    animation instanceof CSSTransition && animation.transitionProperty === "background-color"
+  )?.currentTime);
+  const finishFill = () => entry.evaluate(async (element) => {
+    const fill = element.getAnimations().find((animation) =>
+      animation instanceof CSSTransition && animation.transitionProperty === "background-color"
+    )!;
+    fill.play();
+    await fill.finished;
+  });
+
+  await entry.hover();
+  await expect.poll(inspectFill).toBe(100);
+  const entering = await background();
+  await finishFill();
+  const highlighted = await background();
+  expect(entering).not.toBe(rest);
+  expect(entering).not.toBe(highlighted);
+  expect(await entry.boundingBox()).toEqual(box);
+
+  await page.mouse.move(0, 0);
+  await expect.poll(inspectFill).toBe(100);
+  const leaving = await background();
+  expect(leaving).not.toBe(rest);
+  expect(leaving).not.toBe(highlighted);
+  await finishFill();
+  expect(await background()).toBe(rest);
+  expect(await entry.boundingBox()).toEqual(box);
+});
 
 test("opens a catalog entry and follows next, previous, and directory links by keyboard", async ({ page }) => {
   await page.goto("/components");

@@ -54,7 +54,7 @@ summary { cursor: pointer; }
 .siui-brand strong, .siui-brand small { display: block; }
 .siui-brand strong { font: 700 1.24rem/1 var(--siui-font-display); letter-spacing: -.035em; }
 .siui-brand small { color: var(--muted-foreground); font-size: .66rem; margin-block-start: 4px; white-space: nowrap; }
-.siui-search-trigger { width: 100%; justify-content: start; gap: 8px; background: var(--card); border-color: var(--input); min-height: 35px; color: var(--muted-foreground); }
+.siui-search-trigger { width: 100%; justify-content: start; gap: 8px; background: var(--card); border-color: var(--siui-field-border); min-height: 35px; color: var(--muted-foreground); }
 .siui-search-trigger span { flex: 1; text-align: start; }
 .siui-search-trigger kbd, .siui-search-keys kbd {
   font: .65rem/1.2 var(--siui-font-mono); white-space: nowrap;
