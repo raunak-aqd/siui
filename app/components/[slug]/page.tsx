@@ -198,7 +198,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
             rel="prev"
           >
             <span className="block text-xs text-muted-foreground">Previous</span>
-            <span className="font-medium">{previous.name}</span>
+            <span className="font-medium wrap-anywhere">{previous.name}</span>
           </Link>
         )}
         {next && (
@@ -208,7 +208,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
             rel="next"
           >
             <span className="block text-xs text-muted-foreground">Next</span>
-            <span className="font-medium">{next.name}</span>
+            <span className="font-medium wrap-anywhere">{next.name}</span>
           </Link>
         )}
       </nav>
