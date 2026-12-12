@@ -1,8 +1,12 @@
 "use client"
 
+// Adapted from shadcn/ui Radix Nova Scroll Area (see LICENSE.shadcn).
+
 import * as React from "react"
 import { cn } from "cn"
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
+
+import styles from "./scroll-area.module.css"
 
 function ScrollArea({
   className,
@@ -17,7 +21,8 @@ function ScrollArea({
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
+        tabIndex={0}
+        className={cn("size-full rounded-[inherit]", styles.viewport)}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -38,14 +43,15 @@ function ScrollBar({
       data-orientation={orientation}
       orientation={orientation}
       className={cn(
-        "flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-s data-vertical:border-s-transparent",
+        "flex touch-none p-px select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-s data-vertical:border-s-transparent",
+        styles.scrollbar,
         className
       )}
       {...props}
     >
       <ScrollAreaPrimitive.ScrollAreaThumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border"
+        className={cn("relative flex-1 rounded-full", styles.thumb)}
       />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   )
