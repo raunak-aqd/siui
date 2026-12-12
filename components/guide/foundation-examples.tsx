@@ -103,8 +103,8 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
             <h3 id="primary-button-colors">Primary Button</h3>
             <p className="mt-2">
               The default Button uses near-black with text and icons in aqd logo gold. Hover uses a
-              charcoal fill and pressing darkens it further. Blue remains the default switch and
-              field focus color.
+              charcoal fill and pressing darkens it further. The checked default Switch shares
+              the Button’s base palette. Field focus stays blue.
             </p>
             <Button asChild className="mt-3">
               <Link href="/components/button">
@@ -114,15 +114,16 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
           </section>
           <section aria-labelledby="switch-tones" className="mt-6 border-t pt-4">
             <h3 id="switch-tones">Switch tones</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {([
-                { tone: "blue", label: "Default blue" },
+                { tone: "default", label: "Default" },
+                { tone: "blue", label: "Opt-in blue" },
                 { tone: "ink", label: "Opt-in ink" },
                 { tone: "gold", label: "Opt-in logo gold" },
               ] as const).map(({ tone, label }) => (
                 <div key={tone} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3 text-card-foreground">
                   <Label htmlFor={`palette-${tone}-switch`}>{label}</Label>
-                  <Switch id={`palette-${tone}-switch`} tone={tone === "blue" ? undefined : tone} defaultChecked />
+                  <Switch id={`palette-${tone}-switch`} tone={tone} defaultChecked />
                 </div>
               ))}
             </div>
