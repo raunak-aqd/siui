@@ -27,3 +27,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Start with the vendored public shadcn Radix Nova source in `components/ui`. If a primitive is missing, use the matching public upstream shadcn registry entry. Preserve its API, semantics, keyboard behavior, and focus handling while adding SIUI styles and feedback. [shadcn component source](https://ui.shadcn.com/docs/components)
 - Use [the default theme contract](docs/theming.md) for aqd gold accents, ink-and-gold primary Buttons and checked default Switches, mode-aware focus, and neutral supporting surfaces and statuses. Import named icons through `@/lib/icons` in app and primitive code. Keep provenance notes accurate when adapting upstream source.
 - Follow [Theming](docs/theming.md) for semantic tokens, [Adoption](docs/adoption.md) for copyable source, and [Verification](docs/verification.md) for testing the live Next.js specimen with keyboard, RTL, and reduced motion.
+
+## SIUI layout stability
+
+- Give authored feedback and newly revealed content a deliberate visual entrance. Reserve space for every expected state, including wrapped text at narrow widths and zoom. Keep adjacent controls, hit targets, and scroll position steady.
+- Apply focus, keyboard behavior, ARIA state and announcements, requests, and permission checks immediately. Render correct initial server content and apply direct user changes such as typing, selection, and sorting immediately. With reduced motion, show feedback and content in their final positions immediately.
+- Let an intentional disclosure make room within its expected layout. Keep unrelated controls outside that changing footprint. Check stable neighbors while feedback enters and after it settles. See [Layout stability](docs/layout-stability.md) for the local check and audit.
