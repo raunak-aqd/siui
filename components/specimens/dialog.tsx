@@ -145,10 +145,10 @@ export default function DialogSpecimen() {
                           aria-hidden="true"
                           data-slot="matter-field-error"
                           data-visible={invalid}
-                          className="invisible -my-1 flex min-w-0 items-start gap-2 rounded-sm border-s-2 border-foreground/45 bg-muted px-2.5 py-1 text-sm font-medium text-foreground opacity-0 data-[visible=true]:visible data-[visible=true]:opacity-100 motion-safe:transition-[opacity,visibility] motion-safe:duration-250 motion-safe:ease-out motion-reduce:transition-none forced-colors:border-[CanvasText]"
+                          className="invisible -my-1 flex min-w-0 items-start gap-2 rounded-sm border-s-2 border-transparent bg-muted px-2.5 py-1 text-sm font-medium text-foreground data-[visible=true]:visible data-[visible=true]:border-foreground/45 motion-safe:transition-[border-color] motion-safe:duration-250 motion-safe:ease-out motion-reduce:transition-none forced-colors:border-[CanvasText]"
                         >
                           <CircleAlert weight="fill" className="mt-0.5 size-4 shrink-0" />
-                          <span dir="auto" className="min-w-0 wrap-anywhere">{message}</span>
+                          <span dir="auto" className="min-w-0 wrap-anywhere transition-none">{message}</span>
                         </p>
                       </div>
                     )

@@ -72,6 +72,7 @@ test("validates both required fields in order and resets cancelled drafts", asyn
 
 for (const { theme, reducedMotion } of [
   { theme: "light", reducedMotion: "no-preference" },
+  { theme: "dark", reducedMotion: "no-preference" },
   { theme: "dark", reducedMotion: "reduce" },
 ] as const) {
   test(`reserves wrapped RTL errors at 375px in ${theme} mode with motion set to ${reducedMotion}`, async ({ page }) => {
@@ -101,16 +102,58 @@ for (const { theme, reducedMotion } of [
     expect(initial.scrollWidth).toBe(initial.clientWidth)
     await name.fill("")
     await reference.fill("")
+    const feedbackFrames = await dialog.evaluateHandle((element) => {
+      const frames: { timing: { property: string; duration: number }[]; text: string[][] }[] = []
+      const observer = new MutationObserver(() => {
+        observer.disconnect()
+        for (const error of element.querySelectorAll('[data-slot="matter-field-error"]')) {
+          const message = error.querySelector("span")!
+          const panelStyle = getComputedStyle(error)
+          const textStyle = getComputedStyle(message)
+          const readText = () => [
+            panelStyle.opacity, textStyle.opacity, textStyle.visibility, textStyle.color, panelStyle.backgroundColor,
+          ]
+          const text = [readText()]
+          const transitions = error.getAnimations().filter((animation) => animation instanceof CSSTransition)
+          // Seek to an early frame before the browser can finish the transition.
+          for (const transition of transitions) {
+            transition.pause()
+            transition.currentTime = 25
+          }
+          text.push(readText())
+          const timing = transitions.map((transition) => ({
+            property: transition.transitionProperty,
+            duration: Number(transition.effect?.getTiming().duration),
+          }))
+          for (const transition of transitions) transition.finish()
+          text.push(readText())
+          frames.push({ timing, text })
+        }
+      })
+      observer.observe(element, { subtree: true, attributeFilter: ["data-visible"] })
+      return frames
+    })
     await dialog.getByRole("button", { name: "Save changes" }).press("Enter")
     await expect(name).toBeFocused()
     expect(await geometry()).toEqual(initial)
+    const frames = await feedbackFrames.jsonValue()
+    expect(frames).toHaveLength(2)
+    for (const { timing, text } of frames) {
+      if (reducedMotion === "reduce") {
+        expect(timing).toEqual([])
+      } else {
+        expect(timing).toContainEqual({ property: "border-right-color", duration: 250 })
+        expect(timing.every(({ property, duration }) => property.endsWith("-color") && duration === 250)).toBe(true)
+      }
+      const [first, early, final] = text
+      expect(first.slice(0, 3)).toEqual(["1", "1", "visible"])
+      expect(early).toEqual(first)
+      expect(final).toEqual(first)
+    }
     for (const error of await errors.all()) {
-      await expect(error).toHaveCSS("transition-property", reducedMotion === "reduce" ? "none" : "opacity, visibility")
       if (reducedMotion !== "reduce") {
-        await expect(error).toHaveCSS("transition-duration", "0.25s")
         await expect(error).toHaveCSS("transition-timing-function", /cubic-bezier|ease-out/)
       }
-      await expect(error).toHaveCSS("opacity", "1")
       expect(await error.evaluate((element) => {
         const range = document.createRange()
         range.selectNodeContents(element.querySelector("span")!)
