@@ -26,8 +26,13 @@ import ComboboxSpecimen from "../../../components/specimens/combobox";
 import CommandSpecimen from "../../../components/specimens/command";
 import ContextMenuSpecimen from "../../../components/specimens/context-menu";
 import DataTableSpecimen from "../../../components/specimens/data-table";
+import DatePickerSpecimen from "../../../components/specimens/date-picker";
 import DialogSpecimen from "../../../components/specimens/dialog";
+import DirectionSpecimen from "../../../components/specimens/direction";
+import DrawerSpecimen from "../../../components/specimens/drawer";
 import DropdownMenuSpecimen from "../../../components/specimens/dropdown-menu";
+import EmptySpecimen from "../../../components/specimens/empty";
+import FieldSpecimen from "../../../components/specimens/field";
 import InputSpecimen from "../../../components/specimens/input";
 import PopoverSpecimen from "../../../components/specimens/popover";
 import RadioGroupSpecimen from "../../../components/specimens/radio-group";
@@ -77,6 +82,11 @@ const specimens = {
   command: CommandSpecimen,
   "context-menu": ContextMenuSpecimen,
   "data-table": DataTableSpecimen,
+  "date-picker": DatePickerSpecimen,
+  direction: DirectionSpecimen,
+  drawer: DrawerSpecimen,
+  empty: EmptySpecimen,
+  field: FieldSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [

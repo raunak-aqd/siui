@@ -439,6 +439,66 @@ export const catalog = [
       rtl: "Keep the first column at inline start and page arrows logical. Let a narrow table scroll within its own viewport.",
     },
   },
+  {
+    slug: "date-picker",
+    name: "Date Picker",
+    group: "Actions and inputs",
+    summary: "Choose and clear a review date from a calendar popup.",
+    guidance: {
+      usage: "Give the field a persistent label, explain unavailable dates, and keep the chosen date visible on the trigger.",
+      keyboard: "Enter or Space opens the calendar. Use arrows to move between days and Enter or Space to choose. Tab reaches Clear date, and Escape dismisses and returns focus.",
+      motion: "Keep focus and selection synchronous. Show the anchored calendar and visual feedback immediately with reduced motion.",
+      rtl: "Align the popup to inline start and mirror horizontal navigation. Keep the date text readable in either direction.",
+    },
+  },
+  {
+    slug: "direction",
+    name: "Direction",
+    group: "Navigation and overlays",
+    summary: "Set the direction of a local area and keep its composite controls in sync.",
+    guidance: {
+      usage: "Wrap the area in DirectionProvider. Set the matching language and direction on its DOM boundary.",
+      keyboard: "Use the composite control’s native keyboard pattern. Horizontal arrows follow the local visual order.",
+      motion: "Apply direction immediately and keep focus and the selected item steady while local spacing mirrors.",
+      rtl: "Set direction and language independently. Isolate mixed-script references and apply the chosen direction to portalled content.",
+    },
+  },
+  {
+    slug: "drawer",
+    name: "Drawer",
+    group: "Navigation and overlays",
+    summary: "Review a record in a modal panel that opens from the viewport edge.",
+    guidance: {
+      usage: "Give the panel a title and visible Close action. Keep actions in view while the body scrolls.",
+      keyboard: "Enter or Space opens the panel. Tab and Shift+Tab stay inside it. Escape closes it and restores focus to the opener.",
+      motion: "The panel and scrim ease in over 240 ms and out over 200 ms. With reduced motion, the panel opens, closes, and releases in place.",
+      rtl: "Align content and controls logically. A bottom drawer keeps its edge and vertical swipe direction in either reading direction.",
+    },
+  },
+  {
+    slug: "empty",
+    name: "Empty",
+    group: "Feedback",
+    summary: "Explain why a work area is empty and offer a next action.",
+    guidance: {
+      usage: "Offer import or creation when there are no records. When a query hides existing records, offer to clear the search.",
+      keyboard: "Tab reaches the recovery action. Enter or Space activates it. Move focus to search when results replace the action.",
+      motion: "Reserve both layouts and announce results immediately. Ease incoming content into place and show it in place with reduced motion.",
+      rtl: "Keep icons at inline start, allow copy to wrap, and isolate record references.",
+    },
+  },
+  {
+    slug: "field",
+    name: "Field",
+    group: "Actions and inputs",
+    summary: "Compose labeled controls, help, and validation for related form fields.",
+    guidance: {
+      usage: "Name related fields with a legend. Connect each control to its help and error text and preserve values after validation fails.",
+      keyboard: "Use Tab and Shift+Tab between fields. Submit with Enter or the submit button. Move focus to the first field that needs a correction.",
+      motion: "Reserve room for wrapped help and errors. Apply focus and validation immediately and show feedback in place with reduced motion.",
+      rtl: "Align labels and feedback at inline start. Give identifiers such as matter references their own reading direction.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];
