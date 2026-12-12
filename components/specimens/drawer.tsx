@@ -62,7 +62,7 @@ export default function DrawerSpecimen() {
         <div className="grid items-center gap-3 border-t p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-6">
           <ReviewStatus reviewed={reviewed} />
           <DrawerTrigger asChild>
-            <Button className={`min-h-11 w-fit ${focusOutline}`}>Review filing packet</Button>
+            <Button className={`h-auto min-h-11 w-fit max-w-full whitespace-normal ${focusOutline}`}>Review filing packet</Button>
           </DrawerTrigger>
         </div>
       </div>

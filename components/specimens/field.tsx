@@ -179,7 +179,7 @@ export default function FieldSpecimen() {
             </div>
 
             <Field>
-              <FieldLabel htmlFor={`${id}-notes`}>
+              <FieldLabel htmlFor={`${id}-notes`} className="flex-wrap wrap-anywhere">
                 Screening notes <span className="font-normal text-muted-foreground">(optional)</span>
               </FieldLabel>
               <Textarea
@@ -200,7 +200,7 @@ export default function FieldSpecimen() {
 
       <footer className="grid min-w-0 items-center gap-3 rounded-b-xl border-t border-border bg-muted/40 px-4 py-3 min-[560px]:grid-cols-[minmax(0,1fr)_auto] sm:px-6">
         <p role="status" className="sr-only">{summary[status]}</p>
-        <div aria-hidden="true" className={styles.feedback}>
+        <div aria-hidden="true" className={`min-w-0 ${styles.feedback}`}>
           {Object.entries(summary).map(([state, message]) => {
             const Icon = state === "ready" ? CircleCheck : state === "draft" ? InfoIcon : CircleAlert;
 
@@ -212,12 +212,12 @@ export default function FieldSpecimen() {
                 className="flex items-start gap-2 text-sm text-muted-foreground"
               >
                 <Icon className="mt-0.5 size-4 shrink-0" />
-                <span><bdi>{message}</bdi></span>
+                <span className="min-w-0 wrap-anywhere"><bdi>{message}</bdi></span>
               </p>
             );
           })}
         </div>
-        <Button type="submit" className="min-h-11 justify-self-start px-4">Check details</Button>
+        <Button type="submit" className="h-auto min-h-11 max-w-full justify-self-start px-4 whitespace-normal wrap-anywhere">Check details</Button>
       </footer>
     </form>
   );

@@ -89,7 +89,7 @@ export default function KbdSpecimen() {
           </div>
           <Popover open={open} onOpenChange={changeOpen}>
             <PopoverTrigger asChild>
-              <Button type="button" variant="outline" className="min-h-9">Edit review note</Button>
+              <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal">Edit review note</Button>
             </PopoverTrigger>
             <PopoverContent
               dir={direction}

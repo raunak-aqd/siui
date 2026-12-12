@@ -270,7 +270,7 @@ export default function AttachmentSpecimen() {
               <Dialog>
                 <Attachment
                   state={removed ? "idle" : state}
-                  className="w-full"
+                  className="w-full min-w-0"
                   aria-busy={busy || undefined}
                 >
                   <AttachmentMedia>

@@ -41,7 +41,7 @@ export default function MarkerSpecimen() {
       <Marker asChild variant="separator" className="my-5 before:min-w-4 after:min-w-4">
         <h4>
           <MarkerContent>
-            <bdi>Counsel review · <time dateTime="2026-12-12" className="whitespace-nowrap">12 December 2026</time></bdi>
+            <bdi>Counsel review · <time dateTime="2026-12-12">12 December 2026</time></bdi>
           </MarkerContent>
         </h4>
       </Marker>

@@ -54,12 +54,12 @@ export default function SonnerSpecimen() {
         <dd>{delivery === "failed" ? "Retry needed" : delivery === "sent" ? "Sent to reviewers" : "Ready to send"}</dd>
       </dl>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={send}>Send matter update</Button>
+        <Button type="button" className="h-auto min-h-9 max-w-full whitespace-normal" onClick={send}>Send matter update</Button>
         <Button
           type="button"
           variant="outline"
           aria-disabled={delivery !== "failed"}
-          className="aria-disabled:opacity-60"
+          className="h-auto min-h-9 max-w-full whitespace-normal aria-disabled:opacity-60"
           onClick={retry}
         >
           Retry matter update

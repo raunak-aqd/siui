@@ -65,7 +65,7 @@ export default function DropdownMenuSpecimen() {
 
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ms-auto min-h-9 gap-2">
+            <Button variant="outline" className="ms-auto h-auto min-h-9 max-w-full gap-2 whitespace-normal">
               <Ellipsis aria-hidden="true" />
               Matter actions
             </Button>

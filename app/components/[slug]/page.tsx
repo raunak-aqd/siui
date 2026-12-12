@@ -147,7 +147,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
   const next = catalog[index + 1];
 
   return (
-    <article className="mx-auto w-full min-w-0 max-w-5xl px-4 py-10 sm:px-8 sm:py-16">
+    <article className="mx-auto w-full min-w-0 max-w-5xl px-[16px] py-10 sm:px-8 sm:py-16">
       <header className="pb-8 sm:pb-12">
         <Link
           className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
@@ -156,7 +156,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
           <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
           All components
         </Link>
-        <h1 className="mt-5 font-display text-4xl tracking-tight sm:text-6xl">
+        <h1 className="mt-5 font-display text-4xl tracking-tight wrap-anywhere sm:text-6xl">
           {entry.name}
         </h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -171,7 +171,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
         <h2 className="border-b border-border px-4 py-3 text-sm font-semibold sm:px-6" id="live-preview">
           Live preview
         </h2>
-        <div className="min-w-0 p-4 sm:p-8">
+        <div className="min-w-0 p-4 px-[16px] wrap-anywhere sm:p-8">
           <Specimen />
         </div>
       </section>

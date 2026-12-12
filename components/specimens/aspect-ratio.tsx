@@ -45,7 +45,7 @@ const details = [
 ] as const
 
 const buttonStyle =
-  "min-h-11 whitespace-normal focus-visible:border-transparent focus-visible:ring-0 focus-visible:[box-shadow:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  "h-auto min-h-11 max-w-full whitespace-normal focus-visible:border-transparent focus-visible:ring-0 focus-visible:[box-shadow:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 function announce(state: PreviewState, page: number) {
   const position = `page ${page + 1} of ${pages.length}`
@@ -186,7 +186,7 @@ export default function AspectRatioSpecimen() {
           </div>
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
           <PageButton label="Previous" disabled={atStart} onActivate={() => update(state, page - 1)}>
             <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
           </PageButton>

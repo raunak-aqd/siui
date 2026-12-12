@@ -24,7 +24,7 @@ export default async function ComponentsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-16">
       <header className="max-w-2xl pb-10 sm:pb-14">
-        <h1 className="font-display text-5xl tracking-tight sm:text-7xl">
+        <h1 className="font-display text-5xl tracking-tight wrap-anywhere sm:text-7xl">
           Components
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">

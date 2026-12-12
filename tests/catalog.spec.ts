@@ -88,6 +88,20 @@ for (const scenario of [
           id,
           targets: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
         }))).toEqual([]);
+
+        if (scenario.reducedMotion === "reduce") {
+          await page.setViewportSize({ width: 320, height: scenario.viewport.height });
+          await page.addStyleTag({ content: "html { font-size: 200%; }" });
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            });
+          });
+          await expect.poll(() => page.evaluate(() =>
+            document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          )).toBeLessThanOrEqual(1);
+        }
       });
     }
   });

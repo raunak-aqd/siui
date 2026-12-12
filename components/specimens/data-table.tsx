@@ -298,7 +298,7 @@ export default function DataTableSpecimen() {
       </Table>
 
       <footer className="grid gap-x-4 gap-y-1 px-3 py-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_auto] @min-[32rem]:items-center @min-[36rem]:px-5">
-        <div className="flex items-center justify-between gap-x-2 @min-[32rem]:justify-start">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 @min-[32rem]:justify-start">
           <p role="status" aria-atomic="true" className="grid text-xs tabular-nums text-muted-foreground @min-[32rem]:block @min-[32rem]:w-44">
             <bdi key={resultsLabel} className={styles.feedback}>
               <span className="sr-only @min-[32rem]:not-sr-only">Showing </span>{resultsLabel}
@@ -312,18 +312,18 @@ export default function DataTableSpecimen() {
             type="button"
             variant="ghost"
             size="sm"
-            className={quietUnavailable}
+            className={`${quietUnavailable} h-auto min-h-8 max-w-full whitespace-normal wrap-anywhere`}
             aria-disabled={!selectionCount}
             onClick={() => { if (selectionCount) table.resetRowSelection() }}
           >
             Clear selection
           </Button>
         </div>
-        <nav aria-label="Renewal pages" className="grid grid-cols-[2rem_5.5rem_2rem] items-center gap-1 justify-self-end">
+        <nav aria-label="Renewal pages" className="grid w-full min-w-0 max-w-40 grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-1 justify-self-end">
           <Button type="button" variant="outline" size="icon" aria-label="Previous page" aria-disabled={!table.getCanPreviousPage()} className={quietUnavailable} onClick={() => { if (table.getCanPreviousPage()) table.previousPage() }}>
             <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
           </Button>
-          <bdi key={pageLabel} className={`${styles.feedback} text-center text-xs tabular-nums text-muted-foreground`}>{pageLabel}</bdi>
+          <bdi key={pageLabel} className={`${styles.feedback} text-center text-xs tabular-nums wrap-anywhere text-muted-foreground`}>{pageLabel}</bdi>
           <Button type="button" variant="outline" size="icon" aria-label="Next page" aria-disabled={!table.getCanNextPage()} className={quietUnavailable} onClick={() => { if (table.getCanNextPage()) table.nextPage() }}>
             <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
           </Button>

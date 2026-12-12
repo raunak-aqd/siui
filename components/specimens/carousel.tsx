@@ -38,7 +38,7 @@ const evidence = [
   },
 ] as const
 
-const pagingButton = "h-11 min-w-11 gap-1 px-2 aria-disabled:cursor-default aria-disabled:opacity-50"
+const pagingButton = "h-auto min-h-11 min-w-11 max-w-full gap-1 px-2 whitespace-normal aria-disabled:cursor-default aria-disabled:opacity-50"
 
 function EvidencePaging({ index }: { index: number }) {
   const { scrollPrev, scrollNext } = useCarousel()
@@ -46,12 +46,12 @@ function EvidencePaging({ index }: { index: number }) {
   const last = index === evidence.length - 1
 
   return (
-    <div className="grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1.5 border-t border-border px-3 py-3 sm:px-5">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-border px-3 py-3 sm:px-5">
       <Button
         type="button"
         aria-disabled={first}
         aria-label="Previous page"
-        className={`${pagingButton} justify-self-start aria-disabled:hover:bg-background dark:aria-disabled:hover:bg-input/30`}
+        className={`${pagingButton} aria-disabled:hover:bg-background dark:aria-disabled:hover:bg-input/30`}
         variant="outline"
         onClick={first ? undefined : scrollPrev}
       >
@@ -66,7 +66,7 @@ function EvidencePaging({ index }: { index: number }) {
         type="button"
         aria-disabled={last}
         aria-label="Next page"
-        className={`${pagingButton} justify-self-end`}
+        className={pagingButton}
         onClick={last ? undefined : scrollNext}
       >
         Next

@@ -183,8 +183,8 @@ export default function AvatarSpecimen() {
           </div>
           <div className="min-w-0">
             <dt className="text-xs font-medium text-muted-foreground">Matter team</dt>
-            <dd className="mt-2 flex items-center gap-3">
-              <AvatarGroup role="group" aria-label="Matter team">
+            <dd className="mt-2 flex flex-wrap items-center gap-3">
+              <AvatarGroup role="group" aria-label="Matter team" className="max-w-full flex-wrap gap-y-2">
                 {candidates.map((person) => (
                   <Avatar key={person.id} role="img" aria-label={person.name} lang={person.lang}>
                     <AvatarImage src={photoFor(person, outage)} alt="" />
@@ -195,7 +195,7 @@ export default function AvatarSpecimen() {
                   <span dir="ltr">+{extendedTeam.length}</span>
                 </AvatarGroupCount>
               </AvatarGroup>
-              <span className="text-sm whitespace-nowrap text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 <bdi>{candidates.length + extendedTeam.length} people</bdi>
               </span>
             </dd>
