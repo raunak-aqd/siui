@@ -136,7 +136,7 @@ export default function DialogSpecimen() {
         <div data-slot="matter-actions" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-muted/30 px-5 py-3 sm:px-7">
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-              <Button>Edit matter details</Button>
+              <Button className="h-auto min-h-9 max-w-full whitespace-normal">Edit matter details</Button>
             </DialogTrigger>
             <DialogContent
               data-matter-editor=""

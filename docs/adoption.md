@@ -7,7 +7,7 @@ SIUI follows shadcn’s copy-source model. Pin a SIUI revision, copy primitives 
 1. Compare your [`components.json`](../components.json), TypeScript aliases, and Tailwind setup with SIUI. Match Radix Nova, CSS variables, and RTL for new shadcn components. Keep the consuming app’s valid aliases and adjust copied imports if they differ.
 2. Copy [`styles/default.css`](../styles/default.css) and import it from the app’s Tailwind entry point. Use SIUI’s [`app/globals.css`](../app/globals.css) as a reference for the import order. Reconcile duplicate `@theme inline` mappings and base styles with your app’s existing definitions. Install Geist or supply your app’s sans, mono, and display families through the `--siui-font-*` tokens. Use [Theming](theming.md) to check role coverage in light and dark mode.
 
-   When copying an animated Dialog, Dropdown Menu, Select, or Tooltip, also copy `styles/motion.css` from the same SIUI revision. Import it in the same global CSS entry point immediately after `styles/default.css` so the shared overlay presets and reduced-motion behavior apply to portalled content. [Motion guide](../Design/motion.md)
+   When copying Dialog, Dropdown Menu, Context Menu, Select, Tooltip, Hover Card, or Menubar, also copy `styles/motion.css` from the same SIUI revision. Import it in the same global CSS entry point immediately after `styles/default.css` so the shared overlay presets and reduced-motion behavior apply to portalled content. [Motion guide](../Design/motion.md)
 
 3. Copy [`components/ui/button.tsx`](../components/ui/button.tsx). The example uses React plus the packages below. Check versions against SIUI’s [`package.json`](../package.json) and [lockfile](../pnpm-lock.yaml). For other primitives, follow their imports to any local helpers and retain their client directives.
 
@@ -42,6 +42,7 @@ To use another icon library, change the shared module’s implementation and pre
 ## Take more of the system
 
 - **Components** are in [`components/ui`](../components/ui). Copy siblings and project helpers referenced by imports. Larger primitives can have hooks, providers, animation rules, or peer components.
+- **Typeset** styles semantic HTML with [`components/ui/typeset.css`](../components/ui/typeset.css) and the SIUI theme tokens. Copy both stylesheets, import the Typeset stylesheet, and add `className="typeset"` to your reading surface. Use `not-typeset` to opt nested content out of the prose styles.
 - **Specimens** are in [`components/specimens`](../components/specimens). Use them and the component pages for usage and state examples. Keep application-specific copy and behavior in the consuming app.
 - **Shell** starts in [`components/guide`](../components/guide) and the [root layout](../app/layout.tsx). Use its navigation rail, theme and direction plumbing, and inset surface as a composition reference. Use the product’s route structure, locale, and permissions for production navigation.
 

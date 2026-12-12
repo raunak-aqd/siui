@@ -1,0 +1,57 @@
+.results {
+  display: grid;
+  /* Share row tracks across pages so the longest wrapped record sizes each slot. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, auto);
+}
+
+.page {
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template-rows: subgrid;
+}
+
+.page[data-current="false"],
+.reserve {
+  visibility: hidden;
+}
+
+.page > :last-child {
+  border-bottom-width: 0;
+}
+
+.count {
+  display: grid;
+}
+
+.count > * {
+  grid-area: 1 / 1;
+}
+
+@container (width < 26rem) {
+  .direction {
+    inline-size: 2rem;
+    padding-inline: 0 !important;
+  }
+
+  .direction > span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animated] .page[data-current="true"] .rowContent,
+  [data-animated] > .currentCount {
+    animation: pagination-enter var(--siui-duration-normal) var(--siui-ease) backwards;
+  }
+
+  .page li:nth-child(2) .rowContent { animation-delay: 20ms; }
+  .page li:nth-child(3) .rowContent { animation-delay: 40ms; }
+}
+
+@keyframes pagination-enter {
+  from {
+    opacity: 0.88;
+    translate: 0 3px;
+  }
+}

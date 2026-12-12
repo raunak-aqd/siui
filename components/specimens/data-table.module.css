@@ -1,0 +1,45 @@
+.table {
+  --renewal-row-height: 4rem;
+}
+
+.row {
+  height: var(--renewal-row-height);
+}
+
+.emptyRow {
+  height: calc(4 * var(--renewal-row-height));
+}
+
+.empty {
+  /* Keep the message in the visible part of the scrollport at either inline edge. */
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: 100cqi;
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.feedback {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-renewals-interacted]) :is(.result, .empty, .feedback) {
+    transition-property: opacity, translate;
+    transition-duration: var(--siui-duration-normal);
+    transition-timing-function: var(--siui-ease);
+  }
+
+  .row:nth-child(2) .result { transition-delay: 20ms; }
+  .row:nth-child(3) .result { transition-delay: 40ms; }
+  .row:nth-child(4) .result { transition-delay: 60ms; }
+
+  @starting-style {
+    :global([data-renewals-interacted]) :is(.result, .empty, .feedback) {
+      opacity: 0.94;
+      translate: 0 2px;
+    }
+  }
+}

@@ -1,0 +1,56 @@
+.trigger:hover {
+  background-color: var(--muted);
+}
+
+.trigger[aria-expanded="true"] {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.trigger:active {
+  background-color: color-mix(in oklch, var(--muted), var(--foreground) 12%);
+}
+
+.trigger:focus-visible {
+  outline-offset: calc(-1 * var(--siui-focus-width));
+  box-shadow: inset 0 0 8px var(--siui-focus-halo);
+}
+
+.trigger[aria-expanded="true"] .caret {
+  rotate: 180deg;
+}
+
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.content[data-state="open"] > .reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trigger {
+    transition: background-color var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .caret {
+    transition: rotate var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+
+  .reveal {
+    transition:
+      grid-template-rows var(--siui-duration-normal) var(--siui-ease-in-out),
+      opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .caret,
+  .reveal {
+    transition-property: none;
+  }
+}

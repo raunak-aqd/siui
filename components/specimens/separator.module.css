@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+  .feedback {
+    animation: queue-status-enter var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes queue-status-enter {
+  from {
+    opacity: 0.88;
+    translate: 0 3px;
+  }
+}

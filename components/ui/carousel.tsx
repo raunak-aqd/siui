@@ -7,8 +7,10 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
+import { useDirection } from "@/components/ui/direction"
 import { ChevronLeftIcon, ChevronRightIcon } from "@/lib/icons"
 
+// Adapted from the shadcn Radix Nova Carousel with direction-aware paging.
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
 type CarouselOptions = UseCarouselParameters[0]
@@ -47,13 +49,17 @@ function Carousel({
   opts,
   setApi,
   plugins,
+  dir,
   className,
   children,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const direction = useDirection(dir === "rtl" || dir === "ltr" ? dir : opts?.direction)
+  const reverseArrows = orientation === "horizontal" && direction === "rtl"
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
+      direction,
       axis: orientation === "horizontal" ? "x" : "y",
     },
     plugins
@@ -79,13 +85,15 @@ function Carousel({
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === "ArrowLeft") {
         event.preventDefault()
-        scrollPrev()
+        if (reverseArrows) scrollNext()
+        else scrollPrev()
       } else if (event.key === "ArrowRight") {
         event.preventDefault()
-        scrollNext()
+        if (reverseArrows) scrollPrev()
+        else scrollNext()
       }
     },
-    [scrollPrev, scrollNext]
+    [reverseArrows, scrollPrev, scrollNext]
   )
 
   React.useEffect(() => {
@@ -100,7 +108,8 @@ function Carousel({
     api.on("select", onSelect)
 
     return () => {
-      api?.off("select", onSelect)
+      api.off("reInit", onSelect)
+      api.off("select", onSelect)
     }
   }, [api, onSelect])
 
@@ -119,6 +128,7 @@ function Carousel({
       }}
     >
       <div
+        dir={dir ?? direction}
         onKeyDownCapture={handleKeyDown}
         className={cn("relative", className)}
         role="region"

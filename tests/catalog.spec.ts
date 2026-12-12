@@ -62,13 +62,14 @@ for (const scenario of [
 
         if (href === "/components") {
           const arrow = page.getByRole("main")
-            .getByRole("link", { name: /^Button\b/ })
+            .locator('a[href="/components/button"]')
             .locator('[aria-hidden="true"]');
           const duration = await arrow.evaluate((element) =>
             Number.parseFloat(getComputedStyle(element).transitionDuration),
           );
           expect(duration > 0.001).toBe(!reducedMotion);
-          await page.getByText(/^Browse \d+ primitives on GitHub$/).press("Enter");
+          const disclosure = page.getByText(/^Browse \d+ primitives on GitHub$/);
+          if (await disclosure.count()) await disclosure.press("Enter");
         }
 
         await expect.poll(() => page.evaluate(() => {
@@ -87,6 +88,20 @@ for (const scenario of [
           id,
           targets: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
         }))).toEqual([]);
+
+        if (scenario.reducedMotion === "reduce") {
+          await page.setViewportSize({ width: 320, height: scenario.viewport.height });
+          await page.addStyleTag({ content: "html { font-size: 200%; }" });
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            });
+          });
+          await expect.poll(() => page.evaluate(() =>
+            document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          )).toBeLessThanOrEqual(1);
+        }
       });
     }
   });
@@ -103,8 +118,8 @@ test("opens a catalog entry and follows next, previous, and directory links by k
     await expect(link).toHaveAttribute("href", componentHref(entry.slug));
   }
 
-  const buttonLink = directory.getByRole("link", { name: /^Button\b/ });
-  const inputLink = directory.getByRole("link", { name: /^Input\b/ });
+  const buttonLink = directory.locator('a[href="/components/button"]');
+  const inputLink = directory.locator('a[href="/components/input"]');
   await buttonLink.focus();
   await page.keyboard.press("Tab");
   await expect(inputLink).toBeFocused();
@@ -134,15 +149,17 @@ test("opens a catalog entry and follows next, previous, and directory links by k
     "page",
   );
 
-  await page.goto("/components/sonner");
-  await expect(adjacent.getByRole("link", { name: "Previous Combobox" })).toBeVisible();
+  const last = catalog.at(-1)!;
+  const penultimate = catalog.at(-2)!;
+  await page.goto(componentHref(last.slug));
+  await expect(adjacent.getByRole("link", { name: `Previous ${penultimate.name}` })).toBeVisible();
   await expect(adjacent.getByRole("link", { name: /^Next/ })).toHaveCount(0);
 });
 
 test("lists all live specimens in the sidebar and guide search", async ({ page }) => {
   await page.goto("/components");
   const navigation = page.getByRole("navigation", { name: "Guide navigation" });
-  await expect(navigation.locator('a[href^="/components/"]')).toHaveCount(20);
+  await expect(navigation.locator('a[href^="/components/"]')).toHaveCount(catalog.length);
   for (const { name, slug } of catalog) {
     await expect(navigation.getByRole("link", { name, exact: true })).toHaveAttribute(
       "href",
@@ -160,15 +177,6 @@ test("lists all live specimens in the sidebar and guide search", async ({ page }
 });
 
 test("lists the vendored upstream source files behind a keyboard-operable disclosure", async ({ page }) => {
-  await page.goto("/components");
-  const upstream = page.getByRole("region", { name: "Upstream source only" });
-  const disclosure = upstream.getByText("Browse 43 primitives on GitHub", { exact: true });
-  const links = upstream.getByRole("link");
-
-  await expect(links).toHaveCount(0);
-  await disclosure.press("Enter");
-  await expect(disclosure).toBeFocused();
-
   const sources = await readdir(path.join(process.cwd(), "components", "ui"), {
     withFileTypes: true,
   });
@@ -178,7 +186,20 @@ test("lists the vendored upstream source files behind a keyboard-operable disclo
     .map((file) => `https://github.com/raunak-aqd/siui/blob/main/components/ui/${encodeURIComponent(file.name)}`)
     .sort();
 
-  await expect(links).toHaveCount(43);
+  await page.goto("/components");
+  const upstream = page.getByRole("region", { name: "Upstream source only" });
+  if (!expected.length) {
+    await expect(upstream).toHaveCount(0);
+    return;
+  }
+
+  const disclosure = upstream.getByText(`Browse ${expected.length} primitives on GitHub`, { exact: true });
+  const links = upstream.getByRole("link");
+  await expect(links).toHaveCount(0);
+  await disclosure.press("Enter");
+  await expect(disclosure).toBeFocused();
+
+  await expect(links).toHaveCount(expected.length);
   const destinations = await links.evaluateAll((items) =>
     items.map((link) => link.getAttribute("href")),
   );

@@ -15,18 +15,11 @@ Open [localhost:3000](http://localhost:3000). Start with Foundations → Overvie
 
 ## Component catalog
 
-The baseline is the upstream shadcn `radix-nova` component set in [`components/ui`](components/ui). Twenty enhanced components have live specimens at `/components/<slug>`.
+The baseline is the upstream shadcn `radix-nova` component set in [`components/ui`](components/ui). The catalog at `/components` lists every live specimen and its usage, keyboard, reduced-motion, and RTL guidance. Each specimen has a route at `/components/<slug>` and a matching example in [`components/specimens`](components/specimens).
 
-`button`, `input`, `checkbox`, `switch`, `select`, `tabs`, `dialog`, `dropdown-menu`, `tooltip`, `table`, `badge`, `card`, `textarea`, `radio-group`, `popover`, `sheet`, `alert-dialog`, `accordion`, `combobox`, `sonner`.
+The catalog covers 63 vendored primitives, the Data Table and Date Picker compositions, and the Typeset reading specimen. Typeset follows the upstream Typography entry. [Data Table](https://ui.shadcn.com/docs/components/radix/data-table), [Date Picker](https://ui.shadcn.com/docs/components/radix/date-picker), [Typeset](https://ui.shadcn.com/docs/typeset).
 
-The 43 source-only primitives are available to adopt from the catalog.
-
-| Area | Slugs |
-| --- | --- |
-| Inputs and actions | `button-group`, `calendar`, `field`, `input-group`, `input-otp`, `label`, `native-select`, `slider`, `toggle`, `toggle-group` |
-| Navigation, overlays, and direction | `breadcrumb`, `collapsible`, `command`, `context-menu`, `direction`, `drawer`, `hover-card`, `menubar`, `navigation-menu`, `pagination`, `scroll-area`, `sidebar` |
-| Structure and display | `aspect-ratio`, `avatar`, `carousel`, `chart`, `code-block`, `item`, `kbd`, `marker`, `resizable`, `separator` |
-| Feedback and messages | `alert`, `attachment`, `bubble`, `empty`, `message`, `message-scroller`, `progress`, `questionnaire`, `skeleton`, `spinner`, `trace` |
+For toast notifications, the catalog follows shadcn’s guidance to use Sonner. [Upstream Toast guidance](https://ui.shadcn.com/docs/components/radix/toast)
 
 The Radix Nova registry lists 64 UI entries. The 63 entries with source are vendored. The registry’s [`form` entry](https://ui.shadcn.com/r/styles/radix-nova/form.json) contains metadata only. Use `field` with your application’s form handling.
 

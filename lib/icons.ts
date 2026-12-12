@@ -42,6 +42,7 @@ export {
   SpinnerGapIcon as Loader2Icon,
   StackIcon as Layers3,
   SunIcon as Sun,
+  UserIcon as User,
   WarningCircleIcon as CircleAlert,
   WarningIcon as TriangleAlertIcon,
   XCircleIcon as OctagonXIcon,

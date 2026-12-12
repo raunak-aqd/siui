@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .dateReveal {
+    display: block;
+    animation: selected-date-enter var(--siui-duration-normal) var(--siui-ease) backwards;
+  }
+}
+
+@keyframes selected-date-enter {
+  from { translate: 0 3px; }
+}

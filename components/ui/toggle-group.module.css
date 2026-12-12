@@ -1,0 +1,64 @@
+.item {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  transition: none;
+}
+
+.item[data-variant="outline"]:not([aria-invalid="true"]) {
+  border-color: var(--input);
+}
+
+/* Radix uses the same data-state for checked radios and pressed buttons. */
+.item[data-state="on"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Ease the feedback layer while the selected label keeps its contrast. */
+.item::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--toggle-hover, var(--accent));
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+  content: "";
+}
+
+.item[data-state="on"]::before {
+  --toggle-hover: var(--siui-action-hover, var(--primary));
+  --toggle-pressed: var(--siui-action-pressed, var(--primary));
+}
+
+@media (hover: hover) {
+  .item:enabled:hover::before {
+    opacity: 1;
+  }
+}
+
+.item:enabled:active::before {
+  background-color: var(--toggle-pressed, color-mix(in srgb, var(--accent), var(--foreground) 10%));
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item::before {
+    transition: opacity var(--siui-duration-normal, 220ms) var(--siui-ease, ease-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .item[data-state="on"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .item::before {
+    display: none;
+  }
+}

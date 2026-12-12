@@ -10,7 +10,8 @@ test("shows the shortcut on keyboard focus and dismisses it with Escape", async 
 
   await expect(bookmark).toBeVisible()
   await expect(hint).toHaveCount(0)
-  for (let step = 0; step < 100; step++) {
+  await page.getByRole("link", { name: "Skip to content" }).press("Enter")
+  for (let step = 0; step < 12; step++) {
     await page.keyboard.press("Tab")
     if (await bookmark.evaluate((button) => button === document.activeElement)) break
   }

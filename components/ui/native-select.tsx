@@ -8,25 +8,37 @@ type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
 
 function NativeSelect({
   className,
+  dir,
   size = "default",
   ...props
 }: NativeSelectProps) {
   return (
     <div
       className={cn(
-        "group/native-select relative w-fit has-[select:disabled]:opacity-50",
+        "group/native-select relative w-fit max-w-full has-[select:disabled]:opacity-50",
         className
       )}
       data-slot="native-select-wrapper"
       data-size={size}
+      dir={dir}
     >
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pe-8 ps-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+        dir={dir}
+        className={cn(
+          "h-8 w-full min-w-0 appearance-none rounded-md border border-[color:var(--siui-field-border,var(--input))] bg-background py-1 pe-8 ps-2.5 text-start text-sm text-foreground not-[multiple]:truncate required:invalid:text-muted-foreground",
+          "enabled:hover:bg-muted enabled:active:bg-accent disabled:cursor-not-allowed aria-invalid:border-dashed aria-invalid:border-destructive",
+          "focus-visible:shadow-[0_0_8px_1px_var(--siui-focus-halo)] forced-colors:appearance-auto forced-colors:pe-2.5 forced-colors:focus-visible:shadow-none",
+          "data-[size=sm]:h-7 data-[size=sm]:py-0.5 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui"
+        )}
         {...props}
       />
-      <ChevronDownIcon className="pointer-events-none absolute top-1/2 end-2.5 size-4 -translate-y-1/2 text-muted-foreground select-none" aria-hidden="true" data-slot="native-select-icon" />
+      <ChevronDownIcon
+        className="pointer-events-none absolute top-1/2 end-2.5 size-4 -translate-y-1/2 text-muted-foreground group-has-[select:open]/native-select:rotate-180 motion-safe:transition-[rotate] motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui-in-out forced-colors:hidden"
+        aria-hidden="true"
+        data-slot="native-select-icon"
+      />
     </div>
   )
 }

@@ -61,7 +61,8 @@ test("reads lifecycle labels and tabs to the linked badge", async ({ page }) => 
   await expect(link).toHaveAccessibleName("Review details");
   await expect(link).toHaveCSS("transition-duration", "0.2s");
 
-  for (let i = 0; i < 80; i++) {
+  await page.getByRole("link", { name: "Skip to content" }).press("Enter");
+  for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Tab");
     if (await link.evaluate((element) => element.matches(":focus"))) break;
     expect(await lifecycle.locator(":focus").count()).toBe(0);

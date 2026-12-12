@@ -35,7 +35,7 @@ export default function SheetSpecimen() {
       <div className="mt-4">
         <Sheet>
           <SheetTrigger asChild>
-            <Button className={focusOutline}>View matter evidence</Button>
+            <Button className={`${focusOutline} h-auto min-h-9 max-w-full whitespace-normal`}>View matter evidence</Button>
           </SheetTrigger>
           <SheetContent
             dir={direction}

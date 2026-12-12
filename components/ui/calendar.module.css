@@ -1,0 +1,35 @@
+.dayButton:is(:disabled, [aria-disabled="true"]) {
+  opacity: 1;
+  text-decoration: line-through;
+}
+
+.dayButton:is([data-selected-single="true"], [data-range-start="true"], [data-range-end="true"]) {
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  border-color: var(--siui-action-border, transparent);
+
+  &:active {
+    background-color: var(--siui-action-pressed, var(--primary));
+  }
+
+  &:focus-visible {
+    outline-color: var(--primary-foreground);
+    outline-offset: calc(-2 * var(--siui-focus-width, 2px));
+  }
+}
+
+@media (forced-colors: active) {
+  .dayButton:is([data-selected-single="true"], [data-range-start="true"], [data-range-end="true"]) {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background-color: Highlight;
+
+    &:active {
+      background-color: Highlight;
+    }
+
+    &:focus-visible {
+      outline-color: HighlightText;
+    }
+  }
+}

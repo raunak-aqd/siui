@@ -1,0 +1,30 @@
+.status[data-current="false"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status {
+    transition: opacity var(--siui-duration-normal) var(--siui-ease),
+      translate var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .status[data-current="false"] {
+    translate: 0 3px;
+  }
+
+  .monthLabel {
+    display: block;
+    animation: month-label-enter var(--siui-duration-normal) var(--siui-ease) backwards;
+  }
+}
+
+@keyframes month-label-enter {
+  from { translate: 0 3px; }
+}

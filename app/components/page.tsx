@@ -24,7 +24,7 @@ export default async function ComponentsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-16">
       <header className="max-w-2xl pb-10 sm:pb-14">
-        <h1 className="font-display text-5xl tracking-tight sm:text-7xl">
+        <h1 className="font-display text-5xl tracking-tight wrap-anywhere sm:text-7xl">
           Components
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -73,31 +73,33 @@ export default async function ComponentsPage() {
           </section>
         ))}
 
-        <section
-          aria-labelledby="upstream-source"
-          className="grid gap-4 border-t border-border pt-5 md:grid-cols-[minmax(10rem,1fr)_3fr] md:gap-8"
-        >
-          <h2 className="text-lg font-semibold" id="upstream-source">
-            Upstream source only
-          </h2>
-          <details className="min-w-0 rounded-lg border border-border">
-            <summary className="cursor-pointer rounded-lg px-4 py-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-              Browse {upstream.length} primitives on GitHub
-            </summary>
-            <ul className="grid grid-cols-2 gap-x-4 border-t border-border p-2 lg:grid-cols-3">
-              {upstream.map((file) => (
-                <li className="min-w-0" key={file}>
-                  <a
-                    className="block rounded-md px-2 py-2 font-mono text-sm wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    href={`https://github.com/raunak-aqd/siui/blob/main/components/ui/${encodeURIComponent(file)}`}
-                  >
-                    <bdi dir="ltr">{file.slice(0, -4)}</bdi>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
+        {upstream.length > 0 && (
+          <section
+            aria-labelledby="upstream-source"
+            className="grid gap-4 border-t border-border pt-5 md:grid-cols-[minmax(10rem,1fr)_3fr] md:gap-8"
+          >
+            <h2 className="text-lg font-semibold" id="upstream-source">
+              Upstream source only
+            </h2>
+            <details className="min-w-0 rounded-lg border border-border">
+              <summary className="cursor-pointer rounded-lg px-4 py-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                Browse {upstream.length} primitives on GitHub
+              </summary>
+              <ul className="grid grid-cols-2 gap-x-4 border-t border-border p-2 lg:grid-cols-3">
+                {upstream.map((file) => (
+                  <li className="min-w-0" key={file}>
+                    <a
+                      className="block rounded-md px-2 py-2 font-mono text-sm wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      href={`https://github.com/raunak-aqd/siui/blob/main/components/ui/${encodeURIComponent(file)}`}
+                    >
+                      <bdi dir="ltr">{file.slice(0, -4)}</bdi>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
+        )}
       </div>
     </div>
   );

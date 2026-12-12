@@ -1,0 +1,34 @@
+:is(.step, .trigger) > [data-slot="trace-icon"],
+:is(.step, .trigger) > [data-slot="trace-icon"] > svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.title {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The mounted copy reserves its wrapped height even when closed. */
+.details > [data-slot="trace-collapsible-content"] {
+  animation: none;
+}
+
+.details > [inert] > [data-slot="trace-collapsible-content-inner"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Radix temporarily suppresses motion on the outer content while measuring. */
+  .details [data-slot="trace-collapsible-content-inner"] {
+    transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger > [data-slot="trace-icon"],
+  .details [data-slot="trace-collapsible-content-inner"] {
+    transition-property: none;
+  }
+}

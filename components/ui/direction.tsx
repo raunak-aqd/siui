@@ -3,13 +3,17 @@
 import * as React from "react"
 import { Direction } from "radix-ui"
 
+type RadixDirectionProps = React.ComponentProps<typeof Direction.DirectionProvider>
+type TextDirection = RadixDirectionProps["dir"]
+
 function DirectionProvider({
   dir,
   direction,
   children,
-}: React.ComponentProps<typeof Direction.DirectionProvider> & {
-  direction?: React.ComponentProps<typeof Direction.DirectionProvider>["dir"]
-}) {
+}: Omit<RadixDirectionProps, "dir"> & (
+  | { dir: TextDirection; direction?: TextDirection }
+  | { dir?: TextDirection; direction: TextDirection }
+)) {
   return (
     <Direction.DirectionProvider dir={direction ?? dir}>
       {children}

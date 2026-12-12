@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .feedback[data-current="true"]:not([data-phase="ready"]) {
+    animation: arrive var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}

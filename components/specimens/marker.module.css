@@ -1,0 +1,87 @@
+.citation {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--siui-radius-control);
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.citation:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.citation:active {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.citation[aria-pressed="true"] {
+  border-color: var(--siui-action-border);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.citation[aria-pressed="true"]:hover {
+  background: var(--siui-action-hover);
+}
+
+.citation[aria-pressed="true"]:active {
+  background: var(--siui-action-pressed);
+}
+
+.citation[aria-pressed="true"]:focus-visible {
+  border-color: transparent;
+}
+
+.citation[aria-pressed="false"] .check {
+  opacity: 0;
+}
+
+.passages {
+  display: grid;
+  padding-block-start: 0.75rem;
+}
+
+.passage {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.passage[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .check {
+    transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+
+  .passage[aria-hidden="false"] {
+    transition:
+      opacity var(--siui-duration-normal) var(--siui-ease),
+      translate var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .passage[aria-hidden="true"] {
+    opacity: 0.72;
+    translate: 0 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  .citation {
+    border-color: ButtonText;
+  }
+
+  .citation[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+
+  .passage mark {
+    text-decoration: underline;
+  }
+}
