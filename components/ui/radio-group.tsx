@@ -4,15 +4,64 @@ import * as React from "react"
 import { cn } from "cn"
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
+import "./radio-group.css"
+
 function RadioGroup({
   className,
+  onClickCapture,
+  onFocus,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+  const pendingArrow = React.useRef<{ from: HTMLElement } | null>(null)
+
   return (
     <RadioGroupPrimitive.Root
       data-slot="radio-group"
       className={cn("grid w-full gap-2", className)}
       {...props}
+      onKeyDown={(event) => {
+        const { currentTarget, target, key } = event
+        const handledByRadix = event.defaultPrevented
+        onKeyDown?.(event)
+        if (
+          !handledByRadix ||
+          !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key) ||
+          !(target instanceof HTMLElement) ||
+          !target.matches('[role="radio"]') ||
+          target.closest('[role="radiogroup"]') !== currentTarget
+        ) return
+
+        // Radix queues roving focus in a timer. A fast keyup can clear its
+        // arrow flag before that focus event, so keep intent through the queued move.
+        const pending = { from: target }
+        pendingArrow.current = pending
+        setTimeout(() => {
+          if (pendingArrow.current === pending) pendingArrow.current = null
+        })
+      }}
+      onClickCapture={(event) => {
+        const radio = event.target instanceof Element && event.target.closest('[role="radio"]')
+        // A held arrow already makes Radix click the newly focused item.
+        if (radio && radio.closest('[role="radiogroup"]') === event.currentTarget) {
+          pendingArrow.current = null
+        }
+        onClickCapture?.(event)
+      }}
+      onFocus={(event) => {
+        onFocus?.(event)
+        const { currentTarget, target, relatedTarget } = event
+        if (
+          relatedTarget !== pendingArrow.current?.from ||
+          !target.matches('[role="radio"]:not(:disabled)') ||
+          target.closest('[role="radiogroup"]') !== currentTarget
+        ) return
+
+        pendingArrow.current = null
+        if (!event.defaultPrevented && target.getAttribute("aria-checked") !== "true") {
+          target.click()
+        }
+      }}
     />
   )
 }
@@ -25,7 +74,7 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
+        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-muted-foreground bg-background after:absolute after:-inset-x-3 after:-inset-y-2 enabled:hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-has-[:focus-visible]/field-label:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-muted-foreground data-checked:bg-(--siui-action-background) aria-invalid:border-destructive motion-safe:transition-[border-color] motion-safe:duration-220 motion-safe:ease-[cubic-bezier(0.2,0,0,1)]",
         className
       )}
       {...props}
@@ -34,7 +83,7 @@ function RadioGroupItem({
         data-slot="radio-group-indicator"
         className="flex size-4 items-center justify-center"
       >
-        <span className="absolute top-1/2 start-1/2 size-2 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
+        <span className="absolute inset-0 m-auto size-2 rounded-full bg-(--siui-action-foreground)" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   )

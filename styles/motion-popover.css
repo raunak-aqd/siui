@@ -1,0 +1,48 @@
+@layer components {
+  .siui-popover-motion[data-state="closed"] {
+    pointer-events: none !important;
+    interactivity: inert;
+    opacity: 0;
+    /* Keep the exit name if the motion preference changes mid-exit. */
+    animation: siui-popover-exit var(--siui-popover-exit, 0.01ms) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .siui-popover-motion {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .siui-popover-motion {
+      --siui-popover-exit: 200ms;
+      transition: opacity 240ms, translate 240ms, scale 240ms;
+      transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+      &[data-side="top"] { --siui-popover-y: 6px; }
+      &[data-side="bottom"] { --siui-popover-y: -6px; }
+      &[data-side="left"] { --siui-popover-x: 6px; }
+      &[data-side="right"] { --siui-popover-x: -6px; }
+
+      &[data-state="closed"] {
+        transition-duration: var(--siui-popover-exit);
+        transition-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+        translate: var(--siui-popover-x, 0px) var(--siui-popover-y, 0px);
+        scale: 0.98;
+      }
+
+      @starting-style {
+        &[data-state="open"] {
+          opacity: 0;
+          translate: var(--siui-popover-x, 0px) var(--siui-popover-y, 0px);
+          scale: 0.98;
+        }
+      }
+    }
+  }
+}
+
+@keyframes siui-popover-exit {
+  from { visibility: visible; }
+  to { visibility: hidden; }
+}

@@ -80,14 +80,15 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
   const mobileSearchTrigger = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
   const topbarTrigger = useRef<HTMLButtonElement>(null)
-  const wasMobileOpen = useRef(false)
 
-  useEffect(() => {
-    if (wasMobileOpen.current && !openMobile) {
-      topbarTrigger.current?.focus()
+  function restoreSidebarFocus(event: Event) {
+    event.preventDefault()
+    const trigger = topbarTrigger.current
+    // The trigger can already be expanded again if the sidebar reopened during cleanup.
+    if (trigger?.getAttribute("aria-expanded") === "false" && trigger.getClientRects().length) {
+      trigger.focus({ preventScroll: true })
     }
-    wasMobileOpen.current = openMobile
-  }, [openMobile])
+  }
 
   function openSearch() {
     previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -119,7 +120,8 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
   return (
     <>
       <a className="siui-skip" href="#main-content">Skip to content</a>
-      <Sidebar side={direction === "rtl" ? "right" : "left"} variant="inset" dir={direction} inert={!isMobile && !open} aria-label="Guide sidebar">
+      <Sidebar side={direction === "rtl" ? "right" : "left"} variant="inset" dir={direction}
+        inert={!isMobile && !open} aria-label="Guide sidebar" onMobileCloseAutoFocus={restoreSidebarFocus}>
         <SidebarHeader className="siui-sidebar-header">
           <div className="siui-brand-row">
             <Link className="siui-brand" href="/" onClick={selectRoute}>

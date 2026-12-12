@@ -1,0 +1,36 @@
+.toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+  position: static;
+  order: 1;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-color: var(--border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  transform: none;
+}
+
+.toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toaster[data-sonner-toaster] [data-sonner-toast][data-swiping="false"] {
+    transition: transform 200ms cubic-bezier(0.2, 0.75, 0.25, 1), opacity 200ms ease-out;
+  }
+
+  .toaster[data-sonner-toaster] [data-sonner-toast][data-mounted="false"] {
+    --y: translateY(8px);
+  }
+
+  .toaster[data-sonner-toaster] [data-sonner-toast][data-removed="true"][data-swipe-out="false"] {
+    --y: translateY(calc(var(--lift) * var(--offset) + 8px));
+  }
+
+  .toaster[data-sonner-toaster] [data-sonner-toast] > * {
+    transition: opacity 200ms ease-out;
+  }
+}

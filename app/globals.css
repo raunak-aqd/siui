@@ -8,7 +8,7 @@ body { min-width: 0; }
 button:not(:disabled, [data-slot="button"][data-variant="default"]:is([aria-disabled="true"], [aria-busy="true"])),
 summary { cursor: pointer; }
 
-/* Keep white text readable when the upstream primary fill would fade on hover. */
+/* Keep primary text readable on hover. */
 :where([data-slot="bubble"][data-variant="default"] > :is(a, button)[data-slot="bubble-content"]:hover) {
   background-color: var(--primary-hover);
 }
@@ -34,9 +34,6 @@ summary { cursor: pointer; }
   color: var(--accent-foreground);
 }
 :where(a[data-slot="badge"][data-variant="default"]:hover) { background-color: var(--muted); }
-:where([data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"])::after {
-  background-color: var(--foreground);
-}
 
 [data-slot="code-block-line"][data-variant="highlighted"] { border-inline-start: 2px solid var(--foreground); }
 
@@ -105,7 +102,6 @@ summary { cursor: pointer; }
 .siui-toolbar button { min-height: 34px; }
 .siui-toolbar .siui-direction { gap: 6px; font: .68rem var(--siui-font-mono); }
 .siui-toolbar .siui-direction svg { width: 14px; }
-.siui-toolbar .siui-direction[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
 [dir="rtl"] :where(.siui-breadcrumbs > svg, .siui-forward, .siui-search-results svg) { transform: scaleX(-1); }
 .siui-main { min-width: 0; flex: 1; }
 .siui-main:focus { outline: none; }
@@ -120,7 +116,7 @@ summary { cursor: pointer; }
 .siui-search-dialog [data-slot="command"] { padding: 0; gap: 4px; }
 .siui-search-results { max-height: min(46vh, 340px); }
 .siui-search-results [data-slot="command-item"] { cursor: pointer; min-height: 33px; }
-.siui-search-results [aria-selected="true"] { background: var(--accent); color: var(--accent-foreground); }
+.siui-search-results [aria-selected="true"] { background: var(--primary); color: var(--primary-foreground); }
 .siui-search-keys { display: flex; align-items: center; gap: 7px; border-block-start: 1px solid var(--border); padding-block-start: 10px; color: var(--muted-foreground); font-size: .71rem; }
 
 @media (min-width: 768px) {
