@@ -1,0 +1,86 @@
+/* Trigger focus is drawn on the card so the perimeter follows its rounded shape. */
+[data-slot="attachment"]:has(> [data-attachment-trigger]:focus-visible) {
+  outline: var(--siui-focus-width) solid var(--ring);
+  outline-offset: var(--siui-focus-offset);
+  box-shadow: 0 0 8px 1px var(--siui-focus-halo);
+}
+
+@media (forced-colors: active) {
+  [data-slot="attachment"]:has(> [data-attachment-trigger]:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+
+/* Pending titles keep their final text, colour, and width. The sweep is decorative. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-slot="attachment"]:is([data-state="uploading"], [data-state="processing"]) [data-slot="attachment-title"] {
+    background-image: linear-gradient(
+      90deg,
+      var(--foreground) 0%,
+      var(--foreground) 35%,
+      var(--muted-foreground) 50%,
+      var(--foreground) 65%,
+      var(--foreground) 100%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: siui-attachment-shimmer 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  [dir="rtl"] [data-slot="attachment"]:is([data-state="uploading"], [data-state="processing"]) [data-slot="attachment-title"] {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes siui-attachment-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+/* Group: a quiet scroll row. Edge fades follow the scroll position where supported. */
+[data-slot="attachment-group"] {
+  scrollbar-width: none;
+}
+
+[data-slot="attachment-group"]::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  [data-slot="attachment-group"] {
+    --siui-attachment-fade: 1.5rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--siui-attachment-fade-start, 0px),
+      #000 calc(100% - var(--siui-attachment-fade-end, 0px)),
+      transparent 100%
+    );
+    animation: siui-attachment-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  [dir="rtl"] [data-slot="attachment-group"] {
+    animation-direction: reverse;
+  }
+}
+
+@property --siui-attachment-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --siui-attachment-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes siui-attachment-scroll-fade {
+  0% { --siui-attachment-fade-start: 0px; --siui-attachment-fade-end: var(--siui-attachment-fade); }
+  10%, 90% { --siui-attachment-fade-start: var(--siui-attachment-fade); --siui-attachment-fade-end: var(--siui-attachment-fade); }
+  100% { --siui-attachment-fade-start: var(--siui-attachment-fade); --siui-attachment-fade-end: 0px; }
+}
