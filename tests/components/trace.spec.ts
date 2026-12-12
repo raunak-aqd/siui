@@ -62,6 +62,8 @@ for (const scenario of [
     expect(await page.evaluate(() => scrollY)).toBe(scroll)
 
     if (scenario.motion === "reduce") {
+      await expect(caret).toHaveCSS("transition-property", "none")
+      await expect(copy).toHaveCSS("transition-property", "none")
       expect(await preview.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0)
       await expect(copy).toHaveCSS("opacity", "1")
     }

@@ -25,3 +25,10 @@
     transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger > [data-slot="trace-icon"],
+  .details [data-slot="trace-collapsible-content-inner"] {
+    transition-property: none;
+  }
+}
