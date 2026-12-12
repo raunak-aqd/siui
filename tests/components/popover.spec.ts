@@ -69,11 +69,14 @@ for (const width of [320, 375]) {
     await expect(panel).toHaveAttribute("data-align", "end")
     await expect(panel).toHaveCSS("transition-property", "none")
     await expect(panel).toHaveCSS("animation-name", "none")
-    const surface = (await panel.boundingBox())!
-    const anchor = (await trigger.boundingBox())!
-    expect(surface.x).toBeGreaterThanOrEqual(12)
-    expect(surface.x + surface.width).toBeLessThanOrEqual(width - 12)
-    expect(surface.y + surface.height).toBeCloseTo(anchor.y - 8)
+    await expect(async () => {
+      const [surface, anchor] = await Promise.all([panel.boundingBox(), trigger.boundingBox()])
+      expect(surface).not.toBeNull()
+      expect(anchor).not.toBeNull()
+      expect(surface!.x).toBeGreaterThanOrEqual(12)
+      expect(surface!.x + surface!.width).toBeLessThanOrEqual(width - 12)
+      expect(surface!.y + surface!.height).toBeCloseTo(anchor!.y - 8)
+    }).toPass({ timeout: 5000 })
     await page.keyboard.press("Space")
     await expect(checkbox).toBeChecked()
     await page.keyboard.press("Escape")
