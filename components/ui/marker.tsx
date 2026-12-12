@@ -53,11 +53,12 @@ function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
+  // Let long Radix Nova separator labels shrink and wrap between the rules.
   return (
     <span
       data-slot="marker-content"
       className={cn(
-        "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "min-w-0 wrap-break-word group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}
