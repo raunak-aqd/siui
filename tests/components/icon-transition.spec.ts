@@ -16,7 +16,7 @@ for (const mode of ["light", "dark"]) {
           { name: "siui-direction", value: dir, url: baseURL! },
         ])
         await page.emulateMedia({ reducedMotion })
-        if (dir === "rtl") await page.setViewportSize({ width: 375, height: 812 })
+        if (dir === "rtl") await page.setViewportSize({ width: 320, height: 812 })
         await page.goto("/design/iconography")
         await expect(page.locator("html")).toHaveAttribute("dir", dir)
         await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${mode}\\b`))
@@ -41,13 +41,16 @@ for (const mode of ["light", "dark"]) {
         await expect(content).toHaveAttribute("id", (await details.getAttribute("aria-controls"))!)
         await expect(content).toBeHidden()
         await expect(on).toHaveCSS("filter", reduced ? "none" : "blur(2.5px)")
+        await expect(off).toHaveCSS("opacity", "1")
+        await expect(on).toHaveCSS("opacity", "0")
+        await expect(glyph).toHaveCSS("transform", "none")
 
         for (const layer of [off, on, glyph]) {
           if (reduced) {
             await expect(layer).toHaveCSS("transition-property", "none")
           } else {
             await expect(layer).toHaveCSS("transition-duration", "0.22s")
-            await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+            await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)")
           }
         }
 
@@ -77,19 +80,53 @@ for (const mode of ["light", "dark"]) {
           const sample = await layer.evaluate(async (element, stateAttribute) => {
             const control = element.closest("button")!
             const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-            const states = []
-            const animating = []
-            for (let index = 0; index < 3; index++) {
-              control.click()
-              await frame()
-              states.push(control.getAttribute(stateAttribute))
-              animating.push(element.getAnimations().some((animation) => animation.playState === "running"))
+            const property = stateAttribute === "aria-pressed" ? "opacity" : "transform"
+            function transition() {
+              return element.getAnimations().find((animation) =>
+                animation instanceof CSSTransition && animation.transitionProperty === property
+              )
             }
-            return { states, animating }
+            function progress() {
+              const style = getComputedStyle(element)
+              return property === "opacity" ? Number(style.opacity) : new DOMMatrix(style.transform).a
+            }
+
+            control.click()
+            await frame()
+            const closed = control.getAttribute(stateAttribute)
+            const outgoing = transition()
+            let midpoint: number | undefined
+            if (outgoing) {
+              outgoing.pause()
+              outgoing.currentTime = 80
+              midpoint = progress()
+            }
+
+            control.click()
+            await frame()
+            const reopened = control.getAttribute(stateAttribute)
+            const incoming = transition()
+            let reverseStart: number | undefined
+            if (incoming) {
+              incoming.pause()
+              incoming.currentTime = 0
+              reverseStart = progress()
+              incoming.finish()
+            }
+
+            control.click()
+            await frame()
+            return { closed, reopened, final: control.getAttribute(stateAttribute), midpoint, reverseStart }
           }, state)
-          expect(sample.states).toEqual(["false", "true", "false"])
-          expect(sample.animating[0]).toBe(!reduced)
-          if (reduced) expect(sample.animating).toEqual([false, false, false])
+          expect([sample.closed, sample.reopened, sample.final]).toEqual(["false", "true", "false"])
+          if (reduced) {
+            expect(sample.midpoint).toBeUndefined()
+            expect(sample.reverseStart).toBeUndefined()
+          } else {
+            expect(sample.midpoint).toBeGreaterThan(state === "aria-pressed" ? 0 : -1)
+            expect(sample.midpoint).toBeLessThan(1)
+            expect(sample.reverseStart).toBeCloseTo(sample.midpoint!, 3)
+          }
         }
 
         await expect(on).toHaveCSS("opacity", "0")

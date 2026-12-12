@@ -1,5 +1,13 @@
 import { Badge } from "@/components/ui/badge";
-import { ArrowDown, CircleCheck, Clock3, FileText, FolderOpen } from "@/lib/icons";
+import { ArrowDown, CircleCheck, Clock3, FileText, FolderOpen, InfoIcon, OctagonXIcon, TriangleAlertIcon } from "@/lib/icons";
+
+const statuses = [
+  { variant: "neutral", label: "Queued", Icon: null },
+  { variant: "info", label: "Assigned", Icon: InfoIcon },
+  { variant: "success", label: "Verified", Icon: CircleCheck },
+  { variant: "warning", label: "Needs review", Icon: TriangleAlertIcon },
+  { variant: "danger", label: "Rejected", Icon: OctagonXIcon },
+] as const;
 
 export default function BadgeSpecimen() {
   return (
@@ -30,6 +38,27 @@ export default function BadgeSpecimen() {
           </Badge>
         </li>
       </ul>
+      <div className="grid min-w-0 gap-4">
+        {([{ shape: "clean", title: "Compact clean" }, { shape: "classic", title: "Classic pill" }] as const).map(({ shape, title }) => (
+          <div key={shape}>
+            <h3 id={`badge-${shape}`} className="text-sm font-semibold">{title}</h3>
+            <ul aria-labelledby={`badge-${shape}`} className="mt-2 flex flex-wrap gap-2">
+              {statuses.map(({ variant, label, Icon }) => (
+                <li key={variant} className="flex max-w-full min-w-0 items-start">
+                  <Badge variant={variant} shape={shape}>
+                    {Icon ? (
+                      <Icon aria-hidden="true" data-icon="inline-start" />
+                    ) : (
+                      <span aria-hidden="true" className="mx-0.5 mt-[5px] size-1.5 shrink-0 rounded-full bg-current" />
+                    )}
+                    {label}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
       <Badge asChild variant="outline" className="min-h-6 items-center underline underline-offset-2">
         <a href="#matter-review-details">
           Review details

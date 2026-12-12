@@ -27,6 +27,12 @@ SIUI follows shadcn’s copy-source model. Pin a SIUI revision, copy primitives 
 5. Apply light or dark mode and document direction at the app root. For composite widgets, keep Radix direction in sync with `<html dir>`, using the shared [`DirectionProvider`](../components/ui/direction.tsx) or the same Radix provider as the [guide shell](../components/guide/guide-shell.tsx). Carry over any component providers used by the specimen, such as `TooltipProvider`, and test body-level overlays in RTL. [shadcn RTL](https://ui.shadcn.com/docs/rtl)
 6. Run the consuming app’s build and exercise the component in context. Compare its semantics and states with the SIUI specimen. For buttons that submit changes, exercise keyboard activation, pending, failure, and successful submission.
 
+## Copy motion patterns
+
+- For Tabs, copy `components/ui/tabs.tsx` and its imported sibling `components/ui/tabs.module.css` from the same revision. Use `<TabsList variant="line" indicator="slide">` to opt into the decorative sliding underline. Keep the stylesheet beside the primitive and retain the SIUI motion tokens. [Motion guide](../Design/motion.md)
+- For a text-only reveal, follow `TextRevealExample` in [the Motion specimen](../components/guide/motion-example.tsx) and copy its [CSS module](../components/guide/text-reveal.module.css). Use your app’s content and a disclosure button with `aria-expanded` and `aria-controls`. Keep the real, wrapped copy in the slot in both states and preserve the immediate accessibility and reduced-motion behavior.
+- For a loading panel, copy `components/ui/skeleton.tsx` and its imported sibling `components/ui/skeleton.module.css` from the same revision. Keep the stylesheet beside the primitive. See the [Skeleton guide](../Design/skeletons.md) for the placeholder, shared soft shimmer, and loaded state.
+
 ## Adopt or replace the icon library
 
 When copied sources import `@/lib/icons`, also copy [`lib/icons.ts`](../lib/icons.ts) and install `@phosphor-icons/react`. The module uses static named exports from Phosphor’s SSR entry point so both server and client components can import it. Keep the alias or remap it to the equivalent module in your app.

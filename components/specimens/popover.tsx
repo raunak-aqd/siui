@@ -3,8 +3,11 @@
 import { useId, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Popover, PopoverContent, PopoverDescription, PopoverTrigger } from "@/components/ui/popover"
 import { CaretDown } from "@/lib/icons"
+
+import styles from "./popover.module.css"
 
 const matters = [
   { name: "Alder House lease", status: "Open" },
@@ -12,22 +15,36 @@ const matters = [
   { name: "Northline acquisition", status: "Open" },
 ]
 
+const filterOptions = [
+  { label: "All statuses", matters },
+  { label: "Open only", matters: matters.filter((matter) => matter.status === "Open") },
+].map((option) => ({ ...option, summary: `${option.matters.length} matters · ${option.label}` }))
+
 export default function PopoverSpecimen() {
   const id = useId()
   const [openOnly, setOpenOnly] = useState(false)
-  const visibleMatters = matters.filter((matter) => !openOnly || matter.status === "Open")
+  const activeFilter = filterOptions[openOnly ? 1 : 0]
 
   return (
     <div className="mx-auto max-w-lg text-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p role="status" className="text-sm text-muted-foreground">
-          {visibleMatters.length} matters · {openOnly ? "Open only" : "All statuses"}
-        </p>
+        <p role="status" aria-atomic="true" className="sr-only">{activeFilter.summary}</p>
+        <div aria-hidden="true" className="grid min-w-0 text-sm text-muted-foreground wrap-anywhere">
+          {filterOptions.map((option) => (
+            <span
+              key={option.label}
+              data-current={option === activeFilter}
+              className={`${styles.count} col-start-1 row-start-1 self-center justify-self-start rounded-sm`}
+            >
+              {option.summary}
+            </span>
+          ))}
+        </div>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&[data-state=open]>svg]:rotate-180">
+            <Button variant="outline" className="h-auto min-h-8 max-w-full py-1 whitespace-normal data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&[data-state=open]>svg]:rotate-180">
               Matter filters
-              <CaretDown aria-hidden="true" />
+              <CaretDown aria-hidden="true" className="transition-[rotate] duration-(--siui-duration-normal) ease-siui-in-out motion-reduce:transition-none" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -44,12 +61,11 @@ export default function PopoverSpecimen() {
                 Filter the matter list by status.
               </PopoverDescription>
             </div>
-            <label className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-muted">
-              <input
-                type="checkbox"
+            <label htmlFor={`${id}-open-only`} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 py-1 hover:bg-muted">
+              <Checkbox
+                id={`${id}-open-only`}
                 checked={openOnly}
-                onChange={(event) => setOpenOnly(event.target.checked)}
-                className="size-4 shrink-0 accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                onCheckedChange={(checked) => setOpenOnly(checked === true)}
               />
               Open matters only
             </label>
@@ -64,14 +80,24 @@ export default function PopoverSpecimen() {
           </PopoverContent>
         </Popover>
       </div>
-      <ul aria-label="Matters" className="mt-3 min-h-[calc(9rem+2px)] rounded-md border">
-        {visibleMatters.map((matter) => (
-          <li key={matter.name} className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-b px-3 py-2 text-sm last:border-b-0">
-            <span>{matter.name}</span>
-            <span className="text-muted-foreground">{matter.status}</span>
-          </li>
+      <div className="mt-3 grid overflow-clip rounded-md border">
+        {/* Both layouts size the frame, including rows that wrap at this width. */}
+        {filterOptions.map((option) => (
+          <ul
+            key={option.label}
+            aria-label="Matters"
+            aria-hidden={option !== activeFilter || undefined}
+            className={`${styles.results} col-start-1 row-start-1 min-w-0`}
+          >
+            {option.matters.map((matter) => (
+              <li key={matter.name} className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-b px-3 py-2 text-sm wrap-anywhere last:border-b-0">
+                <span>{matter.name}</span>
+                <span className="text-muted-foreground">{matter.status}</span>
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
+      </div>
     </div>
   )
 }

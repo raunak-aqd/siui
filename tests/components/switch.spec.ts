@@ -235,8 +235,11 @@ test("interpolates thumb position and track color and reverses during travel", a
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const control = page.getByRole("switch", { name: "Small switch" });
   await expect(control).not.toBeChecked();
-  await expect(control).toHaveCSS("transition-duration", "0.22s");
-  await expect(control.locator('[data-slot="switch-thumb"]')).toHaveCSS("transition-duration", "0.22s");
+  const thumb = control.locator('[data-slot="switch-thumb"]');
+  for (const part of [control, thumb]) {
+    await expect(part).toHaveCSS("transition-duration", "0.22s");
+    await expect(part).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)");
+  }
 
   const motion = await control.evaluate(async (track: HTMLButtonElement) => {
     const thumb = track.querySelector('[data-slot="switch-thumb"]');
@@ -245,6 +248,7 @@ test("interpolates thumb position and track color and reverses during travel", a
     const sample = () => ({
       x: thumb.getBoundingClientRect().left - track.getBoundingClientRect().left,
       color: getComputedStyle(track).backgroundColor,
+      thumbColor: getComputedStyle(thumb).backgroundColor,
     });
     const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
     const record = async (reverse: boolean) => {
@@ -268,9 +272,9 @@ test("interpolates thumb position and track color and reverses during travel", a
 
     const off = sample();
     const forward = await record(false);
-    await record(false);
+    const backward = await record(false);
     const interrupted = await record(true);
-    return { off, forward, interrupted };
+    return { off, forward, backward, interrupted };
   });
 
   expect(motion.off.x).toBe(2);
@@ -278,6 +282,9 @@ test("interpolates thumb position and track color and reverses during travel", a
   expect(motion.forward.end.color).not.toBe(motion.off.color);
   expect(motion.forward.frames.some(({ x }) => x > 2.5 && x < 11.5)).toBe(true);
   expect(motion.forward.frames.some(({ color }) => color !== motion.off.color && color !== motion.forward.end.color)).toBe(true);
+  expect(motion.forward.end.thumbColor).not.toBe(motion.off.thumbColor);
+  expect(motion.forward.frames.some(({ thumbColor }) => thumbColor !== motion.off.thumbColor && thumbColor !== motion.forward.end.thumbColor)).toBe(true);
+  expect(motion.backward.end).toEqual(motion.off);
   expect(motion.interrupted.reversal).toBeDefined();
   expect(motion.interrupted.reversal!.after).toBeCloseTo(motion.interrupted.reversal!.before, 0);
   expect(motion.interrupted.end).toEqual(motion.off);

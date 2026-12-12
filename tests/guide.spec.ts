@@ -322,21 +322,62 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     expect(await activity.boundingBox()).toEqual(panelBox);
 
     await expect(article.getByRole("link", { name: "Full validation in Input" })).toHaveAttribute("href", "/components/input");
-    const field = article.getByRole("textbox", { name: "Matter reference" });
-    const submit = article.getByRole("button", { name: "Check reference" });
+    const validation = article.getByRole("region", { name: "Validation feedback" });
+    const field = validation.getByRole("textbox", { name: "Matter reference" });
+    const submit = validation.getByRole("button", { name: "Check reference" });
+    const reset = validation.getByRole("button", { name: "Reset" });
+    const status = validation.getByRole("status");
+    const result = validation.locator('[data-slot="validation-feedback"] [data-current="true"]');
     await field.focus();
-    const submitTop = (await submit.boundingBox())?.y;
-    await field.press("Enter");
+    await page.evaluate(() => document.fonts.ready);
+    const geometry = () => validation.evaluate((region) =>
+      Array.from(region.querySelectorAll('input, button, [data-slot="validation-feedback"]'), (element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [x + scrollX, y + scrollY, width, height];
+      })
+    );
+    const initial = await geometry();
+    await submit.press("Enter");
+    await expect(status).toHaveCount(1);
+    await expect(status).toHaveText("Error. Enter a matter reference.");
     await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription("Enter a matter reference.");
+    await expect(field).toHaveAccessibleDescription("Example MAT-042 Error. Enter a matter reference.");
     await expect(field).toBeFocused();
-    expect((await submit.boundingBox())?.y).toBe(submitTop);
+    await expect(field).toHaveCSS("border-top-color", "rgb(161, 34, 39)");
+    await expect(field).toHaveCSS("outline-color", "rgb(161, 34, 39)");
+    await expect(result.getByText("Error", { exact: true })).toBeVisible();
+    expect(await geometry()).toEqual(initial);
+    await field.fill("MAT-42");
+    await expect(status).toHaveText("Error. Use MAT- followed by three digits.");
+    await expect(result.getByText("Use MAT- followed by three digits.")).toBeVisible();
+    await field.fill("MAT-04");
+    await expect(status).toHaveText("Error. Use MAT- followed by three digits.");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(result.getByText("Error", { exact: true })).toBeVisible();
+    expect(await geometry()).toEqual(initial);
     await field.fill("MAT-042");
-    await field.press("Enter");
+    await expect(status).toHaveText("Valid format. Matter reference format is valid.");
     await expect(field).toHaveAttribute("aria-invalid", "false");
-    await expect(field).toHaveAccessibleDescription("Reference is ready.");
+    await expect(field).toHaveAccessibleDescription("Example MAT-042 Valid format. Matter reference format is valid.");
     await expect(field).toHaveValue("MAT-042");
-    expect((await submit.boundingBox())?.y).toBe(submitTop);
+    await expect(field).toHaveCSS("border-top-color", "rgb(33, 99, 63)");
+    await expect(field).toHaveCSS("outline-color", "rgb(33, 99, 63)");
+    await expect(result).toHaveCSS("transition-property", reduced ? "none" : "translate");
+    await result.evaluate(async (row) => {
+      await Promise.all(row.getAnimations().map((animation) => animation.finished));
+    });
+    await expect(result.getByText("Valid format", { exact: true })).toBeVisible();
+    expect(await geometry()).toEqual(initial);
+    await reset.press("Enter");
+    await expect(field).toBeEmpty();
+    await expect(field).toBeFocused();
+    await expect(status).toBeEmpty();
+    await expect(result).toHaveCount(0);
+    expect(await geometry()).toEqual(initial);
+    await field.fill("MAT-042");
+    await expect(status).toBeEmpty();
+    await field.press("Enter");
+    await expect(status).toHaveText("Valid format. Matter reference format is valid.");
 
     const pin = article.getByRole("button", { name: "Pin matter" });
     await pin.press("Space");

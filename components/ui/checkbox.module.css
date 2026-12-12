@@ -1,0 +1,77 @@
+.check,
+.mixed {
+  opacity: 0;
+  transition: none;
+}
+
+.indicator[data-state="checked"] .check,
+.indicator[data-state="indeterminate"] .mixed {
+  opacity: 1;
+}
+
+/* Draw the original filled glyph along its centerline, then settle it in place. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .check {
+    translate: 0 1.25px;
+    rotate: 14deg;
+    transition:
+      opacity var(--siui-duration-normal) var(--siui-ease),
+      rotate var(--siui-duration-slow) var(--siui-ease),
+      translate var(--siui-duration-slow) cubic-bezier(0.34, 1.35, 0.64, 1);
+  }
+
+  .check > path {
+    mask: var(--checkbox-check-mask);
+  }
+
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--siui-duration-slow) cubic-bezier(0.35, 0, 0.22, 1);
+  }
+
+  .mixed {
+    transition: opacity var(--siui-duration-fast) var(--siui-ease);
+  }
+
+  /* Fade the dash early in the draw so it is faint by the time the check reaches its elbow. */
+  .indicator[data-state="checked"] .mixed {
+    transition-timing-function: cubic-bezier(0.12, 0.8, 0.22, 1);
+  }
+
+  .indicator[data-state="checked"] .check {
+    translate: 0 0;
+    rotate: 0deg;
+    transition-delay: 48ms, 0ms, 0ms;
+  }
+
+  .indicator[data-state="checked"] .draw {
+    stroke-dashoffset: 0;
+  }
+
+  .indicator[data-state="indeterminate"] :is(.check, .draw) {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background-color: ButtonFace;
+    color: ButtonText;
+    transition: none;
+  }
+
+  .root:is([data-state="checked"], [data-state="indeterminate"]) {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .root:disabled {
+    border-color: GrayText;
+    background-color: ButtonFace;
+    color: GrayText;
+  }
+}

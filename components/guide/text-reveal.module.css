@@ -1,0 +1,48 @@
+.copy {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.copy > * {
+  /* SIUI sets a near-zero global duration in reduced motion. */
+  transition-property: none;
+}
+
+.copy[aria-hidden="true"] > * {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy > * {
+    --reveal-delay: 0ms;
+
+    translate: 0 0;
+    transition:
+      opacity var(--siui-duration-normal) var(--siui-ease) var(--reveal-delay),
+      translate var(--siui-duration-normal) var(--siui-ease) var(--reveal-delay),
+      filter var(--siui-duration-normal) var(--siui-ease) var(--reveal-delay);
+  }
+
+  .copy > .supporting {
+    --reveal-delay: 20ms;
+
+    filter: blur(0);
+  }
+
+  .copy[aria-hidden="true"] > * {
+    translate: 0 4px;
+
+    /* Reset the entrance pose only after the in-place fade. */
+    transition:
+      opacity var(--siui-duration-fast) var(--siui-ease),
+      translate 0ms var(--siui-duration-fast),
+      filter 0ms var(--siui-duration-fast),
+      visibility 0ms var(--siui-duration-fast);
+  }
+
+  .copy[aria-hidden="true"] > .supporting {
+    filter: blur(0.6px);
+  }
+}

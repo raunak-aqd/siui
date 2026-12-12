@@ -26,6 +26,14 @@ const colors = [
   { title: "Destructive", token: "--destructive", ink: "--destructive-foreground", utility: "bg-destructive", detail: "Name the destructive action" },
 ]
 
+const badgeColors = [
+  { variant: "neutral", name: "Neutral", label: "Queued" },
+  { variant: "info", name: "Info", label: "Assigned" },
+  { variant: "success", name: "Success", label: "Verified" },
+  { variant: "warning", name: "Warning", label: "Needs review" },
+  { variant: "danger", name: "Danger", label: "Rejected" },
+] as const
+
 const radii = [
   { title: "Small", utility: "rounded-sm", use: "Standalone and grouped fields" },
   { title: "Medium", utility: "rounded-md", use: "Buttons and compact controls" },
@@ -127,6 +135,19 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
                 </div>
               ))}
             </div>
+          </section>
+          <section aria-labelledby="status-badge-colors" className="mt-6 border-t pt-4">
+            <h3 id="status-badge-colors">Status badge colors</h3>
+            <dl className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2">
+              {badgeColors.map(({ variant, name, label }) => (
+                <div key={variant} className="min-w-0 rounded-lg border bg-card p-3">
+                  <dt className="text-sm font-medium">{name}</dt>
+                  <dd className="mt-2">
+                    <Badge variant={variant} shape="clean">{label}</Badge>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </section>
         </Panel>
       )

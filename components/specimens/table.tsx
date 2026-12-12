@@ -70,7 +70,7 @@ export default function TableSpecimen() {
                 <ArrowDown
                   aria-hidden="true"
                   data-direction={ascending ? "up" : "down"}
-                  className="transition-[rotate] duration-(--siui-duration-normal) ease-siui data-[direction=up]:rotate-180 motion-reduce:transition-none"
+                  className="transition-[rotate] duration-(--siui-duration-normal) ease-siui-in-out data-[direction=up]:rotate-180 motion-reduce:transition-none"
                 />
               </Button>
             </TableHead>

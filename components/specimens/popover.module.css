@@ -1,0 +1,32 @@
+.count[data-current="false"],
+.results[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count,
+  .results > li > span {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Reset hidden rows immediately so a quick reversal starts from the same pose. */
+  .results:not([aria-hidden]) > li:not(:focus-within) > span {
+    transition: translate var(--siui-duration-normal) var(--siui-ease) var(--siui-stagger-delay, 0ms);
+  }
+
+  .results > :nth-child(2) { --siui-stagger-delay: 20ms; }
+  .results > :nth-child(3) { --siui-stagger-delay: 40ms; }
+  .results > :nth-child(4) { --siui-stagger-delay: 60ms; }
+  .results > :nth-child(n+5) { --siui-stagger-delay: 80ms; }
+
+  .count {
+    transition: translate var(--siui-duration-normal) var(--siui-ease);
+  }
+
+  .count[data-current="false"],
+  .results[aria-hidden="true"] > li > span {
+    translate: 0 4px;
+  }
+}

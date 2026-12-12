@@ -195,7 +195,7 @@ export const catalog = [
     guidance: {
       usage: "Anchor the popup to the control that opens it and give its content a clear accessible name.",
       keyboard: "Enter or Space opens the popover and moves focus inside. Escape dismisses it and returns focus to the trigger.",
-      motion: "Use brief travel along the resolved side. With reduced motion, show and dismiss the popup in place while preserving focus behavior.",
+      motion: "Use brief popup travel along the resolved side. Stagger newly revealed or replaced result rows in reading order with a 220 ms transition, 20 ms steps, and an 80 ms delay cap. Update results and announcements immediately. Keep initial and unaffected rows steady, and show focused content and reduced-motion states in place immediately.",
       rtl: "Use logical start and end alignment and check the resolved placement after collision handling.",
     },
   },

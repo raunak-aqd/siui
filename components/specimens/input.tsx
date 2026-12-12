@@ -1,14 +1,16 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { cn } from "cn";
 
+import { ValidationFeedback } from "@/components/guide/validation-feedback";
+import validationStyles from "@/components/guide/validation-field.module.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CircleAlert, CircleCheck, FileText } from "@/lib/icons";
+import styles from "./input.module.css";
 
 const example = "2026-0042";
 const fieldClassName = "font-mono tabular-nums";
@@ -23,14 +25,25 @@ export default function InputSpecimen() {
   const input = useRef<HTMLInputElement>(null);
   const [number, setNumber] = useState("");
   const [checked, setChecked] = useState(false);
+  const [validationAttempt, setValidationAttempt] = useState(0);
   const valid = /^[0-9]{4}-[0-9]{4}$/.test(number);
   const invalid = checked && !valid;
   const feedback = checked ? (valid ? "valid" : number ? "format" : "empty") : null;
 
+  function validateNumber() {
+    setChecked(true);
+    setValidationAttempt((attempt) => attempt + 1);
+  }
+
   function checkNumber(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setChecked(true);
+    validateNumber();
     if (!valid) input.current?.focus();
+  }
+
+  function previewError(value: string) {
+    setNumber(value);
+    validateNumber();
   }
 
   function resetNumber() {
@@ -50,10 +63,20 @@ export default function InputSpecimen() {
         </h3>
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
-          <InputGroup>
+          <InputGroup className={validationStyles.field} data-validation={feedback ?? undefined}>
+            {invalid && (
+              <span
+                key={`${feedback}-${validationAttempt}`}
+                aria-hidden="true"
+                data-slot="field-error-glow"
+                className={styles.errorGlow}
+              />
+            )}
             <InputGroupAddon>
               {invalid ? (
-                <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-foreground" />
+                <CircleAlert aria-hidden="true" data-slot="field-error-icon" weight="fill" className="text-(--siui-badge-danger-foreground)" />
+              ) : feedback === "valid" ? (
+                <CircleCheck aria-hidden="true" weight="fill" className="text-(--siui-badge-success-foreground)" />
               ) : (
                 <FileText aria-hidden="true" />
               )}
@@ -76,39 +99,7 @@ export default function InputSpecimen() {
           <p id={`${id}-help`} className="text-sm text-muted-foreground">
             Example <bdi className="font-mono" dir="ltr">{example}</bdi>
           </p>
-          <div className="relative">
-            <p id={`${id}-feedback`} role="status" aria-atomic="true" className="sr-only">
-              {feedback && messages[feedback]}
-            </p>
-            {/* Overlapping grid items reserve the height of the longest wrapped message. */}
-            <div aria-hidden="true" data-slot="matter-number-feedback" className="grid min-w-0">
-              {Object.entries(messages).map(([state, message]) => {
-                const success = state === "valid";
-
-                return (
-                  <p
-                    key={state}
-                    data-feedback={state}
-                    data-current={state === feedback}
-                    className={cn(
-                      "invisible col-start-1 row-start-1 -my-1.5 flex min-w-0 items-start gap-2 self-start rounded-sm border-s-2 px-2.5 py-1.5 text-sm text-foreground data-[current=true]:visible",
-                      "transition-none motion-safe:translate-y-0.5 motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui motion-safe:data-[current=true]:translate-y-0 motion-safe:data-[current=true]:transition-[translate]",
-                      success
-                        ? "border-transparent"
-                        : "border-foreground/45 bg-muted font-medium forced-colors:border-[CanvasText]",
-                    )}
-                  >
-                    {success && (
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted">
-                        <CircleCheck className="size-4" />
-                      </span>
-                    )}
-                    <span className="min-w-0 wrap-anywhere">{message}</span>
-                  </p>
-                );
-              })}
-            </div>
-          </div>
+          <ValidationFeedback id={`${id}-feedback`} result={feedback} messages={messages} />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" className="min-h-11 max-w-full">
@@ -118,6 +109,18 @@ export default function InputSpecimen() {
             Reset
           </Button>
         </div>
+        <fieldset className="min-w-0 space-y-2 border-t border-border pt-3">
+          <legend className="pe-2 text-sm font-semibold">Validation examples</legend>
+          <p className="text-sm text-muted-foreground">Replay either error to see the field glow.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => previewError("")}>
+              Missing value
+            </Button>
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => previewError("2026-004")}>
+              Invalid format
+            </Button>
+          </div>
+        </fieldset>
       </form>
       <div className="min-w-0 space-y-5 border-bs border-border bg-muted/50 p-5 sm:border-bs-0 sm:border-s sm:p-7">
         <h4 className="text-sm font-semibold">Record states</h4>

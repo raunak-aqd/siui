@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useId, useState, type FormEvent, type ReactNode } from "react"
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -17,9 +17,13 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { PendingTabPanel, TabLoadingStatus, TabPanelSkeleton, usePendingTabsDemo } from "@/components/guide/pending-tabs-demo"
+import { ValidationFeedback, type ValidationResult } from "@/components/guide/validation-feedback"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { CircleAlert, CircleCheck, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
+import { CaretDown, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
+
+import styles from "./text-reveal.module.css"
+import validationStyles from "./validation-field.module.css"
 
 function SpecimenLink({ slug, children }: { slug: string; children: ReactNode }) {
   return (
@@ -99,38 +103,60 @@ function OverlayPattern() {
   )
 }
 
+const referenceMessages = {
+  empty: "Enter a matter reference.",
+  format: "Use MAT- followed by three digits.",
+  valid: "Matter reference format is valid.",
+}
+
 function FeedbackPattern() {
-  const [result, setResult] = useState<"idle" | "invalid" | "valid">("idle")
-  const invalid = result === "invalid"
+  const id = useId()
+  const field = useRef<HTMLInputElement>(null)
+  const [value, setValue] = useState("")
+  const [checked, setChecked] = useState(false)
+  const reference = value.trim()
+  const valid = /^MAT-[0-9]{3}$/.test(reference)
+  const invalid = checked && !valid
+  const result: ValidationResult | null = checked ? (valid ? "valid" : reference ? "format" : "empty") : null
 
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const reference = new FormData(event.currentTarget).get("reference")
-    setResult(typeof reference === "string" && reference.trim() ? "valid" : "invalid")
+    setChecked(true)
+    if (!valid) field.current?.focus()
+  }
+
+  function reset() {
+    setValue("")
+    setChecked(false)
+    field.current?.focus()
   }
 
   return (
     <Pattern
       title="Validation feedback"
-      instructions="Check the empty field, then enter a reference and check again. The feedback stays in the same space."
+      instructions="Check the empty field, then enter MAT-042. The feedback updates in the same space as you type."
       links={<SpecimenLink slug="input">Full validation in Input</SpecimenLink>}
     >
-      <form className="grid max-w-xs gap-2" onSubmit={validate} noValidate>
-        <Label htmlFor="motion-reference">Matter reference</Label>
+      <form className="grid max-w-xs min-w-0 gap-2" onSubmit={validate} onReset={reset} noValidate>
+        <Label htmlFor={`${id}-reference`}>Matter reference</Label>
         <Input
-          id="motion-reference"
-          name="reference"
+          ref={field}
+          id={`${id}-reference`}
+          className={validationStyles.field}
+          data-validation={result ?? undefined}
+          dir="ltr"
           required
           aria-invalid={invalid}
-          aria-describedby="motion-reference-feedback"
-          onChange={() => setResult("idle")}
+          aria-describedby={result ? `${id}-help ${id}-feedback` : `${id}-help`}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
         />
-        <p id="motion-reference-feedback" role="status" className="flex min-h-9 items-start gap-1.5">
-          {invalid && <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />}
-          {result === "valid" && <CircleCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />}
-          {invalid ? "Enter a matter reference." : result === "valid" ? "Reference is ready." : "For example, MAT-042."}
-        </p>
-        <Button type="submit" className="justify-self-start">Check reference</Button>
+        <p id={`${id}-help`}>Example <bdi dir="ltr">MAT-042</bdi></p>
+        <ValidationFeedback id={`${id}-feedback`} result={result} messages={referenceMessages} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit">Check reference</Button>
+          <Button type="reset" variant="ghost">Reset</Button>
+        </div>
       </form>
     </Pattern>
   )
@@ -179,6 +205,40 @@ function SelectionPattern() {
         </PendingTabPanel>
       </Tabs>
     </Pattern>
+  )
+}
+
+function TextRevealExample() {
+  const noteId = useId()
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section className="siui-doc-panel" aria-labelledby="motion-text-reveal">
+      <h2 id="motion-text-reveal">Text reveal</h2>
+      <p>Open the review note to see how the heading leads the supporting text.</p>
+      <Button
+        type="button"
+        variant="outline"
+        className="group/reveal my-3"
+        aria-controls={noteId}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        Review note
+        <CaretDown
+          aria-hidden="true"
+          data-icon="inline-end"
+          className="group-aria-expanded/reveal:rotate-180 transition-transform duration-(--siui-duration-normal) ease-siui-in-out motion-reduce:transition-none"
+        />
+      </Button>
+      <span role="status" className="sr-only">{isOpen ? "Review note available." : ""}</span>
+      <div className="min-w-0 rounded-lg border border-border bg-muted/40 p-3 sm:p-4">
+        <div id={noteId} className={styles.copy} aria-hidden={!isOpen} inert={!isOpen}>
+          <h3>Confirm the signing authority</h3>
+          <p className={styles.supporting}>Check who can sign for each party before sending the agreement for approval.</p>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -256,6 +316,7 @@ export function MotionExample() {
         </Pattern>
       </div>
 
+      <TextRevealExample />
       <StaggerExample />
 
       <section className="siui-doc-panel" aria-labelledby="motion-timing">

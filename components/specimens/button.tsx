@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { BookmarkIcon, CheckIcon } from "@/lib/icons"
 
+import { IconTransition } from "@/components/motion/icon-transition"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
@@ -22,7 +23,6 @@ export default function ButtonSpecimen() {
   const isSaved = phase === "saved"
   const isEmpty = !review.trim()
   const status = isPending ? "Saving review." : isSaved ? "Review saved." : ""
-  const ActionIcon = isPending ? Spinner : isSaved ? CheckIcon : BookmarkIcon
 
   useEffect(() => {
     return () => {
@@ -78,9 +78,16 @@ export default function ButtonSpecimen() {
               className="min-h-11 min-w-32 forced-colors:focus-visible:outline-2 sm:min-w-36"
             >
               <span data-icon="inline-start" aria-hidden="true" className="grid size-4 place-items-center">
-                <span key={phase} className="motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
-                  <ActionIcon />
-                </span>
+                <IconTransition
+                  active={isSaved}
+                  scaleOnSwap
+                  inactiveIcon={phase === "idle" ? <BookmarkIcon /> : (
+                    <span className="block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
+                      <Spinner style={{ animationPlayState: isSaved ? "paused" : undefined }} />
+                    </span>
+                  )}
+                  activeIcon={<CheckIcon />}
+                />
               </span>
               Save review
             </Button>

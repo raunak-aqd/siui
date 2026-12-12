@@ -23,8 +23,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## SIUI component work
 
+- Before source edits, use one isolated Conductor worktree per delegated component or interaction under the `siui` section. The coordinator integrates the changes.
 - Read the [design guide](Design/README.md) for interaction rules and the [local factory runbook](docs/factory.md) for component ownership, review, and integration.
 - Apply the [design](Design/README.md) and [motion](Design/motion.md) rules before landing components. Verify stable layout, accessibility, keyboard, RTL, and reduced motion. Anchor overlays to their trigger or invocation pointer. Use non-linear easing and 200–300 ms for finite motion, with purposeful staggers capped at 300 ms total.
+- Use the repo-local [SIUI motion skill](.agents/skills/siui-motion/SKILL.md) when implementing or reviewing interaction motion, including feedback from ordinary activation inside an open surface.
 - Start with the vendored public shadcn Radix Nova source in `components/ui`. If a primitive is missing, use the matching public upstream shadcn registry entry. Preserve its API, semantics, keyboard behavior, and focus handling while adding SIUI styles and feedback. [shadcn component source](https://ui.shadcn.com/docs/components)
 - Use [the default theme contract](docs/theming.md) for aqd gold accents, ink-and-gold primary Buttons and checked default Switches, mode-aware focus, and neutral supporting surfaces and statuses. Import named icons through `@/lib/icons` in app and primitive code. Keep provenance notes accurate when adapting upstream source.
 - Follow [Theming](docs/theming.md) for semantic tokens, [Adoption](docs/adoption.md) for copyable source, and [Verification](docs/verification.md) for testing the live Next.js specimen with keyboard, RTL, and reduced motion.
