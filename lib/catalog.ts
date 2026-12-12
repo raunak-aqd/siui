@@ -499,6 +499,66 @@ export const catalog = [
       rtl: "Align labels and feedback at inline start. Give identifiers such as matter references their own reading direction.",
     },
   },
+  {
+    slug: "hover-card",
+    name: "Hover Card",
+    group: "Navigation and overlays",
+    summary: "Preview reviewer details beside the link to their profile.",
+    guidance: {
+      usage: "Use the preview for supplemental context. Keep the full details at the link destination and essential actions available on the page.",
+      keyboard: "Tab to the link to preview. Escape dismisses the card while focus stays on the link. Enter opens the full profile.",
+      motion: "Ease in and out from the resolved side. With reduced motion, show and dismiss the card in place.",
+      rtl: "Align to inline start and let the card shift or flip to fit the viewport.",
+    },
+  },
+  {
+    slug: "input-group",
+    name: "Input Group",
+    group: "Actions and inputs",
+    summary: "Combine a labeled field, contextual addons, and a related action within one perimeter.",
+    guidance: {
+      usage: "Use an addon for a fixed prefix such as MAT-. Label the editable value and associate the validation feedback with it.",
+      keyboard: "Tab between the field and action. Enter submits from the field. Enter or Space activates the button.",
+      motion: "Reserve space for wrapped feedback and keep the field and action steady. Show feedback in place with reduced motion.",
+      rtl: "Place the prefix at inline start and the action at inline end. Keep the reference left to right.",
+    },
+  },
+  {
+    slug: "input-otp",
+    name: "Input OTP",
+    group: "Actions and inputs",
+    summary: "Enter a short verification code in one field with grouped visual slots.",
+    guidance: {
+      usage: "Label the field, describe the expected format, allow paste, and show validation beside the field.",
+      keyboard: "Tab reaches the field once. Use standard editing, selection, and paste shortcuts. Enter submits the form.",
+      motion: "Update digits, focus, and validation immediately. With reduced motion, show feedback in its final position.",
+      rtl: "Align the form at inline start and keep the code and its slots left to right.",
+    },
+  },
+  {
+    slug: "item",
+    name: "Item",
+    group: "Data display",
+    summary: "Display a record with its title, source details, and related actions.",
+    guidance: {
+      usage: "Group related records in a semantic list. Let long titles wrap and place each action beside its record.",
+      keyboard: "Tab reaches named actions in row order. Enter or Space activates them. Escape closes an excerpt and returns focus to its trigger.",
+      motion: "Update membership and counts immediately. Animate the copy and glyph in their reserved space and show the final state with reduced motion.",
+      rtl: "Place media at inline start and actions at inline end. Isolate evidence references and align excerpts to their triggers.",
+    },
+  },
+  {
+    slug: "kbd",
+    name: "Kbd",
+    group: "Data display",
+    summary: "Show the keys that perform an action or shortcut.",
+    guidance: {
+      usage: "Use Kbd for a single key and KbdGroup for a combination. Explain which control or panel accepts the shortcut.",
+      keyboard: "Keep shortcuts local to the relevant panel. Preserve standard editing keys and restore focus after dismissal.",
+      motion: "Keep the key combination steady as the action responds. Apply the action and status immediately with reduced motion.",
+      rtl: "Let the hint align to the surrounding content. Keep the order of keys and modifiers intact.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];

@@ -33,7 +33,12 @@ import DrawerSpecimen from "../../../components/specimens/drawer";
 import DropdownMenuSpecimen from "../../../components/specimens/dropdown-menu";
 import EmptySpecimen from "../../../components/specimens/empty";
 import FieldSpecimen from "../../../components/specimens/field";
+import HoverCardSpecimen from "../../../components/specimens/hover-card";
+import InputGroupSpecimen from "../../../components/specimens/input-group";
+import InputOtpSpecimen from "../../../components/specimens/input-otp";
 import InputSpecimen from "../../../components/specimens/input";
+import ItemSpecimen from "../../../components/specimens/item";
+import KbdSpecimen from "../../../components/specimens/kbd";
 import PopoverSpecimen from "../../../components/specimens/popover";
 import RadioGroupSpecimen from "../../../components/specimens/radio-group";
 import SelectSpecimen from "../../../components/specimens/select";
@@ -87,6 +92,11 @@ const specimens = {
   drawer: DrawerSpecimen,
   empty: EmptySpecimen,
   field: FieldSpecimen,
+  "hover-card": HoverCardSpecimen,
+  "input-group": InputGroupSpecimen,
+  "input-otp": InputOtpSpecimen,
+  item: ItemSpecimen,
+  kbd: KbdSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [
