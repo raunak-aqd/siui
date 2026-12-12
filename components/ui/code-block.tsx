@@ -4,16 +4,20 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import { IconTransition } from "@/components/motion/icon-transition"
 import { Button } from "@/components/ui/button"
 import { CheckIcon, CopyIcon } from "@/lib/icons"
 
+import styles from "./code-block.module.css"
+
+// Adapted from shadcn Radix Nova Code Block with SIUI focus and copy feedback.
 const codeBlockVariants = cva(
-  "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:text-xs",
+  "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg text-sm data-[size=sm]:text-xs",
   {
     variants: {
       variant: {
         default:
-          "border border-input text-foreground has-[>[data-slot=code-block-content]:focus-visible]:border-ring dark:bg-input/30",
+          "border border-input text-foreground dark:bg-input/30",
         destructive:
           "border border-destructive/30 text-destructive dark:border-destructive/40",
       },
@@ -84,24 +88,35 @@ function CodeBlockActions({
   )
 }
 
+const copyFeedback = {
+  pending: "Copying…",
+  copied: "Copied",
+  failed: "Copy failed",
+} as const
+
 function CodeBlockCopyButton({
   value,
   variant = "ghost",
   size = "icon-xs",
   className,
+  type = "button",
   onClick,
+  children,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
-  const [copied, setCopied] = React.useState(false)
+  const [status, setStatus] = React.useState<{ state: keyof typeof copyFeedback } | null>(null)
+  const copying = React.useRef(false)
+  const copied = status?.state === "copied"
 
   React.useEffect(() => {
-    if (!copied) {
+    if (status?.state !== "copied") {
       return
     }
 
-    const timeout = setTimeout(() => setCopied(false), 2000)
+    // Each successful write gets its own confirmation window.
+    const timeout = setTimeout(() => setStatus(null), 2000)
     return () => clearTimeout(timeout)
-  }, [copied])
+  }, [status])
 
   return (
     <>
@@ -110,27 +125,39 @@ function CodeBlockCopyButton({
         data-copied={copied || undefined}
         variant={variant}
         size={size}
-        aria-label={copied ? "Copied" : "Copy"}
-        className={cn(className)}
-        onClick={(event) => {
+        type={type}
+        aria-label="Copy"
+        className={cn("data-[size=icon-xs]:[--siui-icon-transition-size:0.75rem]", className)}
+        onClick={async (event) => {
           onClick?.(event)
-          navigator.clipboard
-            .writeText(value)
-            .then(() => setCopied(true))
-            .catch(() => {})
+          if (event.defaultPrevented || copying.current) return
+
+          copying.current = true
+          setStatus({ state: "pending" })
+          try {
+            await navigator.clipboard.writeText(value)
+            setStatus({ state: "copied" })
+          } catch {
+            setStatus({ state: "failed" })
+          } finally {
+            copying.current = false
+          }
         }}
         {...props}
       >
-        {copied ? (
-          <CheckIcon
-          />
-        ) : (
-          <CopyIcon
-          />
-        )}
+        {children === undefined ? (
+          <IconTransition active={copied} inactiveIcon={<CopyIcon />} activeIcon={<CheckIcon />} />
+        ) : children}
       </Button>
-      <span aria-live="polite" className="sr-only">
-        {copied ? "Copied" : ""}
+      <span role="status" className="sr-only">
+        {status?.state === "failed" ? "Copy failed. Select the code to copy it manually." : status && copyFeedback[status.state]}
+      </span>
+      <span data-slot="code-block-copy-feedback" aria-hidden="true" className="hidden">
+        {Object.entries(copyFeedback).map(([state, text]) => (
+          <span key={state} data-visible={status?.state === state} className={styles.feedback}>
+            {text}
+          </span>
+        ))}
       </span>
     </>
   )
@@ -158,7 +185,8 @@ function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        "min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto px-3 py-3 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+        styles.content,
+        "min-h-0 min-w-0 overflow-auto px-3 py-3 text-start font-mono leading-relaxed group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:wrap-anywhere data-wrap:whitespace-pre-wrap",
         className
       )}
       {...props}
