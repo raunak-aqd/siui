@@ -1,10 +1,10 @@
 # Theming SIUI
 
-The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. Blue remains the default checked-switch color and the field focus color. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The opt-in gold switch uses `#FCD218`, sampled from the mark’s dominant opaque gold pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
+The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Blue remains the field focus color. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
 
 | Token | Default role |
 | --- | --- |
-| `--siui-action-background`, `--siui-action-foreground` | Primary Button fill `#171717` and text or icon color `#FCD218` |
+| `--siui-action-background`, `--siui-action-foreground` | Primary Button fill `#171717` and text or icon color `#FCD218`. Also the checked default Switch track and thumb. |
 | `--siui-action-hover`, `--siui-action-pressed` | Primary Button fill `#292929` on hover and `#101010` on press |
 | `--siui-blue` | `#2563EB` for the checked blue track and field focus |
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
@@ -29,7 +29,7 @@ Tailwind maps semantic variables to utilities such as `bg-background`, `text-mut
 
 ## Switch and field examples
 
-Use `tone` to opt into a checked-track color on one switch. Blue is the default. Ink is a neutral emphasis option. Logo gold keeps a dark thumb so its position remains readable. The label stays the same as the state changes.
+The default Switch takes its checked colors from the primary action tokens and falls back to ink and gold when those tokens are absent. An inset border uses `--input` to keep the checked track visible in dark mode. The off state uses a gray track and white thumb. Use `tone="blue"`, `tone="ink"`, or `tone="gold"` to opt into another checked track color. The gold tone uses a dark thumb. Keep the label stable across states.
 
 ```tsx
 <Label htmlFor="matter-updates">Matter updates</Label>

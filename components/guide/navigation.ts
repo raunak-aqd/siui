@@ -1,6 +1,6 @@
 export const foundations = [
   { slug: "overview", title: "Overview", description: "How navigation, work surfaces, and workflow states fit together." },
-  { slug: "colors", title: "Colors", description: "Default blue and opt-in aqd gold, with shared color roles for actions and states." },
+  { slug: "colors", title: "Colors", description: "Ink-and-gold actions and switches, blue field focus, and neutral states." },
   { slug: "typography", title: "Typography", description: "A typographic hierarchy for reading, working, and referencing." },
   { slug: "radius", title: "Radius", description: "Corner treatments that distinguish controls, panels, and badges." },
   { slug: "shadows", title: "Shadows", description: "Elevation for the work surface, menus, and modal dialogs." },

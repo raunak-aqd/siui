@@ -52,6 +52,7 @@ export default function SwitchSpecimen() {
     <div className="mx-auto max-w-xl space-y-4">
       <section aria-label="Switch tones" className="flex flex-wrap gap-x-7 gap-y-1 px-1">
         {([
+          { tone: "default", label: "Default" },
           { tone: "blue", label: "Blue" },
           { tone: "ink", label: "Ink" },
           { tone: "gold", label: "aqd gold" },
