@@ -54,3 +54,14 @@ Chrome ran the interactions at 1440 px in light LTR with motion, 375 px in dark 
 | [Accordion](/components/accordion) | Collapse the first item and open the second. The first trigger stayed steady. Following content moved with the disclosed region’s height, as expected for this layout. |
 | [Combobox](/components/combobox) | Enter a no-match query and then select an owner. The popup changed. The input and navigation stayed steady. |
 | [Sonner](/components/sonner) | Simulated send failure and retry success. Both inline actions and navigation stayed steady while the toast appeared and was replaced. |
+
+## Remediation after `2d91331`
+
+The findings above record the original behavior. The revisions below have dedicated regression checks.
+
+- **Select, `dedb730`.** The trigger fills its field and truncates long labels visually while exposing the full selection. The confirmation reserves space for the longest wrapped result. At 320 px LTR and 375 px RTL, the Select check holds trigger, hint, status, and navigation bounds through selection and after feedback settles.
+- **Dialog, `142c31e` including `ef6ca7a`.** The saved summary scrolls inside a six-line region. The regression checks keep the action row and adjacent navigation within 0.5 CSS px when saving long text at 1280 px LTR and 320 px RTL. Keyboard scrolling can reach the last line.
+- **Alert Dialog, `8585b21` including `3a5e05e`.** The full note sizes the shared row while the empty state is visible. Remove and Reset preserve adjacent navigation bounds at 320 and 375 px RTL. The removed note leaves the accessibility tree.
+- **Native completion timing, `142c31e` and `8585b21`.** Save and Remove write to explicit polite live regions as the actions complete. The tests check that the status is exposed during the retained exit, that background controls stay inert, and that focus returns when the exit finishes. These assertions check when the browser exposes the message. Speech timing depends on assistive technology. For decorative glyphs, see [Icon transitions](https://github.com/raunak-aqd/siui/blob/6109113/Design/icon-transitions.md).
+- **Button, `6a5c3ac`.** The editor holds its size as text changes and retains internal scrolling and manual resizing. The 320 px dark RTL regression checks equal editor and Save review bounds during short and multiline edits, through pending and saved, and on editing again.
+- **Tabs skeletons, `cebc7d5`.** Selection and `aria-busy` update immediately, and the selected panel reserves its content and action footprint while loading. The 1440 px and 320 px RTL checks hold the panel and header geometry, match the placeholder to the final action, and preserve focus when the latest selection finishes loading. See [Skeletons](https://github.com/raunak-aqd/siui/blob/cebc7d5/Design/skeletons.md).
