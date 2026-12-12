@@ -20,9 +20,9 @@
 
     translate: 0 0;
     transition:
-      opacity var(--siui-duration-normal) var(--siui-ease) var(--reveal-delay),
-      translate var(--siui-duration-normal) var(--siui-ease) var(--reveal-delay),
-      filter var(--siui-duration-normal) var(--siui-ease) var(--reveal-delay);
+      opacity var(--siui-duration-normal) var(--siui-ease-out) var(--reveal-delay),
+      translate var(--siui-duration-normal) var(--siui-ease-out) var(--reveal-delay),
+      filter var(--siui-duration-normal) var(--siui-ease-out) var(--reveal-delay);
   }
 
   .copy > .supporting {
@@ -36,7 +36,7 @@
 
     /* Reset the entrance pose only after the in-place fade. */
     transition:
-      opacity var(--siui-duration-fast) var(--siui-ease),
+      opacity var(--siui-duration-fast) var(--siui-ease-out),
       translate 0ms var(--siui-duration-fast),
       filter 0ms var(--siui-duration-fast),
       visibility 0ms var(--siui-duration-fast);

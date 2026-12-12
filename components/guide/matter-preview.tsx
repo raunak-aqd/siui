@@ -3,6 +3,7 @@
 import { Check, CircleCheck, Clock3, FileCheck2, FileText, FolderOpen, ShieldCheck } from "@/lib/icons"
 import { useState } from "react"
 
+import { IconTransition } from "@/components/motion/icon-transition"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -45,9 +46,11 @@ export function MatterPreview() {
         </div>
         <Badge variant="outline" className="siui-matter-state h-6" data-reviewed={reviewed} role="status">
           <span className="inline-flex shrink-0">
-            {reviewed
-              ? <CircleCheck size={16} weight="duotone" aria-hidden="true" />
-              : <Clock3 size={16} weight="duotone" aria-hidden="true" />}
+            <IconTransition
+              active={reviewed}
+              inactiveIcon={<Clock3 size={16} weight="duotone" />}
+              activeIcon={<CircleCheck size={16} weight="duotone" />}
+            />
           </span>
           {reviewed ? "Reviewed" : "In review"}
         </Badge>

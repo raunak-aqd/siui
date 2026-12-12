@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { ArrowDownUp, ArrowLeftRight, ArrowUpRight, ChevronRight, House, LibraryBig, Moon, Search, Sun } from "@/lib/icons"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
+import { IconTransition } from "@/components/motion/icon-transition"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command"
@@ -202,7 +203,7 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Dark mode" aria-pressed={mode === "dark"} onClick={toggleMode}>
-                  {mode === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+                  <IconTransition active={mode === "dark"} inactiveIcon={<Moon />} activeIcon={<Sun />} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}</TooltipContent>

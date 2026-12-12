@@ -7,14 +7,15 @@
     translate: 0 var(--avatar-lift, 0px);
     scale: var(--avatar-scale, 1);
     transition:
-      translate var(--siui-duration-slow) cubic-bezier(0.32, 1.2, 0.5, 1),
-      scale var(--siui-duration-slow) cubic-bezier(0.32, 1.2, 0.5, 1);
+      translate var(--siui-duration-slow) var(--siui-ease-spring),
+      scale var(--siui-duration-slow) var(--siui-ease-spring);
+    will-change: transform;
   }
 
   .team:has(> .member:hover) > .member > .portrait {
     transition:
-      translate var(--siui-duration-normal) var(--siui-ease),
-      scale var(--siui-duration-normal) var(--siui-ease);
+      translate var(--siui-duration-normal) var(--siui-ease-out),
+      scale var(--siui-duration-normal) var(--siui-ease-out);
   }
 
   .team > .member:has(+ .member + .member + .member:hover),

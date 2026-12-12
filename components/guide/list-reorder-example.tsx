@@ -51,6 +51,7 @@ export function ListReorderExample() {
   const activeDrag = useRef<Drag | null>(null)
   const settling = useRef<{
     before: Map<HTMLElement, number>
+    lifted: HTMLElement | null
     focus: HTMLButtonElement
   } | null>(null)
 
@@ -62,21 +63,46 @@ export function ListReorderExample() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     // The DOM is already in its final order. Only the painted row positions settle.
-    for (const [row, previousTop] of settle.before) {
-      const delta = previousTop - row.getBoundingClientRect().top
+    // Centers are compared because the lifted row scales around its center.
+    const tokens = getComputedStyle(list.current!)
+    const token = (name: string, fallback: string) => tokens.getPropertyValue(name).trim() || fallback
+    // Custom properties keep their authored (or minified) text, such as "280ms" or ".28s".
+    const duration = (name: string, fallback: string) => {
+      const value = token(name, fallback)
+      return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000)
+    }
+    for (const [row, previousCenter] of settle.before) {
+      const { top, height } = row.getBoundingClientRect()
+      const delta = previousCenter - (top + height / 2)
+      if (row === settle.lifted) {
+        // Releasing a drag continues the hand's motion: the row settles into its slot,
+        // returns to scale 1, and drops the lift shadow together.
+        row.animate([
+          { transform: `translateY(${delta}px) scale(1.02)`, boxShadow: token("--siui-shadow-popover", "none"), zIndex: 2 },
+          { transform: "none", boxShadow: "none", zIndex: 2 },
+        ], {
+          duration: duration("--siui-duration-slow", "280ms"),
+          easing: token("--siui-ease-out", "cubic-bezier(0.23, 1, 0.32, 1)"),
+        })
+        continue
+      }
       if (!delta) continue
+      // Neighbours are already on screen, so they shift from A to B.
       row.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
-        duration: 280,
-        easing: "cubic-bezier(0.645, 0.045, 0.355, 1)",
+        duration: duration("--siui-duration-normal", "220ms"),
+        easing: token("--siui-ease-in-out", "cubic-bezier(0.645, 0.045, 0.355, 1)"),
       })
     }
   }, [drag, order])
 
-  function settleRows(focus: HTMLButtonElement) {
+  function settleRows(focus: HTMLButtonElement, lifted: HTMLElement | null = null) {
     const rows = Array.from(list.current!.children) as HTMLElement[]
-    const before = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]))
+    const before = new Map(rows.map((row) => {
+      const { top, height } = row.getBoundingClientRect()
+      return [row, top + height / 2]
+    }))
     rows.forEach((row) => row.getAnimations().forEach((animation) => animation.cancel()))
-    settling.current = { before, focus }
+    settling.current = { before, lifted, focus }
   }
 
   function move(from: number, to: number) {
@@ -129,7 +155,7 @@ export function ListReorderExample() {
       : project(current, clientY - list.current!.getBoundingClientRect().top).to
 
     activeDrag.current = null
-    settleRows(handle)
+    settleRows(handle, list.current!.children[current.from] as HTMLElement)
     setDrag(null)
     if (destination !== current.from) move(current.from, destination)
     if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer)

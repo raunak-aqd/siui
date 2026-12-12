@@ -103,7 +103,7 @@ export default function ChartSpecimen() {
                       payload={payload}
                       hideIndicator
                       labelFormatter={(label) => <bdi>Week of {label}</bdi>}
-                      className="min-w-0 w-28 border-border bg-popover text-popover-foreground motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-[240ms] motion-safe:ease-siui"
+                      className="min-w-0 w-28 border-border bg-popover text-popover-foreground motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-(--siui-duration-fast) motion-safe:ease-siui-out"
                     />
                   </div>
                 )}

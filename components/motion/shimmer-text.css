@@ -19,7 +19,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: siui-shimmer-text 1.6s cubic-bezier(0.45, 0, 0.55, 1) var(--siui-shimmer-iterations, infinite);
+      animation: siui-shimmer-text 1.6s var(--siui-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)) var(--siui-shimmer-iterations, infinite);
       animation-direction: var(--siui-shimmer-direction, normal);
     }
   }

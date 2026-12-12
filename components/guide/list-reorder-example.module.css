@@ -23,4 +23,14 @@
   .list[data-reordering] > li:not([data-dragged]) {
     transition: translate var(--siui-duration-normal) var(--siui-ease-in-out);
   }
+
+  /* The lifted row follows the pointer without lag, so only the lift itself transitions.
+     The drop settles back to scale 1 and drops the shadow in the WAAPI settle. */
+  .list > li[data-dragged] {
+    scale: 1.02;
+    transition:
+      scale var(--siui-duration-fast) var(--siui-ease-out),
+      box-shadow var(--siui-duration-fast) var(--siui-ease-out);
+    will-change: transform;
+  }
 }

@@ -7,6 +7,18 @@ function geometry(locator: Locator) {
   })
 }
 
+// A hidden layer rests at scale 0.8 around its center, so compare its untransformed slot.
+function slot(locator: Locator) {
+  return locator.evaluate((element: HTMLElement) => {
+    const { x, y, width, height } = element.getBoundingClientRect()
+    const cx = x + width / 2 + window.scrollX
+    const cy = y + height / 2 + window.scrollY
+    const w = element.offsetWidth
+    const h = element.offsetHeight
+    return { x: cx - w / 2, y: cy - h / 2, width: w, height: h }
+  })
+}
+
 for (const mode of ["light", "dark"]) {
   for (const dir of ["ltr", "rtl"]) {
     for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -40,7 +52,9 @@ for (const mode of ["light", "dark"]) {
         await expect(details).toHaveAttribute("aria-expanded", "false")
         await expect(content).toHaveAttribute("id", (await details.getAttribute("aria-controls"))!)
         await expect(content).toBeHidden()
-        await expect(on).toHaveCSS("filter", reduced ? "none" : "blur(2.5px)")
+        await expect(on).toHaveCSS("filter", reduced ? "none" : "blur(2px)")
+        await expect(on).toHaveCSS("scale", reduced ? "none" : "0.8")
+        await expect(off).toHaveCSS("scale", reduced ? "none" : "1")
         await expect(off).toHaveCSS("opacity", "1")
         await expect(on).toHaveCSS("opacity", "0")
         await expect(glyph).toHaveCSS("transform", "none")
@@ -50,14 +64,15 @@ for (const mode of ["light", "dark"]) {
             await expect(layer).toHaveCSS("transition-property", "none")
           } else {
             await expect(layer).toHaveCSS("transition-duration", "0.22s")
+            if (layer !== glyph) await expect(layer).toHaveCSS("transition-property", "opacity, filter, scale")
             await expect(layer).toHaveCSS("transition-timing-function", "cubic-bezier(0.645, 0.045, 0.355, 1)")
           }
         }
 
         await demo.scrollIntoViewIfNeeded()
         const before = await Promise.all([pin, details, pair, caret].map(geometry))
-        expect(await geometry(off)).toEqual(before[2])
-        expect(await geometry(on)).toEqual(before[2])
+        expect(await slot(off)).toEqual(before[2])
+        expect(await slot(on)).toEqual(before[2])
         expect(await geometry(glyph)).toEqual(before[3])
         await pin.press("Space")
         await expect(pin).toBeFocused()
@@ -71,6 +86,8 @@ for (const mode of ["light", "dark"]) {
         await expect(off).toHaveCSS("opacity", "0")
         await expect(on).toHaveCSS("opacity", "1")
         await expect(on).toHaveCSS("filter", reduced ? "none" : "blur(0px)")
+        await expect(on).toHaveCSS("scale", reduced ? "none" : "1")
+        await expect(off).toHaveCSS("scale", reduced ? "none" : "0.8")
         await expect(glyph).toHaveCSS("transform", "matrix(-1, 0, 0, -1, 0, 0)")
 
         for (const [state, layer] of [

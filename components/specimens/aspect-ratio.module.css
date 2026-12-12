@@ -21,7 +21,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .layer[data-active="true"],
   .summary[data-active="true"] {
-    animation: reveal var(--siui-duration-normal, 220ms) var(--siui-ease, cubic-bezier(0.23, 1, 0.32, 1));
+    animation: reveal var(--siui-duration-normal, 220ms) var(--siui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   }
 }
 

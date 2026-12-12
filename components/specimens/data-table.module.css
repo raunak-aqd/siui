@@ -29,7 +29,7 @@
   :global([data-renewals-interacted]) :is(.result, .empty, .feedback) {
     transition-property: opacity, translate;
     transition-duration: var(--siui-duration-normal);
-    transition-timing-function: var(--siui-ease);
+    transition-timing-function: var(--siui-ease-out);
   }
 
   .row:nth-child(2) .result { transition-delay: 20ms; }

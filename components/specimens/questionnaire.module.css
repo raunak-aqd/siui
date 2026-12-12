@@ -155,7 +155,7 @@
 
   .error:not([hidden]),
   .saved {
-    animation: appear var(--siui-duration-normal) var(--siui-ease);
+    animation: appear var(--siui-duration-normal) var(--siui-ease-out);
   }
 }
 

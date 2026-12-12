@@ -22,7 +22,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Radix temporarily suppresses motion on the outer content while measuring. */
   .details [data-slot="trace-collapsible-content-inner"] {
-    transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out);
+    transition: opacity var(--siui-duration-normal) var(--siui-ease-out);
   }
 }
 

@@ -46,7 +46,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .state [data-reveal],
   .results:not([inert]) > :not([inert]) {
-    animation: reveal var(--siui-duration-normal) var(--siui-ease) backwards;
+    animation: reveal var(--siui-duration-normal) var(--siui-ease-out) backwards;
   }
 
   .results:not([inert]) > :not([inert]) + :not([inert]) {

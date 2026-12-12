@@ -117,8 +117,16 @@ test("keeps RTL and dark mode across navigation and reload", async ({ page }) =>
 
   await expect(direction).toHaveAttribute("aria-pressed", "false");
   await expect(mode).toHaveAttribute("aria-pressed", "false");
+  // The mode glyph swaps through the shared icon transition in a fixed slot.
+  const modeIcon = mode.locator('[data-slot="icon-transition"]');
+  await expect(modeIcon).toHaveAttribute("aria-hidden", "true");
+  await expect(modeIcon.locator(":scope > span")).toHaveCount(2);
+  const modeIconBox = await modeIcon.boundingBox();
   await direction.click();
   await mode.click();
+  await expect(modeIcon.locator(":scope > span").last()).toHaveAttribute("data-visible", "true");
+  await expect(modeIcon.locator(":scope > span").first()).toHaveAttribute("data-visible", "false");
+  expect((await modeIcon.boundingBox())!.width).toBe(modeIconBox!.width);
 
   await page.getByRole("navigation", { name: "Adjacent foundations" })
     .getByRole("link", { name: "Next Colors" }).click();
@@ -147,9 +155,13 @@ for (const width of [1440, 320]) {
     const backward = width === 320 ? "ArrowRight" : "ArrowLeft";
     const status = preview.getByRole("status").filter({ hasText: /^(In review|Reviewed)$/ });
 
+    const reviewIcon = status.locator('[data-slot="icon-transition"] > span');
     await expect(status).toHaveText("In review");
+    await expect(reviewIcon.last()).toHaveAttribute("data-visible", "false");
     await preview.getByRole("button", { name: "Mark reviewed" }).press("Enter");
     await expect(status).toHaveText("Reviewed");
+    await expect(reviewIcon.last()).toHaveAttribute("data-visible", "true");
+    await expect(reviewIcon.first()).toHaveCSS("transition-property", width === 320 ? "none" : "opacity, filter, scale");
 
     const footprint = await preview.boundingBox();
     const actionBox = await preview.getByRole("button", { name: "Reopen review" }).boundingBox();

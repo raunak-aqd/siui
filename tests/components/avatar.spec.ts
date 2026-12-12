@@ -91,6 +91,9 @@ test.describe("desktop light LTR", () => {
     await teamAvatar(page, "Marcus O’Connell-Reyes").hover();
     await expect(active).toHaveCSS("translate", "0px -4px");
     await expect(active).toHaveCSS("scale", "1.05");
+    await expect(active).toHaveCSS("will-change", "transform");
+    // The lift enters with ease-out.
+    await expect(active).toHaveCSS("transition-timing-function", "cubic-bezier(0.23, 1, 0.32, 1), cubic-bezier(0.23, 1, 0.32, 1)");
     await expect(neighbor).toHaveCSS("translate", "0px -1.8px");
     await expect(neighbor).toHaveCSS("scale", "1");
     await expect(farther).toHaveCSS("translate", "0px -0.81px");
@@ -101,6 +104,8 @@ test.describe("desktop light LTR", () => {
     await expect(active).toHaveCSS("translate", "0px -1.8px");
     await page.mouse.move(0, 0);
     await expect(neighbor).toHaveCSS("transition-duration", "0.28s, 0.28s");
+    // The return settles on the spring.
+    await expect(neighbor).toHaveCSS("transition-timing-function", "cubic-bezier(0.32, 1.2, 0.5, 1), cubic-bezier(0.32, 1.2, 0.5, 1)");
     await expect(neighbor).toHaveCSS("translate", "0px");
     expectSameGeometry(await geometry(page), before);
   });

@@ -143,7 +143,7 @@ for (const layout of [
               first.opacity > 0.15 && first.opacity < 0.9 && first.opacity > second.opacity && first.translate !== "0px",
             )).toBe(true);
             expect(entrance.frames.some(({ chevron }) => chevron !== "none" && chevron !== "180deg")).toBe(true);
-            expect(exit.frames[0].lines.map((line) => [line.duration, line.delay])).toEqual([["0.2s", "0s"], ["0.2s", "0s"]]);
+            expect(exit.frames[0].lines.map((line) => [line.duration, line.delay])).toEqual([["0.18s", "0s"], ["0.18s", "0s"]]);
             const fading = exit.frames.filter(({ lines }) => lines[0].opacity > 0.15 && lines[0].opacity < 0.9);
             expect(fading.length).toBeGreaterThan(0);
             for (const { lines } of fading) {

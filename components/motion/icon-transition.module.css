@@ -40,21 +40,16 @@
     transition-timing-function: var(--siui-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
   }
 
+  /* Every two-state glyph crossfades in its fixed slot with opacity,
+     a scale from 0.8, and at most 2 px of blur. */
   .layer {
-    filter: blur(2.5px);
-    transition-property: opacity, filter;
+    filter: blur(2px);
+    scale: 0.8;
+    transition-property: opacity, filter, scale;
   }
 
   .layer[data-visible="true"] {
     filter: blur(0);
-  }
-
-  .frame[data-scale] .layer {
-    scale: 0.25;
-    transition-property: opacity, filter, scale;
-  }
-
-  .frame[data-scale] .layer[data-visible="true"] {
     scale: 1;
   }
 
