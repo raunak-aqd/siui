@@ -65,7 +65,7 @@ export default function ButtonSpecimen() {
           />
           <div className="mt-2 flex items-center justify-between gap-3 border-border pt-4 [border-block-start-width:1px]">
             <p role="status" aria-atomic="true" className="min-w-0 flex-1 text-sm text-muted-foreground">
-              <span key={status} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
+              <span key={status} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
                 {status}
               </span>
             </p>
@@ -78,8 +78,8 @@ export default function ButtonSpecimen() {
               className="min-h-11 min-w-32 forced-colors:focus-visible:outline-2 sm:min-w-36"
             >
               <span data-icon="inline-start" aria-hidden="true" className="grid size-4 place-items-center">
-                <span key={phase} className="motion-safe:animate-in fade-in-65 duration-140 ease-out">
-                  <ActionIcon className="motion-reduce:animate-none" />
+                <span key={phase} className="motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
+                  <ActionIcon />
                 </span>
               </span>
               Save review

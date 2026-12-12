@@ -98,7 +98,7 @@ test("animates a single active panel without resizing the narrow specimen", asyn
   await review.press("ArrowRight")
   const panel = workspace.getByRole("tabpanel", { name: "Activity" })
   await expect(panel).toHaveCSS("animation-name", "enter")
-  await expect(panel).toHaveCSS("animation-duration", "0.16s")
+  await expect(panel).toHaveCSS("animation-duration", "0.22s")
   expect((await workspace.boundingBox())!.height).toBe(initialHeight)
   await expect(workspace.getByRole("tabpanel")).toHaveCount(1)
   await page.keyboard.press("Tab")

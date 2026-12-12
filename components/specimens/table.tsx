@@ -70,7 +70,7 @@ export default function TableSpecimen() {
                 <ArrowDown
                   aria-hidden="true"
                   data-direction={ascending ? "up" : "down"}
-                  className="transition-[rotate] duration-160 ease-out data-[direction=up]:rotate-180 motion-reduce:transition-none"
+                  className="transition-[rotate] duration-(--siui-duration-normal) ease-siui data-[direction=up]:rotate-180 motion-reduce:transition-none"
                 />
               </Button>
             </TableHead>
@@ -127,7 +127,7 @@ export default function TableSpecimen() {
       </Table>
 
       <p role="status" aria-atomic="true" className="min-h-16 px-5 py-3 text-sm text-muted-foreground sm:min-h-11 sm:px-6">
-        <span key={feedback} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
+        <span key={feedback} className="inline-block motion-safe:animate-in fade-in-65 duration-(--siui-duration-normal) ease-siui">
           {feedback || `${followed.size} following`}
         </span>
       </p>

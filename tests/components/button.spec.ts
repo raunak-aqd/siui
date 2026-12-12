@@ -118,8 +118,11 @@ test("interpolates the primary press color without moving the button", async ({ 
     animation.currentTime = duration / 2
     const halfway = getComputedStyle(element).backgroundColor
     animation.finish()
-    return { halfway, end: getComputedStyle(element).backgroundColor }
+    const style = getComputedStyle(element)
+    return { halfway, end: style.backgroundColor, duration, easing: style.transitionTimingFunction }
   })
+  expect(press?.duration).toBe(220)
+  expect(press?.easing).toBe("cubic-bezier(0.2, 0.7, 0.3, 1)")
   expect(press?.end).toBe("rgb(16, 16, 16)")
   expect(press?.halfway).not.toBe(press?.end)
   expect(press?.halfway).not.toBe("rgb(41, 41, 41)")

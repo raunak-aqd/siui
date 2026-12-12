@@ -175,6 +175,11 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await expect(number).toBeFocused();
     await expect(group).toHaveCSS("animation-name", mode === "reduce" ? "none" : "siui-field-halo");
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "opacity, translate, visibility");
+    if (mode === "no-preference") {
+      await expect(group).toHaveCSS("animation-duration", "0.22s");
+      await expect(invalid).toHaveCSS("transition-duration", "0.22s");
+      await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
+    }
     await expect(status).toHaveText("Enter four digits on each side of the hyphen.");
     await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
     await expect(invalid).toHaveCSS("border-right-width", "2px");
