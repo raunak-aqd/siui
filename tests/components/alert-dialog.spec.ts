@@ -41,7 +41,7 @@ async function checkOpenAccessibility(page: Page) {
   await expect(dialog).toBeVisible()
 }
 
-test("keeps the draft on Escape and safe activation, then removes and announces on confirmation", async ({ page }) => {
+test("keeps the draft on Escape and safe activation, then publishes completion on confirmation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto(route)
   await expect(page.getByRole("heading", { name: "Alert Dialog", level: 1 })).toBeVisible()
@@ -98,13 +98,15 @@ test("keeps the draft on Escape and safe activation, then removes and announces 
   expect(await restoredIcon.evaluate((node) => node.isConnected)).toBe(true)
 })
 
-test("isolates hidden background focus until the retained exit completes", async ({ page }) => {
+test("publishes completion during the retained exit while keeping background controls inert", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto(route)
-  const { trigger, keep, scrim } = controls(page)
-  const background = page.locator('[data-slot="sidebar-wrapper"]')
+  const { preview, trigger, keep, remove, heading, status, scrim } = controls(page)
   const panel = page.locator('[data-slot="alert-dialog-content"]')
   const opener = await trigger.elementHandle()
+  const focusTarget = await heading.elementHandle()
+  const liveRegion = await status.elementHandle()
+  await expect(status).toHaveAttribute("aria-live", "polite")
   await page.addStyleTag({ content: `
     [data-state="closed"]:is([data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"]) {
       animation-play-state: paused;
@@ -113,20 +115,26 @@ test("isolates hidden background focus until the retained exit completes", async
 
   await trigger.press("Enter")
   await expect(keep).toBeFocused()
-  await expect(background).toHaveAttribute("aria-hidden", "true")
-  await expect(background).toHaveAttribute("inert", "")
+  expect(await opener.evaluate((node) => Boolean(node.closest('[aria-hidden="true"][inert]')))).toBe(true)
+  await expect(status).toBeEmpty()
   await expect(scrim).not.toHaveAttribute("inert")
 
-  await page.keyboard.press("Escape")
+  await page.keyboard.press("Tab")
+  await expect(remove).toBeFocused()
+  await page.keyboard.press("Enter")
   await expect(panel).toHaveAttribute("data-state", "closed")
   await expect(panel).toHaveAttribute("inert", "")
   await expect(panel).toHaveCSS("animation-play-state", "paused")
-  await expect(background).toHaveAttribute("aria-hidden", "true")
-  await expect(background).toHaveAttribute("inert", "")
-  expect(await opener.evaluate((node) => {
+  await expect(preview.getByText("No draft note.")).toBeVisible()
+  await expect(status).toHaveText("Draft note removed.")
+  expect(await liveRegion.evaluate((node) => node.isConnected && !node.closest('[aria-hidden="true"], [inert]'))).toBe(true)
+  expect(await focusTarget.evaluate((node) => {
     node.focus()
-    return document.activeElement === node
-  })).toBe(false)
+    return {
+      isolated: Boolean(node.closest('[aria-hidden="true"][inert]')),
+      focused: document.activeElement === node,
+    }
+  })).toEqual({ isolated: true, focused: false })
   await expectNoAxeViolations(page)
 
   for (const layer of [scrim, panel]) {
@@ -135,9 +143,8 @@ test("isolates hidden background focus until the retained exit completes", async
     })
     await expect(layer).toHaveCount(0)
   }
-  await expect(background).not.toHaveAttribute("aria-hidden")
-  await expect(background).not.toHaveAttribute("inert")
-  await expect(trigger).toBeFocused()
+  await expect(heading).toBeFocused()
+  await expect(status).toHaveText("Draft note removed.")
 })
 
 for (const width of [320, 375]) {
