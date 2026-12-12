@@ -123,7 +123,7 @@ function GuideChrome({ children, mode, direction, toggleMode, toggleDirection }:
         <SidebarHeader className="siui-sidebar-header">
           <div className="siui-brand-row">
             <Link className="siui-brand" href="/" onClick={selectRoute}>
-              <Image src="/siui-mark.svg" width="35" height="35" alt="" />
+              <Image src="/aqd-circle.png" width="35" height="35" alt="" />
               <span><strong>SIUI</strong><small>Design System</small></span>
             </Link>
             {isMobile && <SidebarTrigger aria-label="Close sidebar" aria-expanded={openMobile} />}

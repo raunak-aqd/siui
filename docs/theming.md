@@ -1,44 +1,62 @@
 # Theming SIUI
 
-The SIUI Design System default theme takes its colors from `aqd-monorepo/app/public/branding.json`, corroborated by the production globals at `aqd-monorepo/app/app/globals.css`. The [design references](../Design/REFERENCES.md) point to both files and to the Phosphor design notes.
+The default theme uses `#2563EB` blue for primary actions and checked switches. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The opt-in gold switch uses `#FCD218`, sampled from the mark’s dominant opaque gold pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
 
-| Brand token | Value | Role |
-| --- | --- | --- |
-| `--siui-brand-yellow` | `#FEEE00` | Sole chromatic accent, used sparingly for a brand mark or primary action |
-| `--siui-brand-ink` | `#1A1600` | Light-mode text and the dark-mode base |
-| `--siui-brand-cream` | `#FAFAF7` | Light-mode base and dark-mode text |
+| Token | Default role |
+| --- | --- |
+| `--siui-blue` | `#2563EB` primary fill and checked blue track |
+| `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
+| `--siui-switch-blue`, `--siui-switch-ink`, `--siui-switch-gold` | Checked tracks, with ink adjusted in dark mode for visibility. Gold uses `#FCD218`, sampled from the logo. |
+| `--muted`, `--border`, `--input`, `--ring` | Supporting surfaces, quiet separators, identifiable control boundaries, and keyboard focus |
 
-Start in [`styles/default.css`](../styles/default.css) for the token definitions and base focus and reduced-motion rules. [`app/globals.css`](../app/globals.css) imports the theme and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root and points to the [SIUI mark](../public/siui-mark.svg). Set theme variables at that boundary so body-level portals inherit the same values.
+Start in [`styles/default.css`](../styles/default.css) for exact token values. [`app/globals.css`](../app/globals.css) imports it and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root. Use that boundary for an app-wide theme so body-level portals inherit the same values.
 
 ## Use roles in component code
 
 | Family | Rule |
 | --- | --- |
-| Surfaces and text | Use `background` and `foreground` for the workspace, `card` and `popover` for their own surfaces, and the matching foreground token for each. Derive supporting surfaces, borders, muted text, and elevation from ink and cream with mixes or alpha. |
+| Surfaces and text | Use `background` and `foreground` for the workspace, `card` and `popover` for their own surfaces, and the matching foreground token for each. Use neutral supporting surfaces, borders, muted text, and elevation. Check contrast against the surface in each mode. |
 | Action and focus | Use the `primary` pair for the main action. Keep other actions and selected navigation rows readable in neutral tones. Use the `ring` token for focus and check its contrast against the actual surface in each mode. |
 | Status | Keep success, warning, destructive, and lifecycle treatments neutral. Use a clear label and a recognizable glyph. Preserve distinct semantic roles so consumers can adapt the visual treatment without changing behavior. |
 | Charts and code | Use labels, line styles, markers, or fill patterns in charts. Use typography and neutral contrast for code highlighting. Derive illustration surfaces and shadows from the base palette. |
 | Typography | Use Geist for UI and reading, Geist Mono for identifiers and references, and Libre Baskerville regular for display where installed. Check fallbacks, wrapping, and zoom with the target scripts. |
 | Iconography | Import static named exports from [`@/lib/icons`](../lib/icons.ts). The default module maps them to Phosphor’s SSR glyphs. Use regular for navigation and controls, duotone for prominent status or emphasis, and regular for dense status rows. Mirror directional icons in RTL. |
-| Shape, layers, and motion | Use the shared radius, spacing, shadows, and layer roles. Keep transitions brief and preserve focus and the final state with reduced motion. |
+| Shape, layers, and motion | Use the shared radius and spacing scale. Standalone inputs and input groups use `rounded-sm`. Switches use a softly rounded track and a circular thumb. Keep transitions brief and preserve focus and the final state with reduced motion. |
 
 Tailwind maps semantic variables to utilities such as `bg-background`, `text-muted-foreground`, and `ring-ring` through `@theme inline`. Keep those mappings shared across themes. [shadcn theming](https://ui.shadcn.com/docs/theming)
+
+## Switch and field examples
+
+Use `tone` to opt into a checked-track color on one switch. Blue is the default. Ink is a neutral emphasis option. Logo gold keeps a dark thumb so its position remains readable. The label stays the same as the state changes.
+
+```tsx
+<Label htmlFor="matter-updates">Matter updates</Label>
+<Switch id="matter-updates" defaultChecked />
+
+<Label htmlFor="digest">Weekly digest</Label>
+<Switch id="digest" tone="ink" defaultChecked />
+
+<Label htmlFor="highlights">Brand highlights</Label>
+<Switch id="highlights" tone="gold" defaultChecked />
+```
+
+The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 170 ms. With reduced motion, both snap to their end states. Use a standalone `Input` for a plain field and `InputGroup` with `InputGroupInput` for a field with an addon. The group owns the outside focus indication while the input keeps the caret and accessible name. Check focus in both modes, including an independently focusable action when a group has one.
 
 ## Add a theme
 
 1. Inventory the token contract in `styles/default.css`, including the roles used by upstream primitives and portalled content. Start with the rendered Colors, Focus, and Iconography foundations.
 2. For a second palette in the same app, add a named selector such as `:root[data-theme="brief"]` and a paired `:root[data-theme="brief"].dark` override after the default rules. In a consuming app with one palette, define its values directly under the root and dark selectors.
-3. Define each surface with its foreground, then check input boundaries, focus, states, and elevation in both modes. An aqd-based palette uses the same three brand anchors. The example below changes the neutral card surface within those anchors.
+3. Define each surface with its foreground, then check input boundaries, focus, states, and elevation in both modes. The example below keeps the primary action and contrast roles and changes the card surface using the existing neutrals.
 4. Apply `data-theme` on `<html>` before first paint when the app offers a palette switch. Keep it independent from mode and direction.
 5. Check the foundations and enhanced specimens in light and dark, with keyboard, RTL, and reduced motion. Open a menu, select, tooltip, and dialog to verify portal inheritance.
 
 ```css
 :root[data-theme="brief"] {
-  --card: color-mix(in srgb, var(--siui-brand-cream) 97%, var(--siui-brand-ink));
+  --card: color-mix(in srgb, var(--background) 97%, var(--foreground));
 }
 
 :root[data-theme="brief"].dark {
-  --card: color-mix(in srgb, var(--siui-brand-ink) 92%, var(--siui-brand-cream));
+  --card: color-mix(in srgb, var(--background) 92%, var(--foreground));
 }
 ```
 

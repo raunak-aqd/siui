@@ -4,11 +4,13 @@ import { useId, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { FileText } from "@/lib/icons";
 
 const example = "2026-0042";
-const fieldClassName =
-  "h-11 bg-background font-mono tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none";
+const fieldClassName = "font-mono tabular-nums";
 
 export default function InputSpecimen() {
   const id = useId();
@@ -42,20 +44,23 @@ export default function InputSpecimen() {
         </h3>
         <div className="space-y-2">
           <Label htmlFor={`${id}-number`}>Matter number</Label>
-          <Input
-            ref={input}
-            id={`${id}-number`}
-            type="text"
-            dir="ltr"
-            required
-            autoComplete="off"
-            spellCheck={false}
-            className={fieldClassName}
-            value={number}
-            onChange={(event) => setNumber(event.target.value)}
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? `${id}-help ${id}-feedback` : `${id}-help`}
-          />
+          <InputGroup>
+            <InputGroupAddon><FileText aria-hidden="true" /></InputGroupAddon>
+            <InputGroupInput
+              ref={input}
+              id={`${id}-number`}
+              type="text"
+              dir="ltr"
+              required
+              autoComplete="off"
+              spellCheck={false}
+              className={fieldClassName}
+              value={number}
+              onChange={(event) => setNumber(event.target.value)}
+              aria-invalid={invalid || undefined}
+              aria-describedby={invalid ? `${id}-help ${id}-feedback` : `${id}-help`}
+            />
+          </InputGroup>
           <p id={`${id}-help`} className="text-sm text-muted-foreground">
             Example <bdi className="font-mono" dir="ltr">{example}</bdi>
           </p>
@@ -102,6 +107,10 @@ export default function InputSpecimen() {
           <p id={`${id}-pending-note`} className="text-sm text-muted-foreground">
             Available after intake approval.
           </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${id}-notes`}>Intake notes</Label>
+          <Textarea id={`${id}-notes`} rows={2} />
         </div>
       </div>
     </section>

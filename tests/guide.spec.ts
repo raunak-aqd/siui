@@ -143,3 +143,60 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
     await expect(article.getByRole("heading", { name: "Corner scale" })).toBeVisible();
   });
 }
+
+for (const { direction, dark, forcedColors } of [
+  { direction: "ltr", dark: false, forcedColors: false },
+  { direction: "rtl", dark: true, forcedColors: false },
+  { direction: "rtl", dark: false, forcedColors: true },
+] as const) {
+  test(`search draws one continuous focus perimeter in ${direction}, dark=${dark}, forcedColors=${forcedColors}`, async ({ page }) => {
+    if (forcedColors) await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    await page.goto("/");
+    if (direction === "rtl") await page.getByRole("button", { name: "Right-to-left layout" }).click();
+    if (dark) await page.getByRole("button", { name: "Dark mode" }).click();
+
+    await page.keyboard.press("Meta+k");
+    const dialog = page.getByRole("dialog", { name: "Search guide" });
+    const query = dialog.getByRole("combobox");
+    const field = dialog.locator('[data-slot="input-group"]');
+    await expect(query).toBeFocused();
+    await expect(field).toHaveCSS("direction", direction);
+    await expect(field).toHaveCSS("height", "40px");
+    await expect(field).toHaveCSS("border-top-left-radius", "6px");
+    await expect(field).toHaveCSS("outline-width", "2px");
+    await expect(field).toHaveCSS("outline-style", "solid");
+    await expect(field).toHaveCSS("outline-offset", "-1px");
+    await expect(field).toHaveCSS("box-shadow", "none");
+    await expect(query).toHaveCSS("outline-style", "none");
+    await expect(query).toHaveCSS("border-top-width", "0px");
+    await expect(query).toHaveCSS("box-shadow", "none");
+
+    const expectedFocusColor = await field.evaluate((element, forced) => {
+      const sample = document.createElement("span");
+      sample.style.forcedColorAdjust = "none";
+      sample.style.color = forced ? "Highlight" : "var(--siui-field-focus, var(--primary))";
+      element.append(sample);
+      const color = getComputedStyle(sample).color;
+      sample.remove();
+      return color;
+    }, forcedColors);
+    await expect(field).toHaveCSS("outline-color", expectedFocusColor);
+    await expect(field).toHaveCSS("border-top-color", expectedFocusColor);
+
+    const icon = await field.locator("svg").boundingBox();
+    const input = await query.boundingBox();
+    const frame = await field.boundingBox();
+    expect(icon).toBeTruthy();
+    expect(input).toBeTruthy();
+    expect(frame).toBeTruthy();
+    const iconInset = direction === "rtl" ? frame!.x + frame!.width - icon!.x - icon!.width : icon!.x - frame!.x;
+    const textGap = direction === "rtl" ? icon!.x - input!.x - input!.width : input!.x - icon!.x - icon!.width;
+    expect(iconInset).toBeCloseTo(13, 0);
+    expect(textGap).toBeCloseTo(8, 0);
+
+    await query.pressSequentially("typography");
+    await expect(dialog.getByRole("option", { name: "Typography" })).toBeVisible();
+    await query.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+}

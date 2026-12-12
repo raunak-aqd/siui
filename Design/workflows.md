@@ -4,7 +4,7 @@ Use these page recipes for the AI-native legal OS. The order is the recommended 
 
 ## Workspace anatomy
 
-Use a persistent navigation rail and a rounded inset work surface. At the top of the surface, show location and title at inline start and contextual actions at inline end. Below that, lead with the current task, then provide supporting context. Use the ink-and-cream neutral surfaces to organize the workspace. Reserve yellow for a mark or the primary action. Use a reading measure for prose and full available width for work queues, paired documents, and audit tables.
+Use a persistent navigation rail and a rounded inset work surface. At the top of the surface, show location and title at inline start and contextual actions at inline end. Below that, lead with the current task, then provide supporting context. Use neutral surfaces to organize the workspace and blue for the primary action. The original aqd mark and the opt-in gold switch tone carry the brand yellow. Use a reading measure for prose and full available width for work queues, paired documents, and audit tables.
 
 At narrow widths, make workspace navigation dismissible and put evidence after the main task in reading order. Keep sticky actions from obscuring focus or validation. Preserve record identity, active filter, and draft content when switching between related views.
 

@@ -2,34 +2,42 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* AQD color source: aqd-monorepo/app/public/branding.json */
-  --siui-brand-yellow: #FEEE00;
-  --siui-brand-ink: #1A1600;
-  --siui-brand-cream: #FAFAF7;
+  --siui-white: #FFFFFF;
+  --siui-ink: #171717;
+  --siui-blue: #2563EB;
+  --siui-switch-blue: var(--siui-blue);
+  --siui-switch-ink: var(--siui-ink);
+  /* Opt-in gold sampled from the opaque pixels of aqd-circle.png. */
+  --siui-switch-gold: #FCD218;
+  --siui-switch-thumb: var(--siui-white);
+  --siui-switch-gold-thumb: var(--siui-ink);
+  --siui-switch-gold-border: var(--input);
+  --siui-switch-off: #8A8A8A;
 
-  --background: var(--siui-brand-cream);
-  --foreground: var(--siui-brand-ink);
+  --background: var(--siui-white);
+  --foreground: var(--siui-ink);
   --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: var(--siui-brand-yellow);
-  --primary-foreground: var(--siui-brand-ink);
+  --primary: var(--siui-blue);
+  --primary-hover: #1D4ED8;
+  --primary-foreground: var(--siui-white);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --muted: color-mix(in srgb, var(--foreground) 5%, var(--background));
-  --muted-foreground: color-mix(in srgb, var(--foreground) 66%, var(--background));
-  --accent: color-mix(in srgb, var(--foreground) 9%, var(--background));
+  --muted: #F5F5F5;
+  --muted-foreground: #666666;
+  --accent: #EFEFEF;
   --accent-foreground: var(--foreground);
   --destructive: var(--foreground);
   --destructive-foreground: var(--background);
-  --border: color-mix(in srgb, var(--foreground) 18%, var(--background));
-  --input: var(--muted-foreground);
-  --ring: var(--foreground);
-  --sidebar: var(--muted);
+  --border: #E8E8E8;
+  --input: #757575;
+  --ring: #737373;
+  --sidebar: #F7F7F7;
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-primary: var(--foreground);
+  --sidebar-primary-foreground: var(--background);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
@@ -44,17 +52,20 @@
   --chart-4: color-mix(in srgb, var(--foreground) 72%, var(--background));
   --chart-5: color-mix(in srgb, var(--foreground) 60%, var(--background));
 
-  --radius: 0.625rem;
+  --radius: 0.5rem;
+  --siui-radius-control: calc(var(--radius) - 2px);
   --siui-font-sans: var(--font-geist-sans, system-ui, sans-serif);
   --siui-font-mono: var(--font-geist-mono, ui-monospace, monospace);
   --siui-font-display: Georgia, "Times New Roman", serif;
-  --siui-preview-ink: var(--siui-brand-cream);
-  --siui-preview-muted: color-mix(in srgb, var(--siui-brand-cream) 68%, var(--siui-brand-ink));
-  --siui-preview-highlight: color-mix(in srgb, var(--siui-brand-cream) 11%, transparent);
-  --siui-preview-grid: color-mix(in srgb, var(--siui-brand-cream) 13%, transparent);
-  --siui-preview-shadow: 0 16px 30px color-mix(in srgb, var(--siui-brand-ink) 34%, transparent);
-  --siui-shadow-soft: color-mix(in srgb, var(--siui-brand-ink) 9%, transparent);
-  --siui-shadow-strong: color-mix(in srgb, var(--siui-brand-ink) 24%, transparent);
+  --siui-preview-ink: var(--siui-white);
+  --siui-preview-muted: #B8B8B8;
+  --siui-preview-highlight: color-mix(in srgb, var(--siui-white) 10%, transparent);
+  --siui-preview-grid: color-mix(in srgb, var(--siui-white) 12%, transparent);
+  --siui-preview-shadow: 0 16px 30px color-mix(in srgb, var(--siui-ink) 28%, transparent);
+  --siui-overlay: color-mix(in srgb, var(--siui-ink) 7%, transparent);
+  --siui-overlay-blur: 2px;
+  --siui-shadow-soft: color-mix(in srgb, var(--siui-ink) 6%, transparent);
+  --siui-shadow-strong: color-mix(in srgb, var(--siui-ink) 16%, transparent);
   --siui-shadow-surface: 0 1px 2px var(--siui-shadow-soft), 0 12px 36px -24px var(--siui-shadow-strong);
   --siui-shadow-popover: 0 4px 8px -4px var(--siui-shadow-soft), 0 16px 36px -14px var(--siui-shadow-strong);
   --siui-shadow-dialog: 0 10px 24px -10px var(--siui-shadow-soft), 0 28px 70px -24px var(--siui-shadow-strong);
@@ -70,16 +81,22 @@
 }
 
 .dark {
-  --background: var(--siui-brand-ink);
-  --foreground: var(--siui-brand-cream);
-  --card: color-mix(in srgb, var(--foreground) 5%, var(--background));
-  --popover: color-mix(in srgb, var(--foreground) 8%, var(--background));
-  --muted: color-mix(in srgb, var(--foreground) 8%, var(--background));
-  --muted-foreground: color-mix(in srgb, var(--foreground) 68%, var(--background));
-  --accent: color-mix(in srgb, var(--foreground) 12%, var(--background));
-  --border: color-mix(in srgb, var(--foreground) 24%, var(--background));
-  --siui-shadow-soft: color-mix(in srgb, var(--siui-brand-ink) 48%, transparent);
-  --siui-shadow-strong: color-mix(in srgb, var(--siui-brand-ink) 78%, transparent);
+  --background: #181818;
+  --foreground: #F5F5F5;
+  --card: #202020;
+  --popover: #242424;
+  --muted: #262626;
+  --muted-foreground: #ADADAD;
+  --accent: #303030;
+  --border: #353535;
+  --input: #888888;
+  --ring: #B3B3B3;
+  --sidebar: #1C1C1C;
+  --siui-switch-ink: #737373;
+  --siui-switch-gold-border: transparent;
+  --siui-overlay: color-mix(in srgb, #000000 26%, transparent);
+  --siui-shadow-soft: color-mix(in srgb, #000000 28%, transparent);
+  --siui-shadow-strong: color-mix(in srgb, #000000 52%, transparent);
 }
 
 @theme inline {
@@ -94,6 +111,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   /* Text, including text-primary variants, needs contrast on the page surface. */
   --text-color-primary: var(--foreground);
   --color-primary-foreground: var(--primary-foreground);
@@ -128,7 +146,7 @@
   --color-chart-5: var(--chart-5);
   --radius-xs: calc(var(--radius) - 6px);
   --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-md: var(--siui-radius-control);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
@@ -153,14 +171,14 @@
   }
 }
 
-/* Keep the ring visible even on primitives with an outline reset. */
-:where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):focus-visible {
+/* Text fields and their group wrappers supply their own focus outlines. */
+:where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):where(:not([data-slot="input"], [data-slot="textarea"], [data-input-group-control])):focus-visible {
   outline: var(--siui-focus-width) solid var(--ring);
   outline-offset: var(--siui-focus-offset);
 }
 
 @media (forced-colors: active) {
-  :where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):focus-visible {
+  :where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):where(:not([data-slot="input"], [data-slot="textarea"], [data-input-group-control])):focus-visible {
     outline-color: Highlight;
   }
 }

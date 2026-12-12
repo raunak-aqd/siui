@@ -1,95 +1,143 @@
+import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
-// Color authority: aqd-monorepo/app/public/branding.json.
-const manifest = {
-  yellow: { hex: "#FEEE00", rgb: [254, 238, 0] },
-  ink: { hex: "#1A1600", rgb: [26, 22, 0] },
-  cream: { hex: "#FAFAF7", rgb: [250, 250, 247] },
-};
-const allowedHex = Object.values(manifest).map(({ hex }) => hex.toLowerCase());
+const blue = "rgb(37, 99, 235)";
+const logoGold = "rgb(252, 210, 24)";
+// SHA-256 of aqd-monorepo/app/public/aqd-circle.png.
+const aqdCircleHash = "77d17351c4fb6a13ecb0cefa05be26a04c83d1571b1a1bd9c9db80c618b0e5d9";
 
-function hexLiterals(source: string) {
-  return Array.from(source.matchAll(/#[0-9a-f]{3,8}\b/gi), ([hex]) => hex.toLowerCase());
+function luminance(rgb: number[]) {
+  const channels = rgb.map((value) => {
+    const srgb = value / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 }
 
-function unexpectedColors(source: string) {
-  return hexLiterals(source).filter((hex) => !allowedHex.includes(hex));
+function contrast(first: number[], second: number[]) {
+  const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
-const neutralRoles = [
-  "--card", "--popover", "--muted", "--muted-foreground", "--accent", "--border",
-  "--input", "--ring", "--success", "--success-surface", "--warning",
-  "--warning-surface", "--destructive", "--destructive-foreground",
-  "--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5",
-];
+async function readColors(element: Locator, properties: string[]) {
+  return element.evaluate((node, properties) => {
+    const style = getComputedStyle(node);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("2d")!;
+    return Object.fromEntries(properties.map((property) => {
+      const value = style.getPropertyValue(property).trim();
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = "transparent";
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      return [property, [...context.getImageData(0, 0, 1, 1).data]];
+    }));
+  }, properties);
+}
 
-test("limits the default theme and mark to the aqd manifest colors", async () => {
-  const theme = await readFile("styles/default.css", "utf8");
-  expect([...new Set(hexLiterals(theme))].sort()).toEqual([...allowedHex].sort());
-  expect(unexpectedColors(theme)).toEqual([]);
-  expect(unexpectedColors(`${theme}\n.probe { color: #123456; }`)).toEqual(["#123456"]);
-  for (const file of ["app/globals.css", "public/siui-mark.svg"]) {
-    const source = await readFile(file, "utf8");
-    expect(unexpectedColors(source), file).toEqual([]);
-  }
-});
-
-test("renders the manifest palette and neutral semantic roles in both modes", async ({ page }) => {
+test("uses the original aqd PNG for the guide mark and favicon", async ({ page, request }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("SIUI Design System");
   await expect(page.getByRole("heading", { name: "SIUI Design System", level: 1 })).toBeVisible();
-  await expect(page.locator('link[rel="icon"][href^="/siui-mark.svg"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="icon"][href^="/aqd-circle.png"]')).toHaveCount(1);
+
+  const logo = page.getByRole("link", { name: "SIUI Design System", exact: true }).locator("img");
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const imageURL = new URL((await logo.getAttribute("src"))!, page.url());
+  expect(imageURL.searchParams.get("url") ?? imageURL.pathname).toBe("/aqd-circle.png");
+
+  const original = await request.get("/aqd-circle.png");
+  expect(original.ok()).toBe(true);
+  expect(createHash("sha256").update(await original.body()).digest("hex")).toBe(aqdCircleHash);
+});
+
+test("keeps blue primary actions and high-contrast neutral states in light and dark", async ({ page }) => {
+  await page.goto("/");
   const root = page.locator("html");
-  const anchors = Object.fromEntries(
-    Object.entries(manifest).map(([name, { hex }]) => [`--siui-brand-${name}`, hex]),
-  );
   const primary = page.getByRole("link", { name: "Explore foundations" });
-  const status = page.getByRole("region", { name: "Interactive matter preview" }).getByRole("status");
+  const matter = page.getByRole("region", { name: "Interactive matter preview" });
+  const status = matter.getByRole("status");
+  const neutralRoles = [
+    "--card", "--muted", "--sidebar", "--border", "--input", "--ring",
+    "--success", "--success-surface", "--warning", "--warning-surface",
+    "--destructive", "--destructive-foreground", "--chart-1", "--chart-5",
+  ];
 
   for (const mode of ["light", "dark"] as const) {
     if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
     await expect(root).toHaveCSS("color-scheme", mode);
+    await expect(primary).toHaveCSS("background-color", blue);
 
-    const [background, foreground] = mode === "light"
-      ? [manifest.cream.rgb, manifest.ink.rgb]
-      : [manifest.ink.rgb, manifest.cream.rgb];
-    await expect(page.locator("body")).toHaveCSS("background-color", `rgb(${background.join(", ")})`);
-    await expect(page.locator("body")).toHaveCSS("color", `rgb(${foreground.join(", ")})`);
-    await expect(primary).toHaveCSS("background-color", `rgb(${manifest.yellow.rgb.join(", ")})`);
-    await expect(primary).toHaveCSS("color", `rgb(${manifest.ink.rgb.join(", ")})`);
-    await expect(status).toHaveCSS("color", `rgb(${foreground.join(", ")})`);
+    const action = await readColors(primary, ["color", "background-color"]);
+    expect(contrast(action.color, action["background-color"]), mode).toBeGreaterThanOrEqual(4.5);
+    const roles = await readColors(root, ["--background", "--foreground", ...neutralRoles]);
+    expect(contrast(roles["--foreground"], roles["--background"]), mode).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(roles["--ring"], roles["--background"]), mode).toBeGreaterThanOrEqual(3);
+    expect(contrast(roles["--input"], roles["--background"]), mode).toBeGreaterThanOrEqual(3);
+    for (const role of neutralRoles) {
+      const [r, g, b, alpha] = roles[role];
+      expect(alpha, role).toBe(255);
+      expect(Math.max(r, g, b) - Math.min(r, g, b), role).toBeLessThanOrEqual(3);
+    }
 
-    const palette = await root.evaluate((element, { anchors, neutralRoles }) => {
-      const style = getComputedStyle(element);
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 1;
-      const context = canvas.getContext("2d")!;
-      const colors = Object.fromEntries(Object.keys(anchors).map((token) => [token, style.getPropertyValue(token).trim().toUpperCase()]));
-      // Use the browser to resolve CSS color-mix() into sRGB pixels.
-      const neutrals = neutralRoles.map((token) => {
-        context.clearRect(0, 0, 1, 1);
-        context.fillStyle = "#000000";
-        context.fillStyle = style.getPropertyValue(token);
-        context.fillRect(0, 0, 1, 1);
-        return { token, rgba: [...context.getImageData(0, 0, 1, 1).data] };
+    await expect(status).toHaveText("In review");
+    for (const reviewed of [false, true]) {
+      if (reviewed) await matter.getByRole("button", { name: "Mark reviewed" }).press("Enter");
+      await expect(status).toHaveText(reviewed ? "Reviewed" : "In review");
+      const role = reviewed ? "--success" : "--warning";
+      await expect.poll(() => readColors(status, ["color", "background-color"])).toEqual({
+        color: roles[role],
+        "background-color": roles[`${role}-surface`],
       });
-      return { colors, neutrals };
-    }, { anchors, neutralRoles });
+      const colors = await readColors(status, ["color", "background-color"]);
+      expect(contrast(colors.color, colors["background-color"]), mode).toBeGreaterThanOrEqual(4.5);
+    }
+    await matter.getByRole("button", { name: "Reopen review" }).press("Enter");
+  }
+});
 
-    expect(palette.colors).toEqual(anchors);
-    for (const { token, rgba } of palette.neutrals) {
-      expect(rgba[3], token).toBe(255);
-      // Every channel should give the same ink-to-cream mix, within pixel rounding.
-      const ratios = manifest.ink.rgb.map((ink, index) =>
-        (rgba[index] - ink) / (manifest.cream.rgb[index] - ink),
-      );
-      expect(Math.min(...ratios), token).toBeGreaterThanOrEqual(-0.01);
-      expect(Math.max(...ratios), token).toBeLessThanOrEqual(1.01);
-      expect(Math.max(...ratios) - Math.min(...ratios), token).toBeLessThan(0.01);
+test("compares the three switch tones at the same size with readable thumbs", async ({ page }) => {
+  await page.goto("/components/switch");
+  const comparison = page.getByRole("region", { name: "Switch tones" });
+  const switches = comparison.getByRole("switch");
+  await expect(switches).toHaveCount(3);
+
+  for (const mode of ["light", "dark"] as const) {
+    if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
+    await expect(page.locator("html")).toHaveCSS("color-scheme", mode);
+    const sizes = await switches.evaluateAll((controls) =>
+      controls.map((control) => [control.clientWidth, control.clientHeight]),
+    );
+    expect(sizes).toEqual([sizes[0], sizes[0], sizes[0]]);
+
+    for (const tone of ["blue", "ink", "gold"] as const) {
+      const control = comparison.locator(`[role="switch"][data-tone="${tone}"]`);
+      await expect(control).toBeChecked();
+      if (tone !== "ink") await expect(control).toHaveCSS("background-color", tone === "blue" ? blue : logoGold);
+      const track = await readColors(control, ["background-color"]);
+      const thumb = await readColors(control.locator('[data-slot="switch-thumb"]'), ["background-color"]);
+      expect(contrast(track["background-color"], thumb["background-color"]), `${mode} ${tone}`).toBeGreaterThanOrEqual(3);
     }
   }
+});
+
+test("shows the switch palette and gives the grouped field one visible focus outline", async ({ page }) => {
+  await page.goto("/design/colors");
+  await expect(page.getByRole("switch", { name: "Default blue" })).toHaveCSS("background-color", blue);
+  await expect(page.getByRole("switch", { name: "Opt-in logo gold" })).toHaveCSS("background-color", logoGold);
+
+  await page.goto("/design/focus");
+  const standalone = page.getByRole("textbox", { name: "Matter reference" });
+  const grouped = page.getByRole("textbox", { name: "Find a matter" });
+  const group = page.getByRole("group").filter({ has: grouped });
+  await standalone.press("Tab");
+  await expect(grouped).toBeFocused();
+  await expect(group).toHaveCSS("outline-style", "solid");
+  await expect(grouped).toHaveCSS("outline-style", "none");
 });
 
 test("keeps icon provider imports behind the shared module", async () => {

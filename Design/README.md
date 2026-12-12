@@ -10,7 +10,7 @@ The local affectUI clean controls are a reference for subtle feedback and bounde
 
 ## Default brand rules
 
-- Use the aqd manifest’s yellow `#FEEE00` sparingly for a brand mark or primary action. Derive surfaces, text, borders, focus, and shadows from ink `#1A1600` and cream `#FAFAF7`. [Brand sources](REFERENCES.md)
+- Use `#2563EB` for default primary actions and checked switches. Keep background, borders, focus, and supporting text neutral. Use the original aqd mark as supplied. Ink and logo gold are opt-in switch tones. [Brand sources](REFERENCES.md)
 - Communicate status through a label and glyph. Use neutral treatments for success, warning, destructive, lifecycle, illustrations, and code. Distinguish chart series by labels, markers, and line or fill patterns.
 - Use Phosphor regular for sidebar, toolbar, and inline controls. Use duotone for prominent status or emphasis and regular for dense rows. Import named icons through `@/lib/icons`. [Theming](../docs/theming.md)
 
@@ -31,7 +31,7 @@ The local affectUI clean controls are a reference for subtle feedback and bounde
 | State | Design rule |
 | --- | --- |
 | Rest, hover, press | Make the affordance readable at rest. Use subtle hover emphasis for pointer users and brief press feedback on activation. Keep geometry stable. |
-| Keyboard focus | Keep a visible `focus-visible` indicator on every control, including selected, invalid, and menu items. Check clipping inside scroll areas and sticky headers. |
+| Keyboard focus | Keep a visible `focus-visible` indicator on every control, including selected, invalid, and menu items. Give grouped fields one outside outline and preserve focus on any separate action. Check clipping inside scroll areas and sticky headers. |
 | Selected, checked, mixed, open | Keep persistent state visible and programmatically exposed through the primitive. Use text, a mark, or shape alongside color. |
 | Disabled, read-only | Use disabled for unavailable actions, and explain the prerequisite in nearby text if it matters. Keep read-only text selectable where copying is useful. |
 | Loading, success, error | Preserve the action label and field values. Announce important async changes through a suitable live region. Show field errors beside the field and connect them with `aria-describedby`. |
