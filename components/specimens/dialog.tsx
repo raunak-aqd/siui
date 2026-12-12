@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useRef, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { flushSync } from "react-dom"
 
 import { Button } from "@/components/ui/button"
@@ -41,6 +41,22 @@ export default function DialogSpecimen() {
   const [errors, setErrors] = useState(noErrors)
   const editor = useRef<HTMLFormElement>(null)
   const saved = useRef(false)
+  const summaryRegion = useRef<HTMLDivElement>(null)
+  const summaryText = useRef<HTMLParagraphElement>(null)
+  const [summaryOverflows, setSummaryOverflows] = useState(false)
+
+  useEffect(() => {
+    const region = summaryRegion.current
+    const content = summaryText.current
+    if (!region || !content) return
+
+    const observer = new ResizeObserver(() => {
+      setSummaryOverflows(region.scrollHeight > region.clientHeight)
+    })
+    observer.observe(region)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [])
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
@@ -72,6 +88,7 @@ export default function DialogSpecimen() {
     }
 
     setMatter(draft)
+    if (summaryRegion.current) summaryRegion.current.scrollTop = 0
     saved.current = true
     setOpen(false)
   }
@@ -86,11 +103,37 @@ export default function DialogSpecimen() {
           <h2 id={`${id}-matter`} className="mt-2 wrap-anywhere font-serif text-2xl font-medium tracking-tight">
             <bdi>{matter.name}</bdi>
           </h2>
-          {matter.summary && (
-            <p dir="auto" className="mt-2 max-w-prose wrap-anywhere text-sm leading-relaxed text-muted-foreground">
-              {matter.summary}
-            </p>
-          )}
+          <div className="mt-3 max-w-prose space-y-1.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+              <span id={`${id}-saved-summary`} className="font-medium">Summary</span>
+              <span
+                id={`${id}-summary-scroll`}
+                className={summaryOverflows ? "text-xs text-muted-foreground" : "invisible text-xs"}
+              >
+                Scroll to read more
+              </span>
+            </div>
+            <div className="relative">
+              <div
+                ref={summaryRegion}
+                role="region"
+                aria-labelledby={`${id}-saved-summary`}
+                aria-describedby={summaryOverflows ? `${id}-summary-scroll` : undefined}
+                tabIndex={summaryOverflows ? 0 : undefined}
+                className="h-[6lh] overflow-y-auto overscroll-y-contain rounded-md border bg-muted/30 p-2 text-sm leading-relaxed text-card-foreground"
+              >
+                <p ref={summaryText} dir="auto" className="wrap-anywhere whitespace-pre-wrap">
+                  {matter.summary || "No summary provided."}
+                </p>
+              </div>
+              {feedback && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 hidden rounded-md border border-foreground/50 motion-safe:block motion-safe:animate-out motion-safe:fade-out motion-safe:fill-mode-forwards motion-safe:duration-(--siui-duration-normal) motion-safe:ease-siui"
+                />
+              )}
+            </div>
+          </div>
         </div>
         <div data-slot="matter-actions" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-muted/30 px-5 py-3 sm:px-7">
           <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -155,7 +198,7 @@ export default function DialogSpecimen() {
                   })}
                   <div className="grid gap-2">
                     <Label htmlFor={`${id}-summary`}>Summary</Label>
-                    <Textarea id={`${id}-summary`} name="summary" dir="auto" defaultValue={matter.summary} rows={3} />
+                    <Textarea id={`${id}-summary`} name="summary" dir="auto" defaultValue={matter.summary} rows={3} className="field-sizing-fixed" />
                   </div>
                 </div>
                 <DialogFooter className="m-0 flex-col px-5 py-4 sm:flex-row sm:px-7">
