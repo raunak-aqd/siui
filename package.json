@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.33.2",
   "scripts": {
     "dev": "next dev",
+    "dev:preview": "./scripts/conductor-preview.sh",
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test"

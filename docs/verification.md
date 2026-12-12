@@ -7,10 +7,16 @@ pnpm install
 pnpm test:e2e
 ```
 
-Playwright starts Next.js on `http://127.0.0.1:3197`. Set `PLAYWRIGHT_PORT` to use a different local port or set the base URL to check an already running instance.
+## Conductor preview and test ports
+
+Keep `pnpm install` in the workspace setup. Use `./scripts/conductor-preview.sh` as the local Conductor preview action, or run `pnpm dev:preview` from the workspace terminal. The launcher runs in the foreground at `http://127.0.0.1:$CONDUCTOR_PORT` and exits with an error if the port is unavailable.
+
+With `CONDUCTOR_PORT` set, Playwright starts its own Next.js server on the next assigned port (`CONDUCTOR_PORT + 1`). Outside Conductor, it defaults to `http://127.0.0.1:3197`. Set `PLAYWRIGHT_PORT` to choose a different server port.
+
+Next.js allows one development server per checkout. If the preview is already running in this workspace, point Playwright at it with `PLAYWRIGHT_BASE_URL`. This takes precedence over `PLAYWRIGHT_PORT` and skips Playwright’s server startup.
 
 ```sh
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
+PLAYWRIGHT_BASE_URL="http://127.0.0.1:$CONDUCTOR_PORT" pnpm test:e2e
 ```
 
 ```sh
