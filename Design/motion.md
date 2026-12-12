@@ -1,0 +1,40 @@
+# Motion
+
+Use motion to show what responded, where a surface opened from, and which state persists. Try the [Motion foundation](/design/motion) in the local guide. Its examples use the SIUI Button, Switch, Input, Tabs and portalled overlays.
+
+## State choreography
+
+| Pattern | Normal motion | Reduced motion |
+| --- | --- | --- |
+| Dialog | **180 ms in / 130 ms out.** Fade the scrim and slightly scale the panel as a single event. Reverse toward the resting state on dismissal. | Show or remove the scrim and panel at their final positions. |
+| Dropdown Menu and anchored Select | **150 ms in / 110 ms out.** Fade and translate 5 px along the resolved side. An item-aligned Select fades in place so its selected row stays aligned. | Show or remove the popup in place. Keep alignment, selected mark, and active option. |
+| Tooltip | **120 ms in / 90 ms out.** Fade and translate 5 px along the resolved side. Start the entry duration once the tooltip opens. Hover intent delay belongs to the Tooltip provider. | Show and dismiss in place. Keep the accessible description and the same hover and focus behavior. |
+| Button and Switch | A Button changes fill on press while keeping its label and geometry stable. The Switch thumb travels toward inline end and track color changes with it. | Keep pressed fill, checked state, and the thumb’s final position. |
+| Selection | Update the tab, panel, option, or checked mark in the same interaction. A short color or opacity transition can clarify which item changed. | Apply the same selection and content together, with a visible mark or shape. |
+| Field and feedback | Keep the field perimeter, caret, and focus indicator stable. An optional one-shot focus halo can fade around the visible outline. Show a label and glyph in the reserved feedback area when the result arrives. | Show the same focus, error, success, or pending text immediately. |
+
+Use the shared overlay presets and their easing in the UI wrappers. Entry should settle cleanly and exit should clear quickly. Treat these timings as presentation budgets. Open, close, submit, and selection are driven by the interaction or request result. Rapid toggles and dismissals must settle in the latest requested state.
+
+## Focus and feedback
+
+- On open, let the primitive place focus as soon as the surface is available. A dialog moves focus inside and contains it. A keyboard-opened menu or Select moves focus to the appropriate item. A tooltip leaves focus on the trigger.
+- Let Radix handle presence and focus restoration. Escape dismisses the active layer. Restore focus to the opener on close, or to the next logical control if the opener was removed. Keep decorative exit frames out of the tab sequence and let the primitive complete its exit and cleanup. Avoid timers for focus, submission, and navigation.
+- Show focus immediately at a fixed perimeter. Reserve the same border width in rest, focused, and invalid states. Associate field feedback with the field through `aria-describedby`, expose invalid state with `aria-invalid`, and preserve the entered value. Use a live region for results that need announcing. Use an alert for urgent errors and a polite status for routine updates.
+- Keep the action label and its footprint stable while a request is pending. Reserve room for a pending label or indicator, prevent duplicate submissions, and keep failure and retry feedback near the action. Show a static pending label in reduced motion.
+- Reserve space for the longest expected inline feedback at the supported width. A border color change, icon, or short fade fits inside that space. Avoid shaking fields and animating height, width, padding, or margins around active controls. Keep hit targets, adjacent content, and scroll position steady. Allow longer translated or zoomed text to wrap without clipping.
+
+## Direction and implementation
+
+Use logical insets and spacing, and mirror inline travel. The checked Switch thumb ends on the right in LTR and on the left in RTL. Let the primitive choose overlay placement after collision detection. Set the translation axis and direction from the resolved side so a flipped overlay still moves outward from its anchor on entry. Verify RTL arrow keys, visible focus, and alignment in portalled content. Vertical movement keeps its meaning in either direction.
+
+Use CSS for state-driven feedback on a single control or surface. Style native states and Radix `data-state` and `data-side` attributes. Prefer opacity, color, and brief transforms that leave surrounding layout alone. Use `motion-safe:` (or `@media (prefers-reduced-motion: no-preference)`) to opt into movement. Keep final styles outside the media query so state remains visible with motion reduced. Use the shared overlay presets in `styles/motion.css`. When copying a wrapper, follow the [adoption steps](../docs/adoption.md) to include the stylesheet.
+
+Consider the Motion library only when the interaction needs measured layout continuity between elements, interruptible gesture tracking, or coordinated presence that CSS and the primitive cannot provide. Agree the dependency with the shared owner first. Keep Radix in charge of keyboard behavior and focus. Apply the reduced-motion preference to library-driven movement and verify the immediate final state.
+
+## Local review
+
+1. Start the guide with `pnpm dev` and open `/design/motion`. In Chrome DevTools, run **Show Rendering** from the Command Menu. Set **Emulate CSS media feature prefers-reduced-motion** to `no-preference`, then repeat with `reduce`. The override is local to the inspected tab and covers body-level portals. Select **No emulation** when finished. [Chrome DevTools rendering reference](https://developer.chrome.com/docs/devtools/rendering/emulate-css#emulate-css-media-feature-prefers-reduced-motion)
+2. Keyboard-open the dialog, press Tab and Shift+Tab inside, then dismiss with Escape. Reopen and use Done. Focus should return to Review details each time. Open the sort menu and jurisdiction Select, select by arrow keys and Enter, and check focus and the new value. Focus and hover the tooltip, then dismiss it without moving focus.
+3. Hold and release Pin matter. Check that the fill responds while the label and geometry stay steady. Toggle Matter updates quickly, then change tabs by arrow key. Verify the current state remains clear after rapid reversals. Toggle **Right-to-left layout** and check switch travel, tab arrows, and popup alignment.
+4. Submit the empty matter reference, correct it, and resubmit. Check that the input retains focus when submitting from the field, the feedback is announced, and the action stays in place. Repeat at a narrow width and in dark mode. For the full validation flow, use the [Input specimen](/components/input) to check empty and malformed values, error focus, success, reset, and announcements.
+5. Run the focused browser checks with `pnpm test:e2e tests/guide.spec.ts -g "motion foundation"`. Use the DevTools Animations panel or computed styles to review the timing budgets on the integrated primitives. [Verification](../docs/verification.md)

@@ -5,7 +5,7 @@ export const foundations = [
   { slug: "radius", title: "Radius", description: "Corner treatments that distinguish controls, panels, and badges." },
   { slug: "shadows", title: "Shadows", description: "Elevation for the work surface, menus, and modal dialogs." },
   { slug: "spacing", title: "Spacing", description: "A common rhythm for dense records and generous reading layouts." },
-  { slug: "motion", title: "Motion", description: "Control feedback, switch travel, and reduced-motion alternatives." },
+  { slug: "motion", title: "Motion", description: "How overlays, feedback, and selection respond in normal and reduced motion." },
   { slug: "iconography", title: "Iconography", description: "A consistent vocabulary for actions and document states." },
   { slug: "focus", title: "Focus", description: "Visible keyboard focus for standalone controls and grouped fields." },
   { slug: "layers", title: "Layers", description: "Stacking order for work surfaces, navigation, and portalled UI." },

@@ -1,34 +1,216 @@
 "use client"
 
-import { ArrowRight } from "@/lib/icons"
-import { useState } from "react"
+import Link from "next/link"
+import { useId, useState, type FormEvent, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup,
+  DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { CircleAlert, CircleCheck, Ellipsis, InfoIcon, Pin } from "@/lib/icons"
 
-const timings = [
-  { name: "Fast", value: 120, token: "--siui-duration-fast", purpose: "Control feedback" },
-  { name: "Normal", value: 200, token: "--siui-duration-normal", purpose: "Menus and panels" },
-  { name: "Slow", value: 280, token: "--siui-duration-slow", purpose: "Larger surface changes" },
-]
+function SpecimenLink({ slug, children }: { slug: string; children: ReactNode }) {
+  return (
+    <Link className="rounded-sm underline underline-offset-4" href={`/components/${slug}`}>
+      {children}
+    </Link>
+  )
+}
 
-export function MotionExample() {
-  const [playing, setPlaying] = useState(false)
+function Pattern({
+  title, instructions, links, children,
+}: { title: string; instructions: string; links: ReactNode; children: ReactNode }) {
+  const headingId = useId()
 
   return (
-    <>
-      <div className="siui-motion-list" data-playing={playing}>
-        {timings.map(({ name, value, token, purpose }) => (
-          <div key={token}>
-            <div><h3>{name}</h3><p>{purpose}</p></div>
-            <div className="siui-motion-track" aria-hidden="true"><span style={{ transitionDuration: `var(${token})` }} /></div>
-            <code>{value} ms</code>
-          </div>
-        ))}
+    <section className="siui-doc-panel flex min-w-0 flex-col gap-4" aria-labelledby={headingId}>
+      <header>
+        <h2 id={headingId} className="mb-0! text-sm!">{title}</h2>
+        <p className="mt-1">{instructions}</p>
+      </header>
+      <div className="flex flex-1 flex-col justify-center gap-4 rounded-lg border border-border bg-muted/40 p-3 sm:p-4">
+        {children}
       </div>
-      <Button className="siui-motion-button" variant="outline" onClick={() => setPlaying(!playing)}>
-        {playing ? "Reset transitions" : "Play transitions"} <ArrowRight className="siui-forward" aria-hidden="true" />
-      </Button>
-      <p className="siui-panel-note">With reduced motion enabled, the controls move immediately to their final states.</p>
-    </>
+      <footer className="flex flex-wrap gap-x-3 gap-y-1 text-xs">{links}</footer>
+    </section>
+  )
+}
+
+function OverlayPattern() {
+  const [sort, setSort] = useState("Newest first")
+
+  return (
+    <Pattern
+      title="Overlays"
+      instructions="Open each layer, then press Escape. The dialog contains focus. The menu opens from its trigger."
+      links={
+        <>
+          <SpecimenLink slug="dialog">Dialog</SpecimenLink>
+          <SpecimenLink slug="dropdown-menu">Dropdown Menu</SpecimenLink>
+          <SpecimenLink slug="tooltip">Tooltip</SpecimenLink>
+        </>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Dialog>
+          <DialogTrigger asChild><Button variant="outline">Review details</Button></DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <DialogHeader>
+              <DialogTitle>Review details</DialogTitle>
+              <DialogDescription>Focus enters the dialog on open and returns to Review details on close.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild><Button>Done</Button></DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline"><Ellipsis aria-hidden="true" /> Sort matters</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="min-w-36">
+            <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+              <DropdownMenuRadioItem value="Newest first">Newest first</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="Oldest first">Oldest first</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="outline" size="icon" aria-label="About review dates"><InfoIcon aria-hidden="true" /></Button>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>Dates use the workspace time zone.</TooltipContent>
+        </Tooltip>
+      </div>
+      <p role="status">Sort order: {sort}</p>
+    </Pattern>
+  )
+}
+
+function FeedbackPattern() {
+  const [result, setResult] = useState<"idle" | "invalid" | "valid">("idle")
+  const invalid = result === "invalid"
+
+  function validate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const reference = new FormData(event.currentTarget).get("reference")
+    setResult(typeof reference === "string" && reference.trim() ? "valid" : "invalid")
+  }
+
+  return (
+    <Pattern
+      title="Validation feedback"
+      instructions="Check the empty field, then enter a reference and check again. The feedback stays in the same space."
+      links={<SpecimenLink slug="input">Full validation in Input</SpecimenLink>}
+    >
+      <form className="grid max-w-xs gap-2" onSubmit={validate} noValidate>
+        <Label htmlFor="motion-reference">Matter reference</Label>
+        <Input
+          id="motion-reference"
+          name="reference"
+          required
+          aria-invalid={invalid}
+          aria-describedby="motion-reference-feedback"
+          onChange={() => setResult("idle")}
+        />
+        <p id="motion-reference-feedback" role="status" className="flex min-h-9 items-start gap-1.5">
+          {invalid && <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />}
+          {result === "valid" && <CircleCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />}
+          {invalid ? "Enter a matter reference." : result === "valid" ? "Reference is ready." : "For example, MAT-042."}
+        </p>
+        <Button type="submit" className="justify-self-start">Check reference</Button>
+      </form>
+    </Pattern>
+  )
+}
+
+function SelectionPattern() {
+  return (
+    <Pattern
+      title="Selection"
+      instructions="Choose a jurisdiction, then use the arrow keys on the tabs. The active tab and its panel change together."
+      links={<><SpecimenLink slug="select">Select</SpecimenLink><SpecimenLink slug="tabs">Tabs</SpecimenLink></>}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Label htmlFor="motion-jurisdiction">Jurisdiction</Label>
+        <Select defaultValue="difc">
+          <SelectTrigger id="motion-jurisdiction" className="w-32"><SelectValue /></SelectTrigger>
+          <SelectContent position="popper" align="start">
+            <SelectItem value="difc">DIFC</SelectItem>
+            <SelectItem value="adgm">ADGM</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <Tabs defaultValue="summary">
+        <TabsList aria-label="Matter view">
+          <TabsTrigger value="summary">Summary</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
+        </TabsList>
+        <TabsContent value="summary" className="min-h-9"><p>Ready for legal review.</p></TabsContent>
+        <TabsContent value="activity" className="min-h-9"><p>Review requested today.</p></TabsContent>
+      </Tabs>
+    </Pattern>
+  )
+}
+
+export function MotionExample() {
+  const [pinned, setPinned] = useState(false)
+
+  return (
+    <div className="grid gap-4">
+      <section className="siui-doc-panel" aria-labelledby="motion-review">
+        <h2 id="motion-review">Compare motion modes</h2>
+        <p>
+          <strong className="font-semibold text-foreground motion-reduce:hidden">Normal motion is active. </strong>
+          <strong className="hidden font-semibold text-foreground motion-reduce:inline">Reduced motion is active. </strong>
+          In Chrome DevTools, open <strong>Rendering</strong> and set <strong>Emulate CSS media feature prefers-reduced-motion</strong>.
+          Repeat the same actions with <code>no-preference</code> and <code>reduce</code>. Select No emulation to restore this tab’s default.
+        </p>
+      </section>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <OverlayPattern />
+        <SelectionPattern />
+        <FeedbackPattern />
+        <Pattern
+          title="Press and switch"
+          instructions="Hold Pin matter to see its pressed fill. Its label stays steady. Toggle updates and watch the thumb travel toward inline end when checked."
+          links={<><SpecimenLink slug="button">Button</SpecimenLink><SpecimenLink slug="switch">Switch</SpecimenLink></>}
+        >
+          <Button
+            className="self-start"
+            aria-pressed={pinned}
+            onClick={() => setPinned((previous) => !previous)}
+          >
+            <Pin weight={pinned ? "fill" : "regular"} aria-hidden="true" /> Pin matter
+          </Button>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="motion-updates">Matter updates</Label>
+            <Switch id="motion-updates" />
+          </div>
+        </Pattern>
+      </div>
+
+      <section className="siui-doc-panel" aria-labelledby="motion-timing">
+        <h2 id="motion-timing">Overlay timing targets</h2>
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div><dt className="text-sm font-medium">Dialog</dt><dd><code>180 ms in / 130 ms out</code></dd></div>
+          <div><dt className="text-sm font-medium">Menu and anchored Select</dt><dd><code>150 ms in / 110 ms out</code></dd></div>
+          <div><dt className="text-sm font-medium">Tooltip</dt><dd><code>120 ms in / 90 ms out</code></dd></div>
+        </dl>
+        <p className="siui-panel-note">Focus and state respond to the interaction. Reduced motion keeps the same destination and skips decorative travel.</p>
+      </section>
+    </div>
   )
 }
