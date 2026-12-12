@@ -253,7 +253,7 @@ for (const viewport of [
     await expect(workspace.getByRole("tabpanel")).toHaveCount(1)
     const skeleton = panel.locator('[data-slot="skeleton"]')
     await expect(skeleton.first()).toBeVisible()
-    await expect(skeleton.first()).toHaveCSS("animation-name", "none")
+    await expect(skeleton.first()).toHaveCSS("animation-name", viewport.rtl ? "none" : /sweep/)
     await expect(panel.getByRole("button")).toHaveCount(0)
     expect(await panel.boundingBox()).toEqual(panelBox)
     expect(await workspace.boundingBox()).toEqual(footprint)
