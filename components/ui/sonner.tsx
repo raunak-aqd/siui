@@ -2,7 +2,9 @@
 
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon, XIcon } from "@/lib/icons"
+import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, XIcon } from "@/lib/icons"
+
+import { Spinner } from "@/components/ui/spinner"
 
 import "./sonner.css"
 
@@ -27,9 +29,7 @@ const Toaster = ({ style, ...props }: ToasterProps) => {
         error: (
           <OctagonXIcon className="size-4" />
         ),
-        loading: (
-          <Loader2Icon className="size-4 motion-safe:animate-spin" />
-        ),
+        loading: <Spinner aria-hidden="true" />,
       }}
       style={
         {

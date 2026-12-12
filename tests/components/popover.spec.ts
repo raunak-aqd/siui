@@ -7,8 +7,7 @@ async function clickAndSample(page: Page, target: Locator) {
 
   const capture = await page.evaluateHandle(() => {
     function readFrame() {
-      const state = (selector: string) => {
-        const node = document.querySelector(selector)
+      const state = (node: Element | null) => {
         if (!node) return null
         const style = getComputedStyle(node)
         return {
@@ -16,6 +15,7 @@ async function clickAndSample(page: Page, target: Locator) {
           translateY: Number.parseFloat(style.translate.split(" ")[1]) || 0,
           rotate: Number.parseFloat(style.rotate) || 0,
           background: style.backgroundColor,
+          delay: style.transitionDelay,
           duration: style.transitionDuration,
           easing: style.transitionTimingFunction,
         }
@@ -34,11 +34,14 @@ async function clickAndSample(page: Page, target: Locator) {
         checked: document.querySelector('[role="checkbox"]')?.getAttribute("aria-checked"),
         status: document.querySelector('[role="status"]')?.textContent,
         rows: Array.from(list?.children ?? [], (row) => row.firstElementChild?.textContent),
-        count: state('[data-current="true"]'),
-        result: state('ul[aria-label="Matters"]:not([aria-hidden]) li > span'),
-        caret: state('[data-slot="popover-trigger"] svg'),
-        check: state('[data-slot="checkbox-check-icon"]'),
-        checkbox: state('[data-slot="checkbox"]'),
+        count: state(document.querySelector('[data-current="true"]')),
+        results: Array.from(list?.children ?? [], (row) => ({
+          text: state(row.firstElementChild)!,
+          background: getComputedStyle(row).backgroundColor,
+        })),
+        caret: state(document.querySelector('[data-slot="popover-trigger"] svg')),
+        check: state(document.querySelector('[data-slot="checkbox-check-icon"]')),
+        checkbox: state(document.querySelector('[data-slot="checkbox"]')),
         bounds: anchors.map((node) => {
           const box = node?.getBoundingClientRect()
           return box && { x: box.x, y: box.y, width: box.width, height: box.height }
@@ -56,7 +59,7 @@ async function clickAndSample(page: Page, target: Locator) {
         const start = performance.now()
         function sample(now: number) {
           frames.push(readFrame())
-          if (now - start < 300) requestAnimationFrame(sample)
+          if (now - start < 320) requestAnimationFrame(sample)
           else resolve(frames)
         }
         requestAnimationFrame(sample)
@@ -69,6 +72,27 @@ async function clickAndSample(page: Page, target: Locator) {
   await capture.dispose()
   expect(frames.length).toBeGreaterThan(1)
   return frames
+}
+
+function expectResultStagger(frames: Awaited<ReturnType<typeof clickAndSample>>, delays: string[]) {
+  for (const { count, results } of frames) {
+    expect(count?.background).toBe("rgba(0, 0, 0, 0)")
+    expect(results.map(({ text }) => text.delay)).toEqual(delays)
+    for (const { text, background } of results) {
+      expect(text.opacity).toBe(1)
+      expect(background).toBe("rgba(0, 0, 0, 0)")
+    }
+  }
+  for (const [index, { text }] of frames.at(-1)!.results.entries()) {
+    expect(text).toMatchObject({ translateY: 0, duration: "0.22s" })
+    expect(frames.some(({ results }) => {
+      const position = results[index].text.translateY
+      return position > 0 && position < 4
+    })).toBe(true)
+    if (index > 0) {
+      expect(frames.some(({ results }) => results[index - 1].text.translateY < results[index].text.translateY)).toBe(true)
+    }
+  }
 }
 
 test("matter filters expose state and keep keyboard focus predictable", async ({ page }) => {
@@ -141,31 +165,28 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   const label = panel.getByText("Open matters only", { exact: true })
   const matters = preview.getByRole("list", { name: "Matters" })
   const ease = "cubic-bezier(0.2, 0.7, 0.3, 1)"
+  const caretEase = "cubic-bezier(0.4, 0, 0.2, 1)"
 
   await trigger.scrollIntoViewIfNeeded()
   const triggerBox = await trigger.boundingBox()
   const opening = await clickAndSample(page, trigger)
   expect(opening.some(({ caret }) => caret && caret.rotate > 0 && caret.rotate < 180)).toBe(true)
-  expect(opening.at(-1)?.caret).toMatchObject({ rotate: 180, duration: "0.22s", easing: ease })
+  expect(opening.at(-1)?.caret).toMatchObject({ rotate: 180, duration: "0.22s", easing: caretEase })
   expect(await trigger.boundingBox()).toEqual(triggerBox)
+  expect(opening.every(({ results }) => results.length === 3 && results.every(({ text }) => text.translateY === 0))).toBe(true)
 
   const frames = await clickAndSample(page, label)
   const names = ["Alder House lease", "Northline acquisition"]
   for (const frame of frames) {
     expect(frame).toMatchObject({ checked: "true", status: "2 matters · Open only", rows: names })
     expect(frame.count?.opacity).toBe(1)
-    expect(frame.result?.opacity).toBe(1)
   }
+  expectResultStagger(frames, ["0s", "0.02s"])
   const final = frames.at(-1)!
-  for (const part of ["count", "result"] as const) {
-    expect(frames.some((frame) => {
-      const position = frame[part]?.translateY ?? 0
-      return position > 0 && position < 4
-    })).toBe(true)
-    expect(final[part]?.translateY).toBe(0)
-    expect(final[part]?.duration).toContain("0.22s")
-    expect(final[part]?.easing).toContain(ease)
-  }
+  expect(frames.some(({ count }) => count && count.translateY > 0 && count.translateY < 4)).toBe(true)
+  expect(final.count?.translateY).toBe(0)
+  expect(final.count?.duration).toContain("0.22s")
+  expect(final.count?.easing).toContain(ease)
   expect(frames.some(({ check }) => check && check.opacity > 0 && check.opacity < 1)).toBe(true)
   expect(new Set(frames.map(({ checkbox }) => checkbox?.background)).size).toBeGreaterThan(1)
   expect(final.check?.opacity).toBe(1)
@@ -178,16 +199,29 @@ test("quick clicks animate the caret, checkbox, count, and current results", asy
   expect(await preview.ariaSnapshot()).not.toContain("Harbour renewal")
 
   const box = (await checkbox.boundingBox())!
-  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2, { delay: 50 })
   await expect(checkbox).toBeChecked()
   await expect(checkbox).toBeFocused()
   await expect(matters.getByRole("listitem")).toHaveCount(2)
   await expect(preview.getByRole("status")).toHaveText("2 matters · Open only")
   await expect(checkbox.locator('[data-slot="checkbox-check-icon"]')).toHaveCSS("opacity", "1")
+  for (const name of names) {
+    await expect(matters.getByText(name)).toHaveCSS("translate", "none")
+  }
+
+  const cleared = await clickAndSample(page, panel.getByRole("button", { name: "Clear filters" }))
+  for (const frame of cleared) {
+    expect(frame).toMatchObject({
+      checked: "false",
+      status: "3 matters · All statuses",
+      rows: ["Alder House lease", "Harbour renewal", "Northline acquisition"],
+    })
+  }
+  expectResultStagger(cleared, ["0s", "0.02s", "0.04s"])
 
   const closing = await clickAndSample(page, trigger)
   expect(closing.some(({ caret }) => caret && caret.rotate > 0 && caret.rotate < 180)).toBe(true)
-  expect(closing.at(-1)?.caret?.rotate).toBe(0)
+  expect(closing.at(-1)?.caret).toMatchObject({ rotate: 0, duration: "0.22s", easing: caretEase })
   await expect(trigger).toBeFocused()
 })
 
@@ -226,7 +260,7 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
   const before = await geometry()
   const filtered = await clickAndSample(page, label)
   expect(filtered.some(({ count }) => count && count.translateY > 0 && count.translateY < 4)).toBe(true)
-  expect(filtered.some(({ result }) => result && result.translateY > 0 && result.translateY < 4)).toBe(true)
+  expectResultStagger(filtered, ["0s", "0.02s"])
   expect(filtered.every((frame) => JSON.stringify(frame.bounds) === JSON.stringify(before))).toBe(true)
   expect(await geometry()).toEqual(before)
   expect(await wraps(count)).toBe(true)
@@ -240,10 +274,14 @@ test("wrapped RTL filter feedback holds geometry and reduced motion settles on t
     status: "3 matters · All statuses",
     rows: ["Alder House lease", "Harbour renewal", "Northline acquisition"],
     count: { opacity: 1, translateY: 0 },
-    result: { opacity: 1, translateY: 0 },
     check: { opacity: 0 },
   })
-  for (const part of [cleared[0].count, cleared[0].result, cleared[0].check]) {
+  for (const { text, background } of cleared[0].results) {
+    expect(text).toMatchObject({ opacity: 1, translateY: 0, delay: "0s" })
+    expect(background).toBe("rgba(0, 0, 0, 0)")
+    expect(Number.parseFloat(text.duration)).toBeLessThan(0.001)
+  }
+  for (const part of [cleared[0].count, cleared[0].check]) {
     expect(Number.parseFloat(part!.duration)).toBeLessThan(0.001)
   }
   expect(await geometry()).toEqual(before)

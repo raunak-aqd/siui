@@ -37,7 +37,7 @@
   .layer,
   .rotation {
     transition-duration: var(--siui-duration-normal, 220ms);
-    transition-timing-function: var(--siui-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+    transition-timing-function: var(--siui-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
   }
 
   .layer {

@@ -44,7 +44,7 @@ export default function PopoverSpecimen() {
           <PopoverTrigger asChild>
             <Button variant="outline" className="h-auto min-h-8 max-w-full py-1 whitespace-normal data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&[data-state=open]>svg]:rotate-180">
               Matter filters
-              <CaretDown aria-hidden="true" className="transition-[rotate] duration-(--siui-duration-normal) ease-siui motion-reduce:transition-none" />
+              <CaretDown aria-hidden="true" className="transition-[rotate] duration-(--siui-duration-normal) ease-siui-in-out motion-reduce:transition-none" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
