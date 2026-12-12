@@ -32,10 +32,9 @@ for (const rtl of [false, true]) {
       await expect(committee).toBeDisabled();
       await expect(committee).not.toBeChecked();
 
-      // Enter the group's single tab stop from outside the group.
-      for (let i = 0; i < 40 && !(await owner.evaluate(el => el === document.activeElement)); i++) {
-        await page.keyboard.press("Tab");
-      }
+      // Start at the page's back link so sidebar entries cannot affect tab traversal.
+      await page.getByRole("link", { name: "All components", exact: true }).focus();
+      await page.keyboard.press("Tab");
       await expect(owner).toBeFocused();
       await expect(owner).toHaveCSS("outline-style", "solid");
       const forward = rtl ? "ArrowLeft" : "ArrowRight";
@@ -67,7 +66,7 @@ for (const rtl of [false, true]) {
       await page.keyboard.up("ArrowDown");
 
       await page.keyboard.press("Tab");
-      await expect(owner).not.toBeFocused();
+      await expect(group.getByRole("radio").and(page.locator(":focus"))).toHaveCount(0);
       await page.keyboard.press("Shift+Tab");
       await expect(owner).toBeFocused();
       // Give an unchecked item focus to exercise Space independently of arrow selection.
