@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const halo = / 0px 0px 8px 1px$/;
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/components/input");
 });
@@ -11,6 +13,9 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   const feedback = specimen.getByRole("status");
   const group = specimen.locator('[data-slot="input-group"]');
   const errorIcon = group.locator('[data-slot="field-error-icon"]');
+
+  await expect(group).toHaveCSS("transition-property", "box-shadow");
+  await expect(group).toHaveCSS("box-shadow", "none");
 
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(number).toHaveJSProperty("required", true);
@@ -30,8 +35,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(group).toHaveCSS("outline-style", "solid");
   await expect(group).toHaveCSS("outline-width", "2px");
   await expect(group).toHaveCSS("outline-offset", "-1px");
-  await expect(group).toHaveCSS("animation-name", "siui-gold-field-halo");
-  await expect(group).toHaveCSS("box-shadow", "none");
+  await expect(group).toHaveCSS("box-shadow", halo);
   await expect(number).toHaveCSS("border-top-width", "0px");
   await expect(number).toHaveCSS("outline-style", "none");
   await expect(number).toHaveCSS("box-shadow", "none");
@@ -63,6 +67,11 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(feedback).toBeEmpty();
   await number.press("Enter");
   await expect(feedback).toHaveText("Matter number format is valid.");
+  await page.keyboard.press("Tab");
+  await expect(check).toBeFocused();
+  await expect(group).toHaveCSS("outline-style", "none");
+  await expect(group).toHaveCSS("transition-duration", "0.22s");
+  await expect(group).toHaveCSS("box-shadow", "none");
 });
 
 test("keeps the assigned number focusable and skips the disabled field", async ({ page }) => {
@@ -93,27 +102,27 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await expect(specimen.getByRole("button", { name: "Reset" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(assigned).toBeFocused();
-  await expect(assigned).toHaveCSS("animation-name", "siui-gold-field-halo");
-  await assigned.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)).then(() => undefined));
+  await expect(assigned).toHaveCSS("transition-property", "box-shadow");
+  await expect(assigned).toHaveCSS("transition-duration", "0.22s");
   await expect(assigned).toHaveCSS("outline-width", "2px");
   await expect(assigned).toHaveCSS("outline-offset", "-1px");
   await expect(assigned).toHaveCSS("outline-style", "solid");
   await expect(assigned).toHaveCSS("outline-color", expectedFocusColor);
   await expect(assigned).toHaveCSS("border-top-color", expectedFocusColor);
-  await expect(assigned).toHaveCSS("box-shadow", "none");
+  await expect(assigned).toHaveCSS("box-shadow", halo);
   await expect(assigned).toHaveCSS("border-top-left-radius", "6px");
   await page.keyboard.type("9");
   await expect(assigned).toHaveValue("2026-0042");
   await page.keyboard.press("Tab");
   await expect(notes).toBeFocused();
-  await expect(notes).toHaveCSS("animation-name", "siui-gold-field-halo");
-  await notes.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)).then(() => undefined));
+  await expect(assigned).toHaveCSS("box-shadow", "none");
+  await expect(notes).toHaveCSS("transition-duration", "0.22s");
   await expect(notes).toHaveCSS("outline-width", "2px");
   await expect(notes).toHaveCSS("outline-offset", "-1px");
   await expect(notes).toHaveCSS("outline-style", "solid");
   await expect(notes).toHaveCSS("outline-color", expectedFocusColor);
   await expect(notes).toHaveCSS("border-top-color", expectedFocusColor);
-  await expect(notes).toHaveCSS("box-shadow", "none");
+  await expect(notes).toHaveCSS("box-shadow", halo);
   await expect(pending).toHaveCSS("outline-style", "none");
   await notes.pressSequentially("Confirm filing date");
   await expect(notes).toHaveValue("Confirm filing date");
@@ -175,10 +184,12 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await number.fill("invalid");
     await number.press("Enter");
     await expect(number).toBeFocused();
-    await expect(group).toHaveCSS("animation-name", mode === "reduce" ? "none" : "siui-gold-field-halo");
+    await expect(group).toHaveCSS("box-shadow", halo);
+    await expect(group).toHaveCSS("transition-property", mode === "reduce" ? "none" : "box-shadow");
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "translate");
     if (mode === "no-preference") {
-      await expect(group).toHaveCSS("animation-duration", "0.22s");
+      await expect(group).toHaveCSS("transition-duration", "0.22s");
+      await expect(group).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
       await expect(invalid).toHaveCSS("transition-duration", "0.22s");
       await expect(invalid).toHaveCSS("transition-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)");
     }
@@ -268,7 +279,7 @@ test("keeps one system focus perimeter and a distinct invalid boundary in forced
   await expect(number).toBeFocused();
   await expect(group).toHaveCSS("outline-width", "2px");
   await expect(group).toHaveCSS("outline-style", "solid");
-  await expect(group).toHaveCSS("animation-name", "none");
+  await expect(group).toHaveCSS("box-shadow", "none");
   await expect(number).toHaveCSS("outline-style", "none");
   await number.press("Tab");
   await expect(group).toHaveCSS("outline-style", "none");

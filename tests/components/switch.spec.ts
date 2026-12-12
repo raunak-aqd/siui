@@ -193,7 +193,7 @@ test("keeps the explicit tone samples comparable and their thumbs legible in bot
     }
 
     const trackColors = new Set<string>();
-    for (const [name, tone] of [["Blue", "blue"], ["Ink", "ink"], ["aqd gold", "gold"]]) {
+    for (const [name, tone] of [["Blue", "blue"], ["Ink", "ink"]]) {
       const control = samples.getByRole("switch", { name, exact: true });
       await expect(control).toBeChecked();
       await expect(control).toHaveAttribute("data-tone", tone);
@@ -222,16 +222,12 @@ test("keeps the explicit tone samples comparable and their thumbs legible in bot
       });
 
       trackColors.add(colors.track);
-      if (tone === "gold") {
-        expect(colors.thumbLuminance).toBeLessThan(0.1);
-      } else {
-        expect(colors.thumbLuminance).toBe(1);
-      }
+      expect(colors.thumbLuminance).toBe(1);
       const lighter = Math.max(colors.trackLuminance, colors.thumbLuminance);
       const darker = Math.min(colors.trackLuminance, colors.thumbLuminance);
       expect((lighter + 0.05) / (darker + 0.05)).toBeGreaterThanOrEqual(3);
     }
-    expect(trackColors.size).toBe(3);
+    expect(trackColors.size).toBe(2);
   }
 });
 

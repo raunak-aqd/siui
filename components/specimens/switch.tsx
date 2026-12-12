@@ -55,7 +55,6 @@ export default function SwitchSpecimen() {
           { tone: "default", label: "Default" },
           { tone: "blue", label: "Blue" },
           { tone: "ink", label: "Ink" },
-          { tone: "gold", label: "aqd gold" },
         ] as const).map(({ tone, label }) => (
           <div key={tone} className="flex min-h-11 items-center gap-3">
             <Switch id={`${toneId}-${tone}`} tone={tone} defaultChecked />
