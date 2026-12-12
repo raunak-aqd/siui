@@ -24,12 +24,20 @@ test("shows the shortcut on keyboard focus and dismisses it with Escape", async 
   await expect(bookmark).toBeFocused()
 
   const feedback = page.getByRole("article", { name: "Field notes" }).getByRole("status")
+  const icon = bookmark.locator('[data-slot="icon-transition"]')
+  await expect(icon).toHaveAttribute("aria-hidden", "true")
+  const frame = await icon.boundingBox()
+  expect(frame).toMatchObject({ width: 16, height: 16 })
   await page.keyboard.press("Shift+b")
   await expect(bookmark).toHaveAttribute("aria-pressed", "true")
   await expect(feedback).toHaveText("Bookmark saved")
+  await expect(icon.locator(":scope > span").last()).toHaveAttribute("data-visible", "true")
+  expect(await icon.boundingBox()).toEqual(frame)
   await page.keyboard.press("Enter")
   await expect(bookmark).toHaveAttribute("aria-pressed", "false")
   await expect(feedback).toHaveText("No bookmark saved")
+  await expect(icon.locator(":scope > span").first()).toHaveAttribute("data-visible", "true")
+  await expect(bookmark).toBeFocused()
 })
 
 test("keeps the pointer hint open on hover and supports pointer activation", async ({ page }) => {
