@@ -1,0 +1,20 @@
+/* The hidden text reserves its wrapped height. Leave a gap between each 1.25rem line. */
+.textLines {
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 0.3125rem,
+    black 0.3125rem 0.9375rem,
+    transparent 0.9375rem 1.25rem
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
