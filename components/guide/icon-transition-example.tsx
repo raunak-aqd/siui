@@ -25,7 +25,7 @@ export function IconTransitionExample() {
         </Button>
       </div>
       <div className="space-y-2 rounded-lg border p-3">
-        <h3>Caret morph</h3>
+        <h3>Caret rotation</h3>
         <Button
           type="button"
           variant="outline"

@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 import { Bookmark } from "@/lib/icons"
 
+import { IconTransition } from "@/components/motion/icon-transition"
 import { Button } from "@/components/ui/button"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import {
@@ -37,7 +38,7 @@ export default function TooltipSpecimen() {
               type="button"
               variant="outline"
               size="icon"
-              className="size-11 text-foreground aria-pressed:border-input aria-pressed:bg-muted"
+              className="size-11 text-foreground [--siui-icon-transition-size:16px] aria-pressed:border-input aria-pressed:bg-muted"
               aria-label="Bookmark field notes"
               aria-pressed={bookmarked}
               aria-keyshortcuts="Shift+B"
@@ -57,11 +58,10 @@ export default function TooltipSpecimen() {
                 }
               }}
             >
-              <Bookmark
-                aria-hidden="true"
-                size={18}
-                weight={bookmarked ? "duotone" : "regular"}
-                className="size-[18px]"
+              <IconTransition
+                active={bookmarked}
+                inactiveIcon={<Bookmark weight="regular" focusable="false" />}
+                activeIcon={<Bookmark weight="fill" focusable="false" />}
               />
             </Button>
           </TooltipTrigger>
