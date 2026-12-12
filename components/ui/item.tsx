@@ -5,6 +5,7 @@ import { Slot } from "radix-ui"
 
 import { Separator } from "@/components/ui/separator"
 
+// Adapted from shadcn Radix Nova Item to keep long record titles readable.
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -112,7 +113,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        "flex min-w-0 flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
         className
       )}
       {...props}
@@ -125,7 +126,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "flex w-fit max-w-full items-center gap-2 text-sm leading-snug font-medium wrap-anywhere underline-offset-4",
         className
       )}
       {...props}
