@@ -7,6 +7,9 @@ import { modeCookie } from "../components/guide/navigation";
 const blue = "rgb(37, 99, 235)";
 const ink = "rgb(23, 23, 23)";
 const logoGold = "rgb(252, 210, 24)";
+const lightFocus = [253, 226, 107, 255];
+const higherContrastFocus = [163, 137, 24, 255];
+const darkFocus = [252, 210, 24, 255];
 // SHA-256 of aqd-monorepo/app/public/aqd-circle.png.
 const aqdCircleHash = "77d17351c4fb6a13ecb0cefa05be26a04c83d1571b1a1bd9c9db80c618b0e5d9";
 
@@ -123,12 +126,13 @@ test("keeps the shared gold accent readable and status colors neutral in both mo
     await expect(root).toHaveCSS("color-scheme", mode);
     const roles = await readColors(root, [
       "--primary", "--primary-foreground", "--background", "--foreground",
-      "--accent", "--accent-foreground", "--ring", "--siui-field-focus", "--siui-focus-halo",
+      "--accent", "--accent-foreground", "--ring", "--sidebar-ring", "--siui-field-focus", "--siui-focus-halo",
       ...neutralRoles,
     ]);
     expect(roles["--primary"], mode).toEqual([23, 23, 23, 255]);
     expect(roles["--primary-foreground"], mode).toEqual([252, 210, 24, 255]);
-    expect(roles["--ring"], mode).toEqual(mode === "light" ? roles["--primary"] : roles["--primary-foreground"]);
+    expect(roles["--ring"], mode).toEqual(mode === "light" ? lightFocus : darkFocus);
+    expect(roles["--sidebar-ring"], mode).toEqual(roles["--ring"]);
     expect(roles["--siui-field-focus"], mode).toEqual(roles["--ring"]);
     const [haloRed, haloGreen, haloBlue, haloAlpha] = roles["--siui-focus-halo"];
     expect(haloRed).toBeGreaterThan(haloGreen);
@@ -140,7 +144,6 @@ test("keeps the shared gold accent readable and status colors neutral in both mo
     expect(contrast(roles["--accent"], roles["--accent-foreground"]), mode).toBeGreaterThanOrEqual(4.5);
     expect(roles["--accent"], mode).not.toEqual(roles["--primary-foreground"]);
     for (const surface of ["--background", "--card", "--popover", "--accent"]) {
-      expect(contrast(roles["--ring"], roles[surface]), `${mode} focus on ${surface}`).toBeGreaterThanOrEqual(3);
       expect(contrast(roles["--input"], roles[surface]), `${mode} border on ${surface}`).toBeGreaterThanOrEqual(3);
     }
     for (const role of neutralRoles) {
@@ -195,7 +198,7 @@ test("compares the switch tones at the same size with readable thumbs", async ({
   }
 });
 
-test("shows the switch palette and gives the grouped field one visible focus outline", async ({ page }) => {
+test("shows the switch palette", async ({ page }) => {
   await page.goto("/design/colors");
   const defaultSwitch = page.getByRole("switch", { name: "Default", exact: true });
   await expect(defaultSwitch).toHaveCSS("background-color", "rgb(23, 23, 23)");
@@ -203,23 +206,110 @@ test("shows the switch palette and gives the grouped field one visible focus out
   await expect(page.getByRole("switch", { name: "Opt-in blue" })).toHaveCSS("background-color", blue);
   await expect(page.getByRole("switch", { name: "Opt-in ink" })).toHaveCSS("background-color", ink);
   await expect(page.getByRole("switch")).toHaveCount(3);
-
-  await page.goto("/design/focus");
-  const standalone = page.getByRole("textbox", { name: "Matter reference" });
-  const grouped = page.getByRole("textbox", { name: "Find a matter" });
-  const group = page.getByRole("group").filter({ has: grouped });
-  await standalone.press("Tab");
-  await expect(grouped).toBeFocused();
-  await expect(group).toHaveCSS("outline-style", "solid");
-  await expect(group).toHaveCSS("outline-color", ink);
-  await expect(grouped).toHaveCSS("outline-style", "none");
 });
+
+for (const { mode, contrastPreference, forcedColors, focus } of [
+  { mode: "light", contrastPreference: "no-preference", forcedColors: "none", focus: lightFocus },
+  { mode: "light", contrastPreference: "more", forcedColors: "none", focus: higherContrastFocus },
+  { mode: "dark", contrastPreference: "no-preference", forcedColors: "none", focus: darkFocus },
+  { mode: "dark", contrastPreference: "more", forcedColors: "none", focus: darkFocus },
+  { mode: "light", contrastPreference: "no-preference", forcedColors: "active", focus: lightFocus },
+] as const) {
+  test(`keeps one focus perimeter and steady controls in ${mode} with contrast=${contrastPreference} and forcedColors=${forcedColors}`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: modeCookie, value: mode, url: baseURL }]);
+    await page.emulateMedia({ contrast: contrastPreference, forcedColors });
+    await page.goto("/design/focus");
+    const root = page.locator("html");
+    await expect(root).toHaveClass(new RegExp(`\\b${mode}\\b`));
+    const standalone = page.getByRole("textbox", { name: "Matter reference" });
+    const grouped = page.getByRole("textbox", { name: "Find a matter" });
+    const group = page.getByRole("group").filter({ has: grouped });
+    const action = page.getByRole("link", { name: "Button states" });
+    await expect(action).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const forced = forcedColors === "active";
+    const systemColors = forced ? await page.evaluate(() => {
+      const sample = document.createElement("span");
+      sample.style.forcedColorAdjust = "none";
+      document.body.append(sample);
+      sample.style.color = "Highlight";
+      const highlight = getComputedStyle(sample).color;
+      sample.style.color = "ButtonText";
+      const buttonText = getComputedStyle(sample).color;
+      sample.remove();
+      return { highlight, buttonText };
+    }) : null;
+    if (!forced && (mode === "dark" || contrastPreference === "more")) {
+      const surfaces = ["--background", "--card", "--popover", "--accent", "--sidebar", "--muted"];
+      const roles = await readColors(root, ["--ring", ...surfaces]);
+      for (const surface of surfaces) {
+        expect(contrast(roles["--ring"], roles[surface]), surface).toBeGreaterThanOrEqual(mode === "light" ? 3.1 : 3);
+      }
+    }
+
+    const expectFocusColor = async (control: Locator, properties: string[]) => {
+      if (systemColors) {
+        for (const property of properties) await expect(control).toHaveCSS(property, systemColors.highlight);
+      } else {
+        await expect.poll(() => readColors(control, properties)).toEqual(
+          Object.fromEntries(properties.map((property) => [property, focus])),
+        );
+      }
+    };
+    const expectFieldPerimeter = async (field: Locator) => {
+      await expect(field).toHaveCSS("outline-style", "solid");
+      await expect(field).toHaveCSS("outline-width", "2px");
+      await expect(field).toHaveCSS("outline-offset", "-1px");
+      await expectFocusColor(field, ["outline-color", "border-top-color"]);
+      await expect(field).toHaveCSS("box-shadow", forced ? "none" : /^(?:color|rgba?)\([^)]*\) 0px 0px 8px 1px$/);
+    };
+    const geometry = () => standalone.or(group).or(action).evaluateAll((controls) =>
+      controls.map((control) => {
+        const { x, y, width, height } = control.getBoundingClientRect();
+        return { x: x + window.scrollX, y: y + window.scrollY, width, height };
+      }),
+    );
+    const restingGeometry = await geometry();
+    const restingBorder = mode === "dark"
+      ? [136, 136, 136, 204]
+      : [117, 117, 117, contrastPreference === "more" ? 255 : 191];
+    for (const field of [standalone, group]) {
+      if (systemColors) {
+        await expect(field).toHaveCSS("border-top-color", systemColors.buttonText);
+      } else {
+        expect(await readColors(field, ["border-top-color"])).toEqual({ "border-top-color": restingBorder });
+      }
+      await expect(field).toHaveCSS("outline-style", "none");
+    }
+
+    await action.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(standalone).toBeFocused();
+    await expectFieldPerimeter(standalone);
+    expect(await geometry()).toEqual(restingGeometry);
+
+    await page.keyboard.press("Tab");
+    await expect(grouped).toBeFocused();
+    await expectFieldPerimeter(group);
+    await expect(grouped).toHaveCSS("outline-style", "none");
+    await expect(grouped).toHaveCSS("border-top-width", "0px");
+    await expect(grouped).toHaveCSS("box-shadow", "none");
+    expect(await geometry()).toEqual(restingGeometry);
+
+    await page.keyboard.press("Tab");
+    await expect(action).toBeFocused();
+    await expect(group).toHaveCSS("outline-style", "none");
+    await expectFocusColor(action, ["outline-color"]);
+    expect(await geometry()).toEqual(restingGeometry);
+  });
+}
 
 for (const mode of ["light", "dark"] as const) {
   test(`applies the shared theme to interactive states on all ten component routes in ${mode}`, async ({ page, context, baseURL }) => {
     test.setTimeout(90_000);
     await context.addCookies([{ name: modeCookie, value: mode, url: baseURL }]);
-    const focus = mode === "light" ? ink : logoGold;
+    const focus = mode === "light" ? lightFocus : darkFocus;
     const preview = page.getByRole("region", { name: "Live preview" });
     const visit = async (route: string) => {
       await page.goto(`/components/${route}`);
@@ -255,7 +345,7 @@ for (const mode of ["light", "dark"] as const) {
       const dialog = page.getByRole("dialog", { name: "Edit matter details" });
       const field = dialog.getByRole("textbox", { name: "Matter name" });
       await expect(field).toBeFocused();
-      await expect(field).toHaveCSS("outline-color", focus);
+      await expect.poll(() => readColors(field, ["outline-color"])).toEqual({ "outline-color": focus });
       await expectInkAndGold(dialog.getByRole("button", { name: "Save changes" }));
     });
     await test.step("Dropdown menu, focused item", async () => {
@@ -264,7 +354,7 @@ for (const mode of ["light", "dark"] as const) {
       const item = page.getByRole("menuitem", { name: "Pin matter", exact: true });
       await expect(item).toBeFocused();
       await expect(item).toHaveCSS("background-color", mode === "light" ? "rgb(255, 247, 211)" : "rgb(58, 50, 28)");
-      await expect(item).toHaveCSS("outline-color", focus);
+      await expect.poll(() => readColors(item, ["outline-color"])).toEqual({ "outline-color": focus });
     });
     await test.step("Input, focused group", async () => {
       await visit("input");
@@ -272,7 +362,7 @@ for (const mode of ["light", "dark"] as const) {
       await field.focus();
       const group = preview.locator('[data-slot="input-group"]');
       await expect(group).toHaveCSS("outline-style", "solid");
-      await expect(group).toHaveCSS("outline-color", focus);
+      await expect.poll(() => readColors(group, ["outline-color"])).toEqual({ "outline-color": focus });
       await expect(field).toHaveCSS("outline-style", "none");
     });
     await test.step("Select, selected option", async () => {
@@ -312,7 +402,7 @@ for (const mode of ["light", "dark"] as const) {
       await preview.getByRole("tab", { name: "Overview" }).press("ArrowRight");
       const review = preview.getByRole("tab", { name: "Review" });
       await expect(review).toHaveAttribute("aria-selected", "true");
-      await expect.poll(() => review.evaluate((tab) => getComputedStyle(tab, "::after").backgroundColor)).toBe(focus);
+      await expect.poll(() => review.evaluate((tab) => getComputedStyle(tab, "::after").backgroundColor)).toBe(mode === "light" ? ink : logoGold);
     });
     await test.step("Tooltip, open on a pressed bookmark", async () => {
       await visit("tooltip");

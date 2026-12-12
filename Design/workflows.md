@@ -4,7 +4,7 @@ Use these page recipes for the AI-native legal OS. The order is the recommended 
 
 ## Workspace anatomy
 
-Use a persistent navigation rail and a rounded inset work surface. At the top of the surface, show location and title at inline start and contextual actions at inline end. Below that, lead with the current task, then provide supporting context. Use neutral surfaces to organize the workspace. The primary Button pairs an ink fill with aqd logo gold text and icons. A checked default Switch uses an ink track and a gold thumb. Use an ink focus perimeter in light mode and a gold perimeter in dark mode, with a soft gold halo. Use a reading measure for prose and full available width for work queues, paired documents, and audit tables.
+Use a persistent navigation rail and a rounded inset work surface. At the top of the surface, show location and title at inline start and contextual actions at inline end. Below that, lead with the current task, then provide supporting context. Use neutral surfaces to organize the workspace. The primary Button pairs an ink fill with aqd logo gold text and icons. A checked default Switch uses an ink track and a gold thumb. Use the shared focus perimeter with its soft gold halo. Use a reading measure for prose and full available width for work queues, paired documents, and audit tables.
 
 At narrow widths, make workspace navigation dismissible and put evidence after the main task in reading order. Keep sticky actions from obscuring focus or validation. Preserve record identity, active filter, and draft content when switching between related views.
 

@@ -1,6 +1,8 @@
 # Theming SIUI
 
-The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Aqd logo gold is the shared accent. Keyboard focus uses an ink perimeter in light mode and a gold perimeter in dark mode, with a soft gold halo. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
+The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Aqd logo gold is the shared accent. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original aqd circle is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. [Aqd circle](../public/aqd-circle.png) · [Brand sources](../Design/REFERENCES.md)
+
+The default light-mode keyboard focus perimeter mixes 64% logo gold with 36% white in sRGB (approximately `#FDE26B`). The pale yellow has less than 3:1 contrast on the light workspace. With `prefers-contrast: more`, light mode uses the existing 61% logo gold and 39% ink blend (approximately `#A38918`), which provides at least 3.1:1 on the workspace, card, popover, gold wash, rail, and muted fill. Dark mode and inset focus on ink-filled options and menu items use logo gold. Fields draw a single perimeter with a soft gold halo. Forced colors uses the system Highlight outline.
 
 | Token | Default role |
 | --- | --- |
@@ -13,6 +15,7 @@ The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text a
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
 | `--siui-switch-blue`, `--siui-switch-ink` | Optional checked tracks. Ink lightens in dark mode for visibility. |
 | `--muted`, `--border`, `--input` | Supporting surfaces, quiet separators, and identifiable control boundaries |
+| `--siui-field-border` | Resting Input, Textarea, and InputGroup border. Uses 75% of `--input` in light mode, 80% in dark mode, and full strength in light mode with `prefers-contrast: more`. |
 
 Start in [`styles/default.css`](../styles/default.css) for exact token values. [`app/globals.css`](../app/globals.css) imports it and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root. Use that boundary for an app-wide theme so body-level portals inherit the same values.
 

@@ -171,7 +171,7 @@ export const catalog = [
     guidance: {
       usage: "Use a persistent label, connect help and errors to the field, and preserve the entered text after validation fails.",
       keyboard: "Tab reaches and leaves the field. Enter inserts a line break, and native editing and selection shortcuts remain available.",
-      motion: "Keep the caret and blue focus perimeter steady. Reserve room for feedback and show it immediately with reduced motion.",
+      motion: "Keep the caret and focus perimeter steady as the gold halo fades in and out. Reserve room for feedback and show it immediately with reduced motion.",
       rtl: "Align labels and feedback at inline start. Set the text direction for a value explicitly when its content requires it.",
     },
   },

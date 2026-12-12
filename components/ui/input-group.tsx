@@ -19,7 +19,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "group/input-group relative flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input/80 bg-background px-3 text-foreground",
+        "group/input-group relative flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-[color:var(--siui-field-border,color-mix(in_oklab,var(--input)_80%,transparent))] bg-background px-3 text-foreground",
         "has-[>[data-input-group-control]:focus-visible]:outline-2 has-[>[data-input-group-control]:focus-visible]:-outline-offset-1 has-[>[data-input-group-control]:focus-visible]:outline-[color:var(--siui-field-focus,var(--primary))] has-[>[data-input-group-control]:focus-visible]:border-[color:var(--siui-field-focus,var(--primary))]",
         "has-[>[data-input-group-control][aria-invalid=true]]:border-dashed has-[>[data-input-group-control][aria-invalid=true]]:border-destructive has-[>[data-input-group-control]:disabled]:bg-muted",
         "forced-colors:border-[ButtonText] forced-colors:has-[>[data-input-group-control]:focus-visible]:outline-[Highlight] forced-colors:has-[>[data-input-group-control]:focus-visible]:border-[Highlight] forced-colors:has-[>[data-input-group-control]:disabled]:border-[GrayText]",
