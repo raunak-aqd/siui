@@ -1,0 +1,29 @@
+.status > span {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: start;
+  gap: 0.375rem;
+  opacity: 0;
+}
+
+.status > [data-active="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status > span {
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status > span {
+    transition: opacity var(--siui-duration-normal) var(--siui-ease-in-out),
+      translate var(--siui-duration-normal) var(--siui-ease-in-out);
+    translate: 0 0.2rem;
+  }
+
+  .status > [data-active="true"] {
+    translate: 0 0;
+  }
+}
