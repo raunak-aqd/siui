@@ -105,3 +105,87 @@ for (const { width, dir, mode, reducedMotion } of [
     await expect(shell).not.toHaveAttribute("inert")
   })
 }
+
+for (const { width, dir, mode, reducedMotion } of [
+  { width: 320, dir: "ltr", mode: "light", reducedMotion: "no-preference" },
+  { width: 375, dir: "rtl", mode: "dark", reducedMotion: "reduce" },
+] as const) {
+  test(`keeps the trigger and wrapped feedback stable at ${width}px ${dir}`, async ({ page, context, baseURL }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion })
+    await context.addCookies([
+      { name: directionCookie, value: dir, url: baseURL! },
+      { name: modeCookie, value: mode, url: baseURL! },
+    ])
+    await page.goto("/components/select")
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+
+    const trigger = page.getByRole("combobox", { name: "Jurisdiction" })
+    const specimen = page.getByRole("region", { name: heading, includeHidden: true })
+    const status = specimen.locator('[role="status"]')
+    const feedback = status.locator(":scope > span")
+    const list = page.getByRole("listbox", { name: "Jurisdiction" })
+    const geometry = () => specimen.evaluate((element) => {
+      const trigger = element.querySelector<HTMLElement>('[role="combobox"]')!
+      const hint = trigger.parentElement!.querySelector("p")!
+      const status = element.querySelector('[role="status"]')!
+      const navigation = element.closest("article")!.querySelector("nav")!
+      const measure = (node: Element) => {
+        const { x, y, width, height } = node.getBoundingClientRect()
+        return { x: x + window.scrollX, y: y + window.scrollY, width, height }
+      }
+      return {
+        trigger: measure(trigger),
+        field: measure(trigger.parentElement!),
+        hint: measure(hint),
+        status: measure(status),
+        navigation: measure(navigation),
+      }
+    })
+
+    await trigger.focus()
+    await expect(status).toHaveText("Awaiting jurisdiction")
+    const baseline = await geometry()
+    expect(baseline.trigger.width).toBe(baseline.field.width)
+    expect(baseline.trigger.x).toBe(baseline.field.x)
+
+    await trigger.press("ArrowDown")
+    await page.keyboard.type("du")
+    await expect(list.getByRole("option", { name: dubai, exact: true })).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(status).toHaveText(`Intake jurisdiction set to ${dubai}.`)
+    expect(await geometry()).toEqual(baseline)
+    expect(await feedback.evaluate((node) =>
+      node.getBoundingClientRect().height > parseFloat(getComputedStyle(node).lineHeight)
+    )).toBe(true)
+
+    if (reducedMotion === "reduce") {
+      await expect(feedback).toHaveCSS("animation-name", "none")
+      await expect(feedback).toHaveCSS("opacity", "1")
+    } else {
+      await expect(feedback).not.toHaveCSS("animation-name", "none")
+      await expect(feedback).toHaveCSS("animation-duration", "0.22s")
+      await expect(feedback).toHaveCSS("animation-timing-function", "cubic-bezier(0.2, 0.7, 0.3, 1)")
+      await feedback.evaluate(async (node) => {
+        await Promise.all(node.getAnimations().map((animation) => animation.finished))
+      })
+    }
+
+    await expect(trigger).toBeFocused()
+    await expect(trigger).toHaveAccessibleName("Jurisdiction")
+    await expect(trigger).toHaveAccessibleDescription(`${dubai} Type a name to jump to a jurisdiction.`)
+    const selectedLabel = trigger.getByText(dubai, { exact: true })
+    await expect(selectedLabel).toHaveCSS("text-overflow", "ellipsis")
+    expect(await selectedLabel.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true)
+    expect(await geometry()).toEqual(baseline)
+
+    await trigger.press("Enter")
+    await expect(list.getByRole("option", { name: dubai, exact: true })).toBeFocused()
+    await page.keyboard.press("End")
+    await expect(list.getByRole("option", { name: "United States", exact: true })).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(status).toHaveText("Intake jurisdiction set to United States.")
+    await expect(trigger).toBeFocused()
+    expect(await geometry()).toEqual(baseline)
+  })
+}

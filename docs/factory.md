@@ -35,10 +35,10 @@ pnpm test:e2e tests/components/select.spec.ts
 For manual review in a local Conductor worktree, use the default **Run** action (`preview`). It starts Next.js at `http://127.0.0.1:$CONDUCTOR_PORT`. Open `/components/select` there, or start the same server from the worktree terminal.
 
 ```sh
-pnpm dev --hostname 127.0.0.1 --port "$CONDUCTOR_PORT"
+pnpm dev:preview
 ```
 
-Outside Conductor, `pnpm dev` serves the guide on the default port. When multiple worktrees run at once, point each test run at its own dev server. The [Playwright configuration](../playwright.config.ts) defines the default local port and can reuse a running server there.
+In a local Conductor worktree, Playwright starts its own dev server on `CONDUCTOR_PORT + 1` by default. Set `PLAYWRIGHT_BASE_URL` explicitly to test an existing Preview on the workspace port. Outside Conductor, `pnpm dev` serves the guide on the default Next.js port. See the [Playwright configuration](../playwright.config.ts).
 
 ```sh
 PLAYWRIGHT_BASE_URL="http://127.0.0.1:$CONDUCTOR_PORT" pnpm test:e2e tests/components/select.spec.ts
@@ -51,6 +51,8 @@ PLAYWRIGHT_BASE_URL="http://127.0.0.1:$CONDUCTOR_PORT" pnpm test:e2e tests/compo
 3. In the integration workspace, merge the reviewed component branch locally and wire its slug into the catalog when needed. Bring in related shared changes with their owners. Run `pnpm typecheck`, `pnpm build`, and `pnpm test:e2e` against the combined tree. Open the catalog and the integrated specimen to verify the actual entry point. Resolve integration failures before moving to the next component.
 
 ## End-of-task cleanup
+
+Each worker stops the preview and test processes it started before handing the worktree back for archive.
 
 The coordinator must use Conductor `ArchiveWorkspaces` for completed, agent-created SIUI task worktrees once their sessions have settled, their Git working trees are clean, their task commits are on the target branch, and needed artifacts have been preserved. Keep the coordinator workspace, user-created workspaces, and unfinished workspaces. Preserve all branches.
 
