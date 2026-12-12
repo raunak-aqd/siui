@@ -17,8 +17,8 @@ test("selects available evidence by keyboard and announces the current count", a
 
   await expect(bulk).toHaveAttribute("aria-checked", "mixed");
   await expect(indicator).toHaveAttribute("data-state", "indeterminate");
-  await expect(mixedIndicator).toBeVisible();
-  await expect(checkedIndicator).toBeHidden();
+  await expect(mixedIndicator).toHaveCSS("opacity", "1");
+  await expect(checkedIndicator).toHaveCSS("opacity", "0");
   await expect(agreement).toBeChecked();
   await expect(statement).not.toBeChecked();
   await expect(archive).toBeDisabled();
@@ -32,8 +32,8 @@ test("selects available evidence by keyboard and announces the current count", a
   await page.keyboard.press("Space");
   await expect(bulk).toBeChecked();
   await expect(indicator).toHaveAttribute("data-state", "checked");
-  await expect(checkedIndicator).toBeVisible();
-  await expect(mixedIndicator).toBeHidden();
+  await expect(checkedIndicator).toHaveCSS("opacity", "1");
+  await expect(mixedIndicator).toHaveCSS("opacity", "0");
   await expect(agreement).toBeChecked();
   await expect(statement).toBeChecked();
   await expect(archive).not.toBeChecked();
@@ -73,6 +73,7 @@ test.describe("narrow RTL with reduced motion", () => {
     const labelBounds = await label.boundingBox();
     expect(checkboxBounds!.x).toBeGreaterThan(labelBounds!.x + labelBounds!.width);
     await expect(statement).toHaveCSS("transition-property", "none");
+    await expect(statement.locator('[data-slot="checkbox-check-icon"]')).toHaveCSS("transition-property", "none");
     await label.click();
     await expect(statement).toBeChecked();
     await expect(evidence.getByRole("checkbox", { name: "Select all available documents" })).toBeChecked();
@@ -80,4 +81,22 @@ test.describe("narrow RTL with reduced motion", () => {
       "2 of 2 available selected",
     );
   });
+});
+
+test("transitions both glyphs when the mixed checkbox is checked", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const bulk = page.getByRole("checkbox", { name: "Select all available documents" });
+  const motion = await bulk.evaluate(async (control: HTMLButtonElement) => {
+    const glyphs = [...control.querySelectorAll("svg")];
+    glyphs.forEach((glyph) => getComputedStyle(glyph).opacity);
+    control.click();
+    await new Promise(requestAnimationFrame);
+    return glyphs.map((glyph) =>
+      glyph.getAnimations().some((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty === "opacity"
+      )
+    );
+  });
+  expect(motion).toEqual([true, true]);
+  await expect(bulk).toBeChecked();
 });

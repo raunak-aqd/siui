@@ -22,6 +22,7 @@ test("sorts the semantic register and follows a matter by keyboard", async ({ pa
   await expect(table.locator("[aria-sort]")).toHaveCount(1)
   await expect(rowHeaders.first()).toContainText("Juniper supplier terms")
   await expect(sort).toBeFocused()
+  await expect(feedback).toHaveText("Sorted oldest first.")
 
   await page.keyboard.press("Tab")
   const follow = table.getByRole("button", { name: "Follow Juniper supplier terms" })
@@ -36,6 +37,7 @@ test("sorts the semantic register and follows a matter by keyboard", async ({ pa
   await page.keyboard.press("Space")
   await expect(updated).toHaveAttribute("aria-sort", "descending")
   await expect(rowHeaders.last()).toContainText("Juniper supplier terms")
+  await expect(feedback).toHaveText("Sorted newest first.")
   await expect(follow).toHaveAttribute("aria-pressed", "true")
   await follow.focus()
   await page.keyboard.press("Enter")
@@ -81,7 +83,7 @@ test("respects reduced motion when sorting and following", async ({ page }) => {
   })
   const follow = row.getByRole("button", { name: "Follow Juniper supplier terms" })
 
-  for (const element of [sort, follow, row]) {
+  for (const element of [sort, sort.locator("svg"), follow, row]) {
     await expect(element).toHaveCSS("transition-property", "none")
   }
 
@@ -89,4 +91,27 @@ test("respects reduced motion when sorting and following", async ({ page }) => {
   await expect(table.getByRole("rowheader").first()).toContainText("Juniper supplier terms")
   await follow.press("Space")
   await expect(follow).toHaveAttribute("aria-pressed", "true")
+})
+
+test("rotates the sort glyph in place while updating the sort order", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/components/table")
+  const header = page.getByRole("columnheader", { name: "Last updated" })
+  const sort = header.getByRole("button")
+  const motion = await sort.evaluate(async (button: HTMLButtonElement) => {
+    const arrow = button.querySelector("svg")!
+    const before = getComputedStyle(arrow).rotate
+    button.click()
+    await new Promise(requestAnimationFrame)
+    return {
+      sameGlyph: button.querySelector("svg") === arrow,
+      rotating: arrow.getAnimations().some((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty === "rotate"
+      ),
+      before,
+    }
+  })
+  expect(motion).toEqual({ sameGlyph: true, rotating: true, before: "none" })
+  await expect(header).toHaveAttribute("aria-sort", "ascending")
+  await expect(sort.locator("svg")).toHaveCSS("rotate", "180deg")
 })
