@@ -57,10 +57,63 @@ function SelectTrigger({
   )
 }
 
+const inertBackgroundOwners = new WeakMap<HTMLElement, number>()
+
+function keepSelectBackgroundInert(surface: HTMLDivElement) {
+  const { body } = surface.ownerDocument
+  const owned = new Set<HTMLElement>()
+
+  function release(element: HTMLElement) {
+    const count = inertBackgroundOwners.get(element)!
+    if (count === 1) {
+      inertBackgroundOwners.delete(element)
+      element.inert = false
+    } else {
+      inertBackgroundOwners.set(element, count - 1)
+    }
+    owned.delete(element)
+  }
+
+  function sync() {
+    // Radix's hideOthers marks exactly the background it removed from the
+    // accessibility tree. Match those boundaries for native focus and input.
+    const hidden = surface.isConnected
+      ? body.querySelectorAll<HTMLElement>('[data-aria-hidden="true"]')
+      : []
+
+    const background = new Set(Array.from(hidden).filter(
+      (element) => element instanceof HTMLElement && !element.contains(surface),
+    ))
+    for (const element of owned) {
+      if (!background.has(element)) release(element)
+    }
+
+    for (const element of background) {
+      if (owned.has(element)) continue
+      const count = inertBackgroundOwners.get(element) ?? 0
+      if (element.inert && !count) continue
+      inertBackgroundOwners.set(element, count + 1)
+      element.inert = true
+      owned.add(element)
+    }
+  }
+
+  const observer = new MutationObserver(sync)
+  observer.observe(body, { subtree: true, attributeFilter: ["data-aria-hidden"] })
+  sync()
+  return () => {
+    // Presence keeps hideOthers active through exit. Release our attributes
+    // on unmount, before Radix restores focus to the trigger.
+    observer.disconnect()
+    for (const element of owned) release(element)
+  }
+}
+
 function SelectContent({
   className,
   onFocus,
   onAnimationStart,
+  ref,
   children,
   position = "item-aligned",
   align = "center",
@@ -69,10 +122,23 @@ function SelectContent({
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   const { onFocus: rememberFocus, onAnimationStart: restoreFocus } =
     useRetainedOverlayFocus(onFocus, onAnimationStart)
+  const contentRef = React.useCallback((surface: HTMLDivElement | null) => {
+    if (!surface) return
+    const releaseBackground = keepSelectBackgroundInert(surface)
+    const releaseRef = typeof ref === "function" ? ref(surface) : undefined
+    if (ref && typeof ref !== "function") ref.current = surface
+    return () => {
+      releaseBackground()
+      if (typeof releaseRef === "function") releaseRef()
+      else if (typeof ref === "function") ref(null)
+      else if (ref) ref.current = null
+    }
+  }, [ref])
 
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
+        ref={contentRef}
         data-slot="select-content"
         data-align-trigger={position === "item-aligned"}
         className={cn(
