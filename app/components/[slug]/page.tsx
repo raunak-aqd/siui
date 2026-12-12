@@ -20,7 +20,12 @@ import CardSpecimen from "../../../components/specimens/card";
 import CarouselSpecimen from "../../../components/specimens/carousel";
 import ChartSpecimen from "../../../components/specimens/chart";
 import CheckboxSpecimen from "../../../components/specimens/checkbox";
+import CodeBlockSpecimen from "../../../components/specimens/code-block";
+import CollapsibleSpecimen from "../../../components/specimens/collapsible";
 import ComboboxSpecimen from "../../../components/specimens/combobox";
+import CommandSpecimen from "../../../components/specimens/command";
+import ContextMenuSpecimen from "../../../components/specimens/context-menu";
+import DataTableSpecimen from "../../../components/specimens/data-table";
 import DialogSpecimen from "../../../components/specimens/dialog";
 import DropdownMenuSpecimen from "../../../components/specimens/dropdown-menu";
 import InputSpecimen from "../../../components/specimens/input";
@@ -67,6 +72,11 @@ const specimens = {
   calendar: CalendarSpecimen,
   carousel: CarouselSpecimen,
   chart: ChartSpecimen,
+  "code-block": CodeBlockSpecimen,
+  collapsible: CollapsibleSpecimen,
+  command: CommandSpecimen,
+  "context-menu": ContextMenuSpecimen,
+  "data-table": DataTableSpecimen,
 } satisfies Record<ComponentSlug, ComponentType>;
 
 const guidanceTopics = [

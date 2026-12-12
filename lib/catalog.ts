@@ -379,6 +379,66 @@ export const catalog = [
       rtl: "Place the first time period and value axis at inline start, and isolate date abbreviations and numerals.",
     },
   },
+  {
+    slug: "code-block",
+    name: "Code Block",
+    group: "Data display",
+    summary: "Display copyable code, case exports, and structured output.",
+    guidance: {
+      usage: "Name the payload. Offer wrapping or internal scrolling for long lines and give clear copy feedback.",
+      keyboard: "Tab reaches Copy, the code viewport, and Wrap lines. Use Enter or Space to copy, arrow keys to scroll, and Space to toggle wrapping.",
+      motion: "Keep the label and scroll area steady during copy feedback. With reduced motion, show its final state immediately.",
+      rtl: "Mirror the header and footer. Keep code left to right and isolate mixed-direction values.",
+    },
+  },
+  {
+    slug: "collapsible",
+    name: "Collapsible",
+    group: "Navigation and overlays",
+    summary: "Keep the review finding visible and reveal supporting evidence on demand.",
+    guidance: {
+      usage: "Give the disclosure a stable label and place optional details directly below the trigger.",
+      keyboard: "Tab to the trigger. Enter or Space toggles the details and keeps focus on the trigger.",
+      motion: "Ease the evidence panel within its own layout area. Show or hide it immediately with reduced motion.",
+      rtl: "Align the label at inline start and the chevron at inline end. Isolate mixed-direction evidence references.",
+    },
+  },
+  {
+    slug: "command",
+    name: "Command",
+    group: "Navigation and overlays",
+    summary: "Search matter actions and set the next task.",
+    guidance: {
+      usage: "Name the search, explain unavailable actions, and keep the chosen task visible as the query changes.",
+      keyboard: "Type to filter, use Up and Down to move, and press Enter to set the task. Escape closes the palette and returns focus to its opener.",
+      motion: "Keep the list and result panel steady. Ease in new feedback and show the result immediately with reduced motion.",
+      rtl: "Use logical spacing and icon placement. Isolate mixed-direction matter IDs so they remain readable.",
+    },
+  },
+  {
+    slug: "context-menu",
+    name: "Context Menu",
+    group: "Navigation and overlays",
+    summary: "Act on an evidence record directly from its row.",
+    guidance: {
+      usage: "Group related actions and explain why unavailable commands are disabled.",
+      keyboard: "Focus the row and press Shift+F10 or the Context Menu key. Use arrows to move, Enter or Space to select, and Escape to return focus.",
+      motion: "Enter from the invocation point along the resolved side in 240 ms and exit in 200 ms. Show and dismiss in place with reduced motion.",
+      rtl: "Align labels at inline start and checked indicators at inline end. Keep the pointer invocation point as the anchor.",
+    },
+  },
+  {
+    slug: "data-table",
+    name: "Data Table",
+    group: "Data display",
+    summary: "Filter, sort, select, and page through a worklist.",
+    guidance: {
+      usage: "Keep filters and selection counts visible. Name the header checkbox so users know it selects the rows on the current page.",
+      keyboard: "Tab reaches the filter, scroll region, selection, sort, and paging controls. Use Space to select rows and Escape to clear the focused filter.",
+      motion: "Apply filter, sort, and selection immediately. Reserve space for the result count and table states when rows change.",
+      rtl: "Keep the first column at inline start and page arrows logical. Let a narrow table scroll within its own viewport.",
+    },
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof catalog)[number]["slug"];
