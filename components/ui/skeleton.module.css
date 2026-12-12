@@ -1,0 +1,43 @@
+@layer components {
+  .skeleton {
+    background-color: color-mix(in srgb, var(--muted-foreground) 15%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .skeleton {
+      --skeleton-band-width: clamp(9rem, 24vw, 22rem);
+      --skeleton-highlight: color-mix(in srgb, white 60%, transparent);
+      --skeleton-start: calc(0px - var(--skeleton-band-width));
+      --skeleton-end: 100vw;
+
+      /* Paint in viewport coordinates so adjacent shapes clip the same band. */
+      background-image: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+      background-size: var(--skeleton-band-width) 100%;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      animation: sweep 760ms cubic-bezier(0.32, 0.12, 0.68, 0.88) infinite;
+    }
+
+    :where(:global(.dark)) .skeleton {
+      --skeleton-highlight: color-mix(in srgb, white 10%, transparent);
+    }
+
+    :where(:global([dir="rtl"])) .skeleton,
+    .skeleton[dir="rtl"] {
+      --skeleton-start: 100vw;
+      --skeleton-end: calc(0px - var(--skeleton-band-width));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .skeleton {
+      forced-color-adjust: none;
+      background-color: color-mix(in srgb, GrayText 35%, Canvas);
+    }
+  }
+}
+
+@keyframes sweep {
+  from { background-position: var(--skeleton-start) 0; }
+  55%, to { background-position: var(--skeleton-end) 0; }
+}

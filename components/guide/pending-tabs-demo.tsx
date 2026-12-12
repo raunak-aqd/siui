@@ -32,7 +32,7 @@ export function TabLoadingStatus({ label }: { label?: string }) {
 }
 
 export function TabPanelSkeleton({ className }: { className?: string }) {
-  return <Skeleton className={cn("animate-none! bg-muted-foreground/15!", className)} />
+  return <Skeleton className={className} />
 }
 
 export function PendingTabPanel({
