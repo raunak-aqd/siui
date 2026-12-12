@@ -47,12 +47,16 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Menubar flyouts share the entrance. Unmount on close so the previous
+       Radix dismissable layer cannot dismiss the next menu during a switch. */
     :where(
       [data-slot="dialog-content"],
       [data-slot="dialog-overlay"],
       [data-slot="select-content"],
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
+      [data-slot="menubar-content"],
+      [data-slot="menubar-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"],
       [data-slot="tooltip-content"],
@@ -91,6 +95,8 @@
     :where(
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
+      [data-slot="menubar-content"],
+      [data-slot="menubar-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"]
     )[data-side] {
@@ -129,6 +135,8 @@
       [data-slot="select-content"],
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
+      [data-slot="menubar-content"],
+      [data-slot="menubar-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"],
       [data-slot="tooltip-content"],

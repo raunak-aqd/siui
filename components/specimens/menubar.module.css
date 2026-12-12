@@ -1,0 +1,26 @@
+/* Every version contributes its wrapped size. Only the current copy is exposed. */
+.slot {
+  display: grid;
+}
+
+.copy {
+  grid-area: 1 / 1;
+}
+
+.copy[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy {
+    transition:
+      opacity var(--siui-duration-normal) var(--siui-ease),
+      translate var(--siui-duration-normal) var(--siui-ease),
+      visibility var(--siui-duration-normal);
+  }
+
+  .copy[aria-hidden="true"] {
+    opacity: 0;
+    translate: 0 2px;
+  }
+}
