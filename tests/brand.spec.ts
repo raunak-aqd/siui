@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Locator } from "@playwright/test";
+import { modeCookie } from "../components/guide/navigation";
 
 const blue = "rgb(37, 99, 235)";
+const ink = "rgb(23, 23, 23)";
 const logoGold = "rgb(252, 210, 24)";
 // SHA-256 of aqd-monorepo/app/public/aqd-circle.png.
 const aqdCircleHash = "77d17351c4fb6a13ecb0cefa05be26a04c83d1571b1a1bd9c9db80c618b0e5d9";
@@ -105,13 +107,13 @@ test("keeps primary Buttons and their link forms ink and gold through pointer st
   }
 });
 
-test("keeps the shared primary blue and neutral states high-contrast in light and dark", async ({ page }) => {
+test("keeps the shared gold accent readable and status colors neutral in both modes", async ({ page }) => {
   await page.goto("/");
   const root = page.locator("html");
   const matter = page.getByRole("region", { name: "Interactive matter preview" });
   const status = matter.getByRole("status");
   const neutralRoles = [
-    "--card", "--muted", "--sidebar", "--border", "--input", "--ring",
+    "--card", "--popover", "--muted", "--sidebar", "--border", "--input",
     "--success", "--success-surface", "--warning", "--warning-surface",
     "--destructive", "--destructive-foreground", "--chart-1", "--chart-5",
   ];
@@ -119,12 +121,27 @@ test("keeps the shared primary blue and neutral states high-contrast in light an
   for (const mode of ["light", "dark"] as const) {
     if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
     await expect(root).toHaveCSS("color-scheme", mode);
-    const roles = await readColors(root, ["--primary", "--primary-foreground", "--background", "--foreground", ...neutralRoles]);
-    expect(roles["--primary"], mode).toEqual([37, 99, 235, 255]);
+    const roles = await readColors(root, [
+      "--primary", "--primary-foreground", "--background", "--foreground",
+      "--accent", "--accent-foreground", "--ring", "--siui-field-focus", "--siui-focus-halo",
+      ...neutralRoles,
+    ]);
+    expect(roles["--primary"], mode).toEqual([23, 23, 23, 255]);
+    expect(roles["--primary-foreground"], mode).toEqual([252, 210, 24, 255]);
+    expect(roles["--ring"], mode).toEqual(mode === "light" ? roles["--primary"] : roles["--primary-foreground"]);
+    expect(roles["--siui-field-focus"], mode).toEqual(roles["--ring"]);
+    const [haloRed, haloGreen, haloBlue, haloAlpha] = roles["--siui-focus-halo"];
+    expect(haloRed).toBeGreaterThan(haloGreen);
+    expect(haloGreen).toBeGreaterThan(haloBlue);
+    expect(haloAlpha).toBeGreaterThan(0);
+    expect(haloAlpha).toBeLessThan(128);
     expect(contrast(roles["--primary"], roles["--primary-foreground"]), mode).toBeGreaterThanOrEqual(4.5);
     expect(contrast(roles["--foreground"], roles["--background"]), mode).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(roles["--ring"], roles["--background"]), mode).toBeGreaterThanOrEqual(3);
-    expect(contrast(roles["--input"], roles["--background"]), mode).toBeGreaterThanOrEqual(3);
+    expect(contrast(roles["--accent"], roles["--accent-foreground"]), mode).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ["--background", "--card", "--popover", "--accent"]) {
+      expect(contrast(roles["--ring"], roles[surface]), `${mode} focus on ${surface}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(roles["--input"], roles[surface]), `${mode} border on ${surface}`).toBeGreaterThanOrEqual(3);
+    }
     for (const role of neutralRoles) {
       const [r, g, b, alpha] = roles[role];
       expect(alpha, role).toBe(255);
@@ -193,9 +210,120 @@ test("shows the switch palette and gives the grouped field one visible focus out
   await standalone.press("Tab");
   await expect(grouped).toBeFocused();
   await expect(group).toHaveCSS("outline-style", "solid");
-  await expect(group).toHaveCSS("outline-color", blue);
+  await expect(group).toHaveCSS("outline-color", ink);
   await expect(grouped).toHaveCSS("outline-style", "none");
 });
+
+for (const mode of ["light", "dark"] as const) {
+  test(`applies the shared theme to interactive states on all ten component routes in ${mode}`, async ({ page, context, baseURL }) => {
+    test.setTimeout(90_000);
+    await context.addCookies([{ name: modeCookie, value: mode, url: baseURL }]);
+    const focus = mode === "light" ? ink : logoGold;
+    const preview = page.getByRole("region", { name: "Live preview" });
+    const visit = async (route: string) => {
+      await page.goto(`/components/${route}`);
+      await expect(page.locator("html")).toHaveCSS("color-scheme", mode);
+    };
+    const expectInkAndGold = async (control: Locator) => {
+      await expect(control).toHaveCSS("background-color", ink);
+      await expect(control).toHaveCSS("color", logoGold);
+    };
+
+    await test.step("Button, pressed", async () => {
+      await visit("button");
+      const action = preview.getByRole("button", { name: "Save review" });
+      await action.hover();
+      await page.mouse.down();
+      await expect(action).toHaveCSS("background-color", "rgb(16, 16, 16)");
+      await expect(action).toHaveCSS("color", logoGold);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    });
+    await test.step("Checkbox, mixed and checked", async () => {
+      await visit("checkbox");
+      const all = preview.getByRole("checkbox", { name: "Select all available documents" });
+      await expect(all).toHaveAttribute("aria-checked", "mixed");
+      await expectInkAndGold(all);
+      await all.press("Space");
+      await expect(all).toBeChecked();
+      await expectInkAndGold(all);
+    });
+    await test.step("Dialog, open with a focused field", async () => {
+      await visit("dialog");
+      await preview.getByRole("button", { name: "Edit matter details" }).press("Enter");
+      const dialog = page.getByRole("dialog", { name: "Edit matter details" });
+      const field = dialog.getByRole("textbox", { name: "Matter name" });
+      await expect(field).toBeFocused();
+      await expect(field).toHaveCSS("outline-color", focus);
+      await expectInkAndGold(dialog.getByRole("button", { name: "Save changes" }));
+    });
+    await test.step("Dropdown menu, focused item", async () => {
+      await visit("dropdown-menu");
+      await preview.getByRole("button", { name: "Matter actions" }).press("Enter");
+      const item = page.getByRole("menuitem", { name: "Pin matter", exact: true });
+      await expect(item).toBeFocused();
+      await expect(item).toHaveCSS("background-color", mode === "light" ? "rgb(255, 247, 211)" : "rgb(58, 50, 28)");
+      await expect(item).toHaveCSS("outline-color", focus);
+    });
+    await test.step("Input, focused group", async () => {
+      await visit("input");
+      const field = preview.getByRole("textbox", { name: "Matter number", exact: true });
+      await field.focus();
+      const group = preview.locator('[data-slot="input-group"]');
+      await expect(group).toHaveCSS("outline-style", "solid");
+      await expect(group).toHaveCSS("outline-color", focus);
+      await expect(field).toHaveCSS("outline-style", "none");
+    });
+    await test.step("Select, selected option", async () => {
+      await visit("select");
+      const trigger = preview.getByRole("combobox", { name: "Jurisdiction" });
+      const first = page.getByRole("option", { name: "Abu Dhabi Global Market" });
+      const selected = page.getByRole("option", { name: "Dubai International Financial Centre" });
+      await trigger.press("Enter");
+      await expect(first).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await expect(selected).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(trigger).toHaveText("Dubai International Financial Centre");
+      await expect(trigger).toBeFocused();
+      await trigger.press("Enter");
+      await expect(selected).toBeFocused();
+      await expect(selected).toHaveAttribute("aria-selected", "true");
+      await expectInkAndGold(selected);
+      await expect(selected).toHaveCSS("outline-color", logoGold);
+    });
+    await test.step("Switch, checked", async () => {
+      await visit("switch");
+      const control = preview.getByRole("switch", { name: "Matter updates" });
+      await expect(control).toBeChecked();
+      await expect(control).toHaveCSS("background-color", ink);
+      await expect(control.locator('[data-slot="switch-thumb"]')).toHaveCSS("background-color", logoGold);
+    });
+    await test.step("Table, followed matter", async () => {
+      await visit("table");
+      const follow = preview.getByRole("button", { name: "Follow Juniper supplier terms" });
+      await follow.press("Enter");
+      await expect(follow).toHaveAttribute("aria-pressed", "true");
+      await expectInkAndGold(follow);
+    });
+    await test.step("Tabs, active line indicator", async () => {
+      await visit("tabs");
+      await preview.getByRole("tab", { name: "Overview" }).press("ArrowRight");
+      const review = preview.getByRole("tab", { name: "Review" });
+      await expect(review).toHaveAttribute("aria-selected", "true");
+      await expect.poll(() => review.evaluate((tab) => getComputedStyle(tab, "::after").backgroundColor)).toBe(focus);
+    });
+    await test.step("Tooltip, open on a pressed bookmark", async () => {
+      await visit("tooltip");
+      const bookmark = preview.getByRole("button", { name: "Bookmark field notes" });
+      await bookmark.press("Enter");
+      await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+      await expectInkAndGold(bookmark);
+      await bookmark.hover();
+      await expect(page.getByRole("tooltip", { name: "Shortcut: Shift plus B" })).toBeAttached();
+    });
+  });
+}
 
 test("keeps icon provider imports behind the shared module", async () => {
   const provider = await readFile("lib/icons.ts", "utf8");

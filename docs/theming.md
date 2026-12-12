@@ -1,15 +1,18 @@
 # Theming SIUI
 
-The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Blue remains the field focus color. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
+The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. The checked default Switch uses the same base colors for its track and thumb. Aqd logo gold is the shared accent. Keyboard focus uses an ink perimeter in light mode and a gold perimeter in dark mode, with a soft gold halo. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The gold is sampled from the mark’s dominant opaque pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
 
 | Token | Default role |
 | --- | --- |
 | `--siui-action-background`, `--siui-action-foreground` | Primary Button fill `#171717` and text or icon color `#FCD218`. Also the checked default Switch track and thumb. |
 | `--siui-action-hover`, `--siui-action-pressed` | Primary Button fill `#292929` on hover and `#101010` on press |
-| `--siui-blue` | `#2563EB` for the checked blue track and field focus |
+| `--primary`, `--primary-foreground` | Ink fill and aqd gold text or marks for checked and selected controls |
+| `--accent`, `--accent-foreground` | Soft gold wash and readable foreground for hover and highlighted surfaces |
+| `--ring`, `--siui-field-focus`, `--siui-focus-halo` | Crisp mode-aware outline and soft gold halo |
+| `--siui-state-indicator` | Ink on light surfaces and gold on dark surfaces for selection marks and fills that need contrast |
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
 | `--siui-switch-blue`, `--siui-switch-ink`, `--siui-switch-gold` | Checked tracks, with ink adjusted in dark mode for visibility. Gold uses `#FCD218`, sampled from the logo. |
-| `--muted`, `--border`, `--input`, `--ring` | Supporting surfaces, quiet separators, identifiable control boundaries, and keyboard focus |
+| `--muted`, `--border`, `--input` | Supporting surfaces, quiet separators, and identifiable control boundaries |
 
 Start in [`styles/default.css`](../styles/default.css) for exact token values. [`app/globals.css`](../app/globals.css) imports it and holds the shell styles. [`app/layout.tsx`](../app/layout.tsx) applies the font variables, direction, and color mode at the document root. Use that boundary for an app-wide theme so body-level portals inherit the same values.
 
@@ -18,7 +21,7 @@ Start in [`styles/default.css`](../styles/default.css) for exact token values. [
 | Family | Rule |
 | --- | --- |
 | Surfaces and text | Use `background` and `foreground` for the workspace, `card` and `popover` for their own surfaces, and the matching foreground token for each. Use neutral supporting surfaces, borders, muted text, and elevation. Check contrast against the surface in each mode. |
-| Action and focus | Use the default Button for the main action. An `asChild` link uses the same normal, hover, and pressed colors. Keep icon color inherited from the Button. The shared `--primary` palette stays blue, including the default focus color used by text fields. |
+| Action and focus | Use the default Button for the main action. An `asChild` link uses the same normal, hover, and pressed colors. Keep icon color inherited from the Button. Use the shared primary pair for checked and selected controls. On light surfaces, use ink for text or marks that need contrast, and use the gold wash with readable text for subtle feedback. Check 4.5:1 for normal text and 3:1 for required control boundaries, indicators, and focus perimeters. |
 | Status | Keep success, warning, destructive, and lifecycle treatments neutral. Use a clear label and a recognizable glyph. Preserve distinct semantic roles so consumers can adapt the visual treatment without changing behavior. |
 | Charts and code | Use labels, line styles, markers, or fill patterns in charts. Use typography and neutral contrast for code highlighting. Derive illustration surfaces and shadows from the base palette. |
 | Typography | Use Geist for UI and reading, Geist Mono for identifiers and references, and Libre Baskerville regular for display where installed. Check fallbacks, wrapping, and zoom with the target scripts. |
@@ -42,7 +45,7 @@ The default Switch takes its checked colors from the primary action tokens and f
 <Switch id="highlights" tone="gold" defaultChecked />
 ```
 
-The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 220 ms. With reduced motion, both snap to their end states. Use a standalone `Input` for a plain field and `InputGroup` with `InputGroupInput` for a field with an addon. The group owns the outside focus indication while the input keeps the caret and accessible name. Check focus in both modes, including an independently focusable action when a group has one.
+The switch keeps a stable track size. The thumb travels toward inline end when checked and the track color changes over the same 220 ms. With reduced motion, both snap to their end states. Use a standalone `Input` for a plain field and `InputGroup` with `InputGroupInput` for a field with an addon. The group draws one focus perimeter while the input keeps the caret and accessible name. The halo uses the existing 220 ms timing, and reduced motion and forced colors keep the perimeter without the animated halo. Check focus in both modes, including an independently focusable action when a group has one.
 
 ## Add a theme
 

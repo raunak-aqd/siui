@@ -21,9 +21,12 @@
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: var(--siui-blue);
-  --primary-hover: #1D4ED8;
-  --primary-foreground: var(--siui-white);
+  --primary: var(--siui-ink);
+  --primary-hover: var(--siui-action-hover);
+  --primary-foreground: var(--siui-logo-gold);
+  --siui-state-indicator: var(--siui-ink);
+  --siui-focus-halo: color-mix(in srgb, var(--siui-logo-gold) 32%, transparent);
+  --siui-field-focus: var(--ring);
   --siui-action-background: var(--siui-ink);
   --siui-action-foreground: var(--siui-logo-gold);
   --siui-action-hover: #292929;
@@ -35,17 +38,17 @@
   --secondary-foreground: var(--foreground);
   --muted: #F5F5F5;
   --muted-foreground: #666666;
-  --accent: #EFEFEF;
+  --accent: #FFF7D3;
   --accent-foreground: var(--foreground);
   --destructive: var(--foreground);
   --destructive-foreground: var(--background);
   --border: #E8E8E8;
   --input: #757575;
-  --ring: #737373;
+  --ring: var(--siui-ink);
   --sidebar: #F7F7F7;
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--foreground);
-  --sidebar-primary-foreground: var(--background);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
@@ -53,7 +56,7 @@
   --success: var(--foreground);
   --success-surface: var(--muted);
   --warning: var(--foreground);
-  --warning-surface: var(--accent);
+  --warning-surface: #EFEFEF;
   --chart-1: var(--foreground);
   --chart-2: var(--muted-foreground);
   --chart-3: color-mix(in srgb, var(--foreground) 82%, var(--background));
@@ -95,10 +98,12 @@
   --popover: #242424;
   --muted: #262626;
   --muted-foreground: #ADADAD;
-  --accent: #303030;
+  --accent: #3A321C;
   --border: #353535;
   --input: #888888;
-  --ring: #B3B3B3;
+  --ring: var(--siui-logo-gold);
+  --siui-state-indicator: var(--siui-logo-gold);
+  --warning-surface: #303030;
   --sidebar: #1C1C1C;
   --siui-action-border: #808080;
   --siui-switch-ink: #737373;
@@ -184,6 +189,66 @@
 :where(a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]):where(:not([data-slot="input"], [data-slot="textarea"], [data-input-group-control])):focus-visible {
   outline: var(--siui-focus-width) solid var(--ring);
   outline-offset: var(--siui-focus-offset);
+  /* Recolor utility rings without replacing elevation or inset control borders. */
+  --tw-ring-color: var(--siui-focus-halo);
+}
+
+/* Keep focus inside scrollable option and menu surfaces. */
+:where([role="option"], [role^="menuitem"]):focus-visible {
+  outline-offset: calc(-1 * var(--siui-focus-width));
+}
+
+/* Persistent selection shares the primary pair across primitives. */
+:where(
+  [data-slot="checkbox"]:is([data-state="checked"], [data-state="indeterminate"]),
+  [data-slot="radio-group-item"][data-state="checked"],
+  [data-slot="select-item"][data-state="checked"],
+  [data-slot="dropdown-menu-checkbox-item"]:is([data-state="checked"], [data-state="indeterminate"]),
+  [data-slot="dropdown-menu-radio-item"][data-state="checked"],
+  [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][aria-selected="true"],
+  [data-slot="button"][aria-pressed="true"],
+  [data-slot="tooltip-trigger"][aria-pressed="true"],
+  [data-slot="toggle"][aria-pressed="true"],
+  [data-slot="toggle-group-item"][aria-pressed="true"]
+) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--siui-state-indicator);
+}
+
+/* The selected option or menu item can also have keyboard focus. */
+:where([data-slot="select-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]):is([data-state="checked"], [data-state="indeterminate"]):focus * {
+  color: inherit;
+}
+
+:where([role="option"], [role="menuitemcheckbox"], [role="menuitemradio"]):where([data-state="checked"], [data-state="indeterminate"]):focus-visible {
+  outline-color: var(--primary-foreground);
+}
+
+:where([data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"])::after {
+  background-color: var(--siui-state-indicator);
+}
+
+:where([data-slot="table-row"][data-state="selected"]) {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+:where([data-slot="slider-range"], [data-slot="progress-indicator"]) {
+  background-color: var(--siui-state-indicator);
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :where([data-slot="input"], [data-slot="textarea"]):not([data-input-group-control]):focus-visible,
+  :where([data-slot="input-group"]):has(> [data-input-group-control]:focus-visible) {
+    animation-name: siui-gold-field-halo;
+  }
+}
+
+@keyframes siui-gold-field-halo {
+  0% { box-shadow: 0 0 0 0 transparent; }
+  25% { box-shadow: 0 0 6px 3px var(--siui-focus-halo); }
+  100% { box-shadow: 0 0 9px 4px transparent; }
 }
 
 @media (forced-colors: active) {

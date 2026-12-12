@@ -1,6 +1,6 @@
 # SIUI Design System
 
-SIUI Design System is a source-owned Next.js guide and shadcn Radix Nova component library. Its default theme uses an inset workspace, ink-and-gold primary Buttons and checked default Switches, blue field focus, calm neutral surfaces, the original aqd circle, and Phosphor icons behind a swappable [icon module](lib/icons.ts).
+SIUI Design System is a source-owned Next.js guide and shadcn Radix Nova component library. Its default theme uses an inset workspace, ink-and-gold primary Buttons and checked default Switches, aqd gold accents and mode-aware focus, calm neutral surfaces, the original aqd circle, and Phosphor icons behind a swappable [icon module](lib/icons.ts).
 
 ## Run the local guide
 

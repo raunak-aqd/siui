@@ -30,7 +30,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await expect(group).toHaveCSS("outline-style", "solid");
   await expect(group).toHaveCSS("outline-width", "2px");
   await expect(group).toHaveCSS("outline-offset", "-1px");
-  await expect(group).toHaveCSS("animation-name", "siui-field-halo");
+  await expect(group).toHaveCSS("animation-name", "siui-gold-field-halo");
   await expect(group).toHaveCSS("box-shadow", "none");
   await expect(number).toHaveCSS("border-top-width", "0px");
   await expect(number).toHaveCSS("outline-style", "none");
@@ -93,7 +93,7 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await expect(specimen.getByRole("button", { name: "Reset" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(assigned).toBeFocused();
-  await expect(assigned).toHaveCSS("animation-name", "siui-field-halo");
+  await expect(assigned).toHaveCSS("animation-name", "siui-gold-field-halo");
   await assigned.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)).then(() => undefined));
   await expect(assigned).toHaveCSS("outline-width", "2px");
   await expect(assigned).toHaveCSS("outline-offset", "-1px");
@@ -106,7 +106,7 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await expect(assigned).toHaveValue("2026-0042");
   await page.keyboard.press("Tab");
   await expect(notes).toBeFocused();
-  await expect(notes).toHaveCSS("animation-name", "siui-field-halo");
+  await expect(notes).toHaveCSS("animation-name", "siui-gold-field-halo");
   await notes.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)).then(() => undefined));
   await expect(notes).toHaveCSS("outline-width", "2px");
   await expect(notes).toHaveCSS("outline-offset", "-1px");
@@ -175,7 +175,7 @@ for (const mode of ["reduce", "no-preference"] as const) {
     await number.fill("invalid");
     await number.press("Enter");
     await expect(number).toBeFocused();
-    await expect(group).toHaveCSS("animation-name", mode === "reduce" ? "none" : "siui-field-halo");
+    await expect(group).toHaveCSS("animation-name", mode === "reduce" ? "none" : "siui-gold-field-halo");
     await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "translate");
     if (mode === "no-preference") {
       await expect(group).toHaveCSS("animation-duration", "0.22s");
