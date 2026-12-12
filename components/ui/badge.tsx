@@ -3,9 +3,11 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
-// Adapted from shadcn Radix Nova Badge with wrapping and SIUI color roles.
+// Adapted from shadcn Radix Nova Badge. Affect UI inspired the compact shape and tonal statuses.
+const statusLinkClassName = "[a]:underline [a]:underline-offset-2"
+
 const badgeVariants = cva(
-  "group/badge inline-flex min-h-5 min-w-0 w-fit max-w-full items-start gap-1 rounded-4xl border border-transparent px-2 py-px text-start text-xs font-medium whitespace-normal wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:[a]:transition-colors motion-safe:[a]:duration-200 motion-safe:[a]:ease-out motion-reduce:transition-none has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:mt-0.5 [&>svg]:size-3! [&>svg]:shrink-0",
+  "group/badge inline-flex min-h-5 min-w-0 w-fit max-w-full items-start gap-1 border border-transparent py-px text-start text-xs font-medium whitespace-normal wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:[a]:transition-colors motion-safe:[a]:duration-200 motion-safe:[a]:ease-out motion-reduce:transition-none has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:mt-0.5 [&>svg]:size-3! [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -20,10 +22,20 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-foreground underline-offset-4 hover:underline",
+        neutral: ["bg-(--siui-badge-neutral-background) text-(--siui-badge-neutral-foreground)", statusLinkClassName],
+        info: ["bg-(--siui-badge-info-background) text-(--siui-badge-info-foreground)", statusLinkClassName],
+        success: ["bg-(--siui-badge-success-background) text-(--siui-badge-success-foreground)", statusLinkClassName],
+        warning: ["bg-(--siui-badge-warning-background) text-(--siui-badge-warning-foreground)", statusLinkClassName],
+        danger: ["bg-(--siui-badge-danger-background) text-(--siui-badge-danger-foreground)", statusLinkClassName],
+      },
+      shape: {
+        clean: "rounded-sm px-1.5",
+        classic: "rounded-4xl px-2",
       },
     },
     defaultVariants: {
       variant: "default",
+      shape: "classic",
     },
   }
 )
@@ -31,6 +43,7 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant = "default",
+  shape,
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> &
@@ -41,7 +54,7 @@ function Badge({
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(badgeVariants({ variant, shape }), className)}
       {...props}
     />
   )
