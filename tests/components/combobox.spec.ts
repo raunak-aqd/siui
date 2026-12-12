@@ -45,18 +45,35 @@ test("filters and assigns a matter owner using the keyboard", async ({ page }) =
   await expect(input).toHaveValue("")
 })
 
-test("exposes accessible names and passes axe with the list open", async ({ page }) => {
-  await page.goto("/components/combobox")
-  const input = page.getByRole("combobox", { name: "Matter owner" })
-  await input.press("ArrowDown")
-  await expect(page.getByRole("listbox", { name: "Matter owner" })).toBeVisible()
-  const { violations } = await new AxeBuilder({ page })
-    .include("#live-preview + div")
-    .include('[data-slot="combobox-content"]')
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze()
-  expect(violations).toEqual([])
-})
+for (const darkRtl of [false, true]) {
+  test(`passes full-page axe with the list open in ${darkRtl ? "dark RTL at 320px" : "desktop LTR"}`, async ({ page }) => {
+    if (darkRtl) await page.setViewportSize({ width: 320, height: 760 })
+    await page.goto("/components/combobox")
+    if (darkRtl) {
+      await page.getByRole("button", { name: "Dark mode" }).click()
+      await page.getByRole("button", { name: /^Right-to-left layout/ }).click()
+      await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+    }
+    await expect(page.locator("html")).toHaveAttribute("dir", darkRtl ? "rtl" : "ltr")
+
+    const input = page.getByRole("combobox", { name: "Matter owner" })
+    const list = page.getByRole("listbox", { name: "Matter owner" })
+    const previousLink = page.locator('article a[href="/components"]').first()
+    await input.press("ArrowDown")
+    await expect(input).toBeFocused()
+    await expect(list).toBeVisible()
+    await expect(previousLink).toHaveAttribute("inert", "")
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze()
+    expect(violations).toEqual([])
+
+    await input.press("Shift+Tab")
+    await expect(list).toBeHidden()
+    await expect(previousLink).toBeFocused()
+    await expect(previousLink).not.toHaveAttribute("inert", "")
+  })
+}
 
 for (const width of [320, 375]) {
   test(`keeps the RTL popup anchored at ${width}px with ${width === 320 ? "reduced" : "normal"} motion`, async ({ page }) => {

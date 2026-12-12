@@ -15,6 +15,80 @@ import { ChevronDownIcon, XIcon, CheckIcon } from "@/lib/icons"
 
 const Combobox = ComboboxPrimitive.Root
 
+const openField = ':is([data-slot="input-group"], [data-slot="combobox-chips"]):has([role="combobox"][aria-expanded="true"])'
+const hiddenBackground = `:is([data-base-ui-inert], [data-base-ui-inert] *)[aria-hidden="true"]:not(${openField} *)`
+const backgroundLocks = new WeakMap<Element, number>()
+
+function inertComboboxBackground(positioner: HTMLDivElement | null) {
+  if (!positioner) return
+
+  const document = positioner.ownerDocument
+  const view = document.defaultView
+  if (!view) return
+
+  const owned = new Set<Element>()
+  let tabFrame = 0
+
+  function release(element: Element) {
+    const count = backgroundLocks.get(element)!
+    if (count === 1) {
+      element.removeAttribute("inert")
+      backgroundLocks.delete(element)
+    } else {
+      backgroundLocks.set(element, count - 1)
+    }
+    owned.delete(element)
+  }
+
+  function sync() {
+    if (positioner?.hasAttribute("inert")) {
+      owned.forEach(release)
+      return
+    }
+    if (tabFrame) return
+    for (const element of owned) {
+      if (!element.isConnected || !element.matches(hiddenBackground)) release(element)
+    }
+    // Base UI marks outer branches separately from the descendants it hides.
+    // Leave the field's own trigger, clear button, and chips operable.
+    for (const element of document.querySelectorAll(hiddenBackground)) {
+      const count = backgroundLocks.get(element)
+      if (owned.has(element) || (count === undefined && element.hasAttribute("inert"))) continue
+      element.setAttribute("inert", "")
+      backgroundLocks.set(element, (count ?? 0) + 1)
+      owned.add(element)
+    }
+  }
+
+  function releaseForTab(event: KeyboardEvent) {
+    if (event.key !== "Tab" || !owned.size) return
+    // Let native Tab reach the next control so Base UI can dismiss on focus out.
+    owned.forEach(release)
+    tabFrame = requestFrame(() => {
+      tabFrame = 0
+      sync()
+    })
+  }
+
+  const requestFrame = view.requestAnimationFrame.bind(view)
+  const observer = new view.MutationObserver(sync)
+  observer.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["data-base-ui-inert", "aria-hidden"],
+  })
+  observer.observe(positioner, { attributeFilter: ["inert"] })
+  document.addEventListener("keydown", releaseForTab, true)
+  sync()
+
+  return () => {
+    observer.disconnect()
+    document.removeEventListener("keydown", releaseForTab, true)
+    view.cancelAnimationFrame(tabFrame)
+    owned.forEach(release)
+  }
+}
+
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
 }
@@ -104,6 +178,7 @@ function ComboboxContent({
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
+        ref={inertComboboxBackground}
         side={side}
         sideOffset={sideOffset}
         align={align}
