@@ -15,18 +15,7 @@ Open [localhost:3000](http://localhost:3000). Start with Foundations → Overvie
 
 ## Component catalog
 
-The baseline is the upstream shadcn `radix-nova` component set in [`components/ui`](components/ui). Twenty enhanced components have live specimens at `/components/<slug>`.
-
-`button`, `input`, `checkbox`, `switch`, `select`, `tabs`, `dialog`, `dropdown-menu`, `tooltip`, `table`, `badge`, `card`, `textarea`, `radio-group`, `popover`, `sheet`, `alert-dialog`, `accordion`, `combobox`, `sonner`.
-
-The 43 source-only primitives are available to adopt from the catalog.
-
-| Area | Slugs |
-| --- | --- |
-| Inputs and actions | `button-group`, `calendar`, `field`, `input-group`, `input-otp`, `label`, `native-select`, `slider`, `toggle`, `toggle-group` |
-| Navigation, overlays, and direction | `breadcrumb`, `collapsible`, `command`, `context-menu`, `direction`, `drawer`, `hover-card`, `menubar`, `navigation-menu`, `pagination`, `scroll-area`, `sidebar` |
-| Structure and display | `aspect-ratio`, `avatar`, `carousel`, `chart`, `code-block`, `item`, `kbd`, `marker`, `resizable`, `separator` |
-| Feedback and messages | `alert`, `attachment`, `bubble`, `empty`, `message`, `message-scroller`, `progress`, `questionnaire`, `skeleton`, `spinner`, `trace` |
+The baseline is the upstream shadcn `radix-nova` component set in [`components/ui`](components/ui). The catalog at `/components` lists every live specimen and its usage, keyboard, reduced-motion, and RTL guidance. Each specimen has a route at `/components/<slug>` and a matching example in [`components/specimens`](components/specimens). The catalog links any remaining source-only primitives from the same directory.
 
 The Radix Nova registry lists 64 UI entries. The 63 entries with source are vendored. The registry’s [`form` entry](https://ui.shadcn.com/r/styles/radix-nova/form.json) contains metadata only. Use `field` with your application’s form handling.
 
