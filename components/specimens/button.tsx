@@ -21,6 +21,8 @@ export default function ButtonSpecimen() {
   const isPending = phase === "pending"
   const isSaved = phase === "saved"
   const isEmpty = !review.trim()
+  const status = isPending ? "Saving review." : isSaved ? "Review saved." : ""
+  const ActionIcon = isPending ? Spinner : isSaved ? CheckIcon : BookmarkIcon
 
   useEffect(() => {
     return () => {
@@ -61,28 +63,28 @@ export default function ButtonSpecimen() {
             }}
             className="min-h-24 resize-y bg-background leading-relaxed motion-reduce:transition-none"
           />
-          <div className="mt-2 flex justify-end border-border pt-4 [border-block-start-width:1px]">
+          <div className="mt-2 flex items-center justify-between gap-3 border-border pt-4 [border-block-start-width:1px]">
+            <p role="status" aria-atomic="true" className="min-w-0 flex-1 text-sm text-muted-foreground">
+              <span key={status} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
+                {status}
+              </span>
+            </p>
             <Button
               type="submit"
               size="lg"
               disabled={isEmpty}
               aria-disabled={isPending || isSaved || undefined}
               aria-busy={isPending || undefined}
-              className="min-h-11 min-w-36 forced-colors:focus-visible:outline-2"
+              className="min-h-11 min-w-32 forced-colors:focus-visible:outline-2 sm:min-w-36"
             >
-              {isPending ? (
-                <Spinner data-icon="inline-start" aria-hidden="true" className="motion-reduce:animate-none" />
-              ) : isSaved ? (
-                <CheckIcon data-icon="inline-start" aria-hidden="true" />
-              ) : (
-                <BookmarkIcon data-icon="inline-start" aria-hidden="true" />
-              )}
-              {isPending ? "Saving…" : isSaved ? "Review saved" : "Save review"}
+              <span data-icon="inline-start" aria-hidden="true" className="grid size-4 place-items-center">
+                <span key={phase} className="motion-safe:animate-in fade-in-65 duration-140 ease-out">
+                  <ActionIcon className="motion-reduce:animate-none" />
+                </span>
+              </span>
+              Save review
             </Button>
           </div>
-          <p role="status" className="sr-only">
-            {isPending ? "Saving review." : isSaved ? "Review saved." : ""}
-          </p>
         </form>
       </div>
     </section>
