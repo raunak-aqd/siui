@@ -37,7 +37,14 @@ function Toggle({
   return (
     <TogglePrimitive.Root
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
+      className={cn(
+        toggleVariants({ variant, size }),
+        // Switch the fill and foreground together so the label keeps its contrast.
+        "relative isolate transition-none dark:aria-pressed:[--siui-state-indicator:var(--input)]",
+        "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-foreground/12 before:opacity-0 active:before:opacity-100 aria-pressed:before:bg-[var(--siui-action-pressed,var(--primary))]",
+        "motion-safe:before:transition-opacity motion-safe:before:duration-(--siui-duration-normal) motion-safe:before:ease-siui",
+        className
+      )}
       {...props}
     />
   )
