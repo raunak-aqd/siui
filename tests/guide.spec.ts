@@ -200,3 +200,100 @@ for (const { direction, dark, forcedColors } of [
     await expect(dialog).toBeHidden();
   });
 }
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`motion foundation preserves state and focus with ${reducedMotion}`, async ({ page }) => {
+    const reduced = reducedMotion === "reduce";
+    await page.emulateMedia({ reducedMotion });
+    if (reduced) await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/design/motion");
+    if (reduced) await page.getByRole("button", { name: "Right-to-left layout" }).click();
+
+    const article = page.getByRole("article");
+    await expect(article.getByText(reduced ? "Reduced motion is active." : "Normal motion is active.")).toBeVisible();
+    await expect.poll(() => page.locator("html").evaluate((root) => root.scrollWidth - root.clientWidth))
+      .toBeLessThanOrEqual(1);
+
+    const dialogTrigger = article.getByRole("button", { name: "Review details" });
+    const dialog = page.getByRole("dialog", { name: "Review details" });
+    const done = dialog.getByRole("button", { name: "Done" });
+    await dialogTrigger.press("Enter");
+    await expect(done).toBeFocused();
+    const dialogMotion = await dialog.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return (style.animationName !== "none" && Number.parseFloat(style.animationDuration) > 0.001)
+        || (style.transitionProperty.includes("opacity") && Number.parseFloat(style.transitionDuration) > 0.001);
+    });
+    expect(dialogMotion).toBe(!reduced);
+    await page.keyboard.press("Tab");
+    await expect(done).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(dialogTrigger).toBeFocused();
+    await dialogTrigger.press("Enter");
+    await done.press("Enter");
+    await expect(dialogTrigger).toBeFocused();
+
+    const menuTrigger = article.getByRole("button", { name: "Sort matters" });
+    await menuTrigger.press("Enter");
+    await expect(page.getByRole("menuitemradio", { name: "Newest first" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitemradio", { name: "Oldest first" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(article.getByRole("status").filter({ hasText: "Sort order" })).toHaveText("Sort order: Oldest first");
+    await expect(menuTrigger).toBeFocused();
+
+    const tooltipTrigger = article.getByRole("button", { name: "About review dates" });
+    await page.keyboard.press("Tab");
+    await expect(tooltipTrigger).toBeFocused();
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toHaveText("Dates use the workspace time zone.");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+    await expect(tooltipTrigger).toBeFocused();
+
+    const select = article.getByRole("combobox", { name: "Jurisdiction" });
+    await select.press("Enter");
+    await expect(page.getByRole("option", { name: "DIFC" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("option", { name: "ADGM" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(select).toHaveText("ADGM");
+    await expect(select).toBeFocused();
+
+    await article.getByRole("tab", { name: "Summary" }).press(reduced ? "ArrowLeft" : "ArrowRight");
+    await expect(article.getByRole("tab", { name: "Activity" })).toBeFocused();
+    await expect(article.getByRole("tabpanel", { name: "Activity" })).toBeVisible();
+
+    await expect(article.getByRole("link", { name: "Full validation in Input" })).toHaveAttribute("href", "/components/input");
+    const field = article.getByRole("textbox", { name: "Matter reference" });
+    const submit = article.getByRole("button", { name: "Check reference" });
+    await field.focus();
+    const submitTop = (await submit.boundingBox())?.y;
+    await field.press("Enter");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Enter a matter reference.");
+    await expect(field).toBeFocused();
+    expect((await submit.boundingBox())?.y).toBe(submitTop);
+    await field.fill("MAT-042");
+    await field.press("Enter");
+    await expect(field).toHaveAttribute("aria-invalid", "false");
+    await expect(field).toHaveAccessibleDescription("Reference is ready.");
+    await expect(field).toHaveValue("MAT-042");
+    expect((await submit.boundingBox())?.y).toBe(submitTop);
+
+    const pin = article.getByRole("button", { name: "Pin matter" });
+    await pin.press("Space");
+    await expect(pin).toHaveAttribute("aria-pressed", "true");
+    const updates = article.getByRole("switch", { name: "Matter updates" });
+    await updates.press("Space");
+    await expect(updates).toBeChecked();
+    await expect.poll(() => updates.evaluate((track) => {
+      const thumb = track.querySelector('[data-slot="switch-thumb"]')!.getBoundingClientRect();
+      const bounds = track.getBoundingClientRect();
+      return Math.round(thumb.left - bounds.left - (bounds.right - thumb.right));
+    })).toBe(reduced ? -14 : 14);
+    await updates.press("Space");
+    await expect(updates).not.toBeChecked();
+  });
+}

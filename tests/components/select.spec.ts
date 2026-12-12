@@ -50,24 +50,3 @@ test("opens the portaled list in RTL and retains keyboard selection", async ({ p
   await expect(trigger).toBeFocused()
   await expect(trigger).toHaveText("United States")
 })
-
-for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`honors the ${reducedMotion} motion preference`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion })
-    await page.goto("/components/select")
-    const trigger = page.getByRole("region", { name: heading }).getByRole("combobox")
-    if (reducedMotion === "reduce") {
-      await expect(trigger).toHaveCSS("transition-property", "none")
-    }
-    await trigger.press("Enter")
-    const list = page.getByRole("listbox")
-    if (reducedMotion === "reduce") {
-      await expect(list).toHaveCSS("animation-name", "none")
-    } else {
-      await expect(list).not.toHaveCSS("animation-name", "none")
-    }
-    await page.keyboard.press("Escape")
-    await expect(list).toBeHidden()
-    await expect(trigger).toBeFocused()
-  })
-}

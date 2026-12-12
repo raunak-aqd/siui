@@ -10,6 +10,7 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   const check = specimen.getByRole("button", { name: "Check format" });
   const feedback = specimen.getByRole("status");
   const group = specimen.locator('[data-slot="input-group"]');
+  const errorIcon = group.locator('[data-slot="field-error-icon"]');
 
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
   await expect(number).toHaveJSProperty("required", true);
@@ -24,10 +25,12 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await page.keyboard.press("Space");
   await expect(number).toBeFocused();
   await expect(number).toHaveAttribute("aria-invalid", "true");
+  await expect(errorIcon).toBeVisible();
   await expect(group).toHaveCSS("border-top-style", "dashed");
   await expect(group).toHaveCSS("outline-style", "solid");
   await expect(group).toHaveCSS("outline-width", "2px");
   await expect(group).toHaveCSS("outline-offset", "-1px");
+  await expect(group).toHaveCSS("animation-name", "siui-field-halo");
   await expect(group).toHaveCSS("box-shadow", "none");
   await expect(number).toHaveCSS("border-top-width", "0px");
   await expect(number).toHaveCSS("outline-style", "none");
@@ -39,8 +42,26 @@ test("checks and corrects a matter number with the keyboard", async ({ page }) =
   await page.keyboard.type("2");
   await expect(number).toHaveValue("2026-0042");
   await expect(number).not.toHaveAttribute("aria-invalid", "true");
+  await expect(errorIcon).toHaveCount(0);
   await expect(group).toHaveCSS("border-top-style", "solid");
   await expect(number).toHaveAccessibleDescription("Example 2026-0042");
+  await expect(feedback).toHaveText("Matter number format is valid.");
+
+  await page.keyboard.press("Backspace");
+  await expect(number).toHaveAttribute("aria-invalid", "true");
+  await expect(feedback).toHaveText("Enter four digits on each side of the hyphen.");
+  await page.keyboard.press("Tab");
+  await expect(check).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await expect(number).toBeFocused();
+  await expect(number).toBeEmpty();
+  await expect(number).not.toHaveAttribute("aria-invalid");
+  await expect(number).toHaveAccessibleDescription("Example 2026-0042");
+  await expect(feedback).toBeEmpty();
+  await number.fill("2026-0042");
+  await expect(feedback).toBeEmpty();
+  await number.press("Enter");
   await expect(feedback).toHaveText("Matter number format is valid.");
 });
 
@@ -69,7 +90,10 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await page.keyboard.press("Tab");
   await expect(check).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(specimen.getByRole("button", { name: "Reset" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(assigned).toBeFocused();
+  await expect(assigned).toHaveCSS("animation-name", "siui-field-halo");
   await assigned.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)).then(() => undefined));
   await expect(assigned).toHaveCSS("outline-width", "2px");
   await expect(assigned).toHaveCSS("outline-offset", "-1px");
@@ -82,6 +106,7 @@ test("keeps the assigned number focusable and skips the disabled field", async (
   await expect(assigned).toHaveValue("2026-0042");
   await page.keyboard.press("Tab");
   await expect(notes).toBeFocused();
+  await expect(notes).toHaveCSS("animation-name", "siui-field-halo");
   await notes.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)).then(() => undefined));
   await expect(notes).toHaveCSS("outline-width", "2px");
   await expect(notes).toHaveCSS("outline-offset", "-1px");
@@ -122,16 +147,95 @@ test("mirrors the panels in RTL and keeps the identifier left to right", async (
   await expect(specimen.getByRole("status")).toHaveText("Matter number format is valid.");
 });
 
-test("keeps validation feedback available with reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+for (const mode of ["reduce", "no-preference"] as const) {
+  test(`keeps wrapped RTL feedback stable during swaps with motion set to ${mode}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: mode });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.getByRole("button", { name: "Right-to-left layout" }).click();
+    await page.evaluate(() => document.fonts.ready);
+    const specimen = page.getByRole("region", { name: "Matter number entry" });
+    const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
+    const status = specimen.getByRole("status");
+    const group = specimen.locator('[data-slot="input-group"]');
+    const feedback = specimen.locator('[data-slot="matter-number-feedback"]');
+    const invalid = feedback.locator('[data-feedback="format"]');
+    const valid = feedback.locator('[data-feedback="valid"]');
+    const geometry = () => specimen.evaluate((element) => {
+      const selectors = ["form", '[data-slot="matter-number-feedback"]', '[type="submit"]', '[type="reset"]', "textarea"];
+      return selectors.map((selector) => {
+        const { x, y, width, height } = element.querySelector(selector)!.getBoundingClientRect();
+        return { x, y, width, height };
+      });
+    });
+
+    await expect(specimen).toHaveCSS("direction", "rtl");
+    const initial = await geometry();
+    await number.fill("invalid");
+    await number.press("Enter");
+    await expect(number).toBeFocused();
+    await expect(group).toHaveCSS("animation-name", mode === "reduce" ? "none" : "siui-field-halo");
+    await expect(invalid).toHaveCSS("transition-property", mode === "reduce" ? "none" : "opacity, translate, visibility");
+    await expect(status).toHaveText("Enter four digits on each side of the hyphen.");
+    await expect(number).toHaveAccessibleDescription(/Example 2026-0042.*four digits/);
+    await expect(invalid).toHaveCSS("border-right-width", "2px");
+    expect(await geometry()).toEqual(initial);
+    await expect(invalid).toHaveCSS("opacity", "1");
+    expect(await invalid.evaluate((row) => {
+      const copy = row.querySelector("span")!;
+      const range = document.createRange();
+      range.selectNodeContents(copy);
+      const lines = Array.from(range.getClientRects());
+      const bounds = row.parentElement!.getBoundingClientRect();
+      return lines.length >= 2 && lines.every((line) =>
+        line.left >= bounds.left && line.right <= bounds.right && line.bottom <= bounds.bottom,
+      );
+    })).toBe(true);
+
+    // Start the swap and inspect the actual outgoing and incoming transitions.
+    const swap = await feedback.evaluateHandle((element) => {
+      const sample: string[][] = [];
+      new MutationObserver((_, observer) => {
+        observer.disconnect();
+        for (const row of element.querySelectorAll('[data-feedback="format"], [data-feedback="valid"]')) {
+          sample.push(row.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty));
+        }
+      }).observe(element, { subtree: true, attributeFilter: ["data-current"] });
+      return sample;
+    });
+    await number.fill("2026-0042");
+    await expect(status).toHaveText("Matter number format is valid.");
+    const properties = await swap.jsonValue();
+    expect(properties).toHaveLength(2);
+    for (const row of properties) {
+      expect(row).toEqual(mode === "reduce" ? [] : expect.arrayContaining(["opacity", "translate"]));
+    }
+    await expect(number).toHaveAccessibleDescription("Example 2026-0042");
+    expect(await geometry()).toEqual(initial);
+    await expect(invalid).toHaveCSS("visibility", "hidden");
+    await expect(valid).toHaveCSS("opacity", "1");
+    await expect(valid.locator("svg")).toBeVisible();
+    await specimen.getByRole("button", { name: "Reset" }).click();
+    await expect(status).toBeEmpty();
+    expect(await geometry()).toEqual(initial);
+    await expect(valid).toHaveCSS("visibility", "hidden");
+    expect(await geometry()).toEqual(initial);
+  });
+}
+
+test("keeps one system focus perimeter and a distinct invalid boundary in forced colors", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
   const specimen = page.getByRole("region", { name: "Matter number entry" });
   const number = specimen.getByRole("textbox", { name: "Matter number", exact: true });
-  const check = specimen.getByRole("button", { name: "Check format" });
+  const group = specimen.locator('[data-slot="input-group"]');
 
-  await expect(number).toHaveCSS("transition-property", "none");
-  await expect(check).toHaveCSS("transition-property", "none");
-  await number.fill("invalid");
   await number.press("Enter");
   await expect(number).toBeFocused();
-  await expect(specimen.getByRole("status")).toHaveText("Enter four digits on each side of the hyphen.");
+  await expect(group).toHaveCSS("outline-width", "2px");
+  await expect(group).toHaveCSS("outline-style", "solid");
+  await expect(group).toHaveCSS("animation-name", "none");
+  await expect(number).toHaveCSS("outline-style", "none");
+  await number.press("Tab");
+  await expect(group).toHaveCSS("outline-style", "none");
+  await expect(group).toHaveCSS("border-top-style", "dashed");
+  await expect(specimen.getByRole("status")).toHaveText("Enter a matter number.");
 });

@@ -172,16 +172,7 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
         </Panel>
       )
     case "motion":
-      return (
-        <Panel title="Transition timing">
-          <MotionExample />
-          <p className="siui-panel-note">
-            A switch moves its thumb toward inline end when checked. Track color and thumb
-            position transition together over 170 ms. Reduced motion preserves the end positions
-            and skips the travel.
-          </p>
-        </Panel>
-      )
+      return <MotionExample />
     case "iconography":
       return (
         <Panel title="Phosphor icons">

@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Input, TextFieldHaloStyles } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
 const inputGroupControlClassName = cn(
@@ -15,19 +15,23 @@ const inputGroupControlClassName = cn(
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="input-group"
-      role="group"
-      className={cn(
-        "group/input-group relative flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input/80 bg-background px-3 text-foreground transition-none",
-        "has-[>[data-input-group-control]:focus-visible]:outline-2 has-[>[data-input-group-control]:focus-visible]:-outline-offset-1 has-[>[data-input-group-control]:focus-visible]:outline-[color:var(--siui-field-focus,var(--primary))] has-[>[data-input-group-control]:focus-visible]:border-[color:var(--siui-field-focus,var(--primary))]",
-        "has-[>[data-input-group-control][aria-invalid=true]]:border-dashed has-[>[data-input-group-control][aria-invalid=true]]:border-destructive has-[>[data-input-group-control]:disabled]:bg-muted",
-        "forced-colors:border-[ButtonText] forced-colors:has-[>[data-input-group-control]:focus-visible]:outline-[Highlight] forced-colors:has-[>[data-input-group-control]:focus-visible]:border-[Highlight] forced-colors:has-[>[data-input-group-control]:disabled]:border-[GrayText]",
-        "has-[>[data-align^=block-]]:h-auto has-[>[data-align^=block-]]:flex-col has-[>textarea]:h-auto",
-        className
-      )}
-      {...props}
-    />
+    <>
+      <TextFieldHaloStyles />
+      <div
+        data-slot="input-group"
+        role="group"
+        className={cn(
+          "group/input-group relative flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input/80 bg-background px-3 text-foreground transition-none",
+          "has-[>[data-input-group-control]:focus-visible]:outline-2 has-[>[data-input-group-control]:focus-visible]:-outline-offset-1 has-[>[data-input-group-control]:focus-visible]:outline-[color:var(--siui-field-focus,var(--primary))] has-[>[data-input-group-control]:focus-visible]:border-[color:var(--siui-field-focus,var(--primary))]",
+          "motion-safe:has-[>[data-input-group-control]:focus-visible]:animate-[siui-field-halo_320ms_ease-out] forced-colors:animate-none!",
+          "has-[>[data-input-group-control][aria-invalid=true]]:border-dashed has-[>[data-input-group-control][aria-invalid=true]]:border-destructive has-[>[data-input-group-control]:disabled]:bg-muted",
+          "forced-colors:border-[ButtonText] forced-colors:has-[>[data-input-group-control]:focus-visible]:outline-[Highlight] forced-colors:has-[>[data-input-group-control]:focus-visible]:border-[Highlight] forced-colors:has-[>[data-input-group-control]:disabled]:border-[GrayText]",
+          "has-[>[data-align^=block-]]:h-auto has-[>[data-align^=block-]]:flex-col has-[>textarea]:h-auto",
+          className
+        )}
+        {...props}
+      />
+    </>
   )
 }
 

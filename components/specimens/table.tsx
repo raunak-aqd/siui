@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowDown, ArrowUp, Bookmark } from "@/lib/icons"
+import { ArrowDown, Bookmark } from "@/lib/icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,7 +27,6 @@ export default function TableSpecimen() {
   const [ascending, setAscending] = useState(false)
   const [followed, setFollowed] = useState<ReadonlySet<string>>(() => new Set())
   const [feedback, setFeedback] = useState("")
-  const SortIcon = ascending ? ArrowUp : ArrowDown
   const orderedMatters = [...matters].sort((a, b) =>
     ascending ? a.updated.localeCompare(b.updated) : b.updated.localeCompare(a.updated)
   )
@@ -52,7 +51,7 @@ export default function TableSpecimen() {
       >
         <TableCaption className="sr-only">Matter register</TableCaption>
         <TableHeader className="bg-muted text-muted-foreground">
-          <TableRow className="hover:bg-transparent motion-reduce:transition-none">
+          <TableRow className="hover:bg-transparent">
             <TableHead scope="col" className="ps-5 sm:ps-6">Matter</TableHead>
             <TableHead scope="col">Lead</TableHead>
             <TableHead scope="col">Stage</TableHead>
@@ -62,9 +61,17 @@ export default function TableSpecimen() {
                 variant="ghost"
                 size="sm"
                 className="-ms-2 px-2 text-foreground"
-                onClick={() => setAscending(!ascending)}
+                onClick={() => {
+                  setAscending(!ascending)
+                  setFeedback(ascending ? "Sorted newest first." : "Sorted oldest first.")
+                }}
               >
-                Last updated <SortIcon aria-hidden="true" />
+                Last updated
+                <ArrowDown
+                  aria-hidden="true"
+                  data-direction={ascending ? "up" : "down"}
+                  className="transition-[rotate] duration-160 ease-out data-[direction=up]:rotate-180 motion-reduce:transition-none"
+                />
               </Button>
             </TableHead>
             <TableHead scope="col" className="pe-5 sm:pe-6">Follow</TableHead>
@@ -75,7 +82,7 @@ export default function TableSpecimen() {
             const isFollowed = followed.has(matter.id)
 
             return (
-              <TableRow key={matter.id} className="motion-reduce:transition-none">
+              <TableRow key={matter.id}>
                 <TableHead scope="row" className="py-3 ps-5 sm:ps-6">
                   <span className="block">{matter.name}</span>
                   <span className="block pt-0.5 font-mono text-xs font-normal text-muted-foreground">
@@ -119,8 +126,10 @@ export default function TableSpecimen() {
         </TableBody>
       </Table>
 
-      <p role="status" className="min-h-11 px-5 py-3 text-sm text-muted-foreground sm:px-6">
-        {feedback || `${followed.size} following`}
+      <p role="status" aria-atomic="true" className="min-h-16 px-5 py-3 text-sm text-muted-foreground sm:min-h-11 sm:px-6">
+        <span key={feedback} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
+          {feedback || `${followed.size} following`}
+        </span>
       </p>
     </section>
   )

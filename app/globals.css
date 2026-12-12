@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/default.css";
+@import "../styles/motion.css";
 
 body { min-width: 0; }
 button:not(:disabled, [data-slot="button"][data-variant="default"]:is([aria-disabled="true"], [aria-busy="true"])),
@@ -306,17 +307,6 @@ h2 + .siui-panel-note { margin-block-start: 0; }
   gap: 6px; min-height: 36px; border-block-start: 1px solid var(--border); font-size: .76rem;
 }
 .siui-spacing-bar { background: var(--foreground); block-size: 7px; border-radius: 2px; }
-.siui-motion-list > div {
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 53px; align-items: center;
-  gap: 11px; padding: 9px 0; border-block-start: 1px solid var(--border);
-}
-.siui-motion-track { background: var(--muted); border-radius: 20px; height: 16px; position: relative; }
-.siui-motion-track span {
-  position: absolute; inset-inline-start: 2px; inset-block-start: 2px; width: 12px; height: 12px;
-  background: var(--foreground); border-radius: 50%; transition-property: inset-inline-start; transition-timing-function: var(--siui-ease);
-}
-.siui-motion-list[data-playing="true"] .siui-motion-track span { inset-inline-start: calc(100% - 14px); }
-.siui-motion-button { margin-block-start: 12px; }
 .siui-icon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .siui-icon-grid > div { background: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 9px; }
 .siui-icon-grid svg { color: var(--accent-foreground); margin-block-end: 7px; }

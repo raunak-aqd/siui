@@ -19,7 +19,7 @@ const matterDetails = [
 ]
 
 const panelClassName =
-  "min-h-56 rounded-md px-4 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+  "min-h-[22rem] rounded-md px-4 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:min-h-56 sm:px-6"
 
 export default function TabsSpecimen() {
   const [reviewed, setReviewed] = useState(false)
@@ -38,8 +38,10 @@ export default function TabsSpecimen() {
             Cedar House supplier agreement
           </h3>
         </div>
-        <Badge variant={reviewed ? "default" : "secondary"}>
-          {reviewed ? "Reviewed" : "In review"}
+        <Badge variant={reviewed ? "default" : "secondary"} className="min-w-17">
+          <span key={String(reviewed)} className="motion-safe:animate-in fade-in-65 duration-140 ease-out">
+            {reviewed ? "Reviewed" : "In review"}
+          </span>
         </Badge>
       </header>
 
@@ -54,7 +56,7 @@ export default function TabsSpecimen() {
               <TabsTrigger
                 key={value}
                 value={value}
-                className="h-9 px-2 text-muted-foreground transition-colors after:bg-primary motion-reduce:transition-none motion-reduce:after:transition-none sm:px-4"
+                className="h-9 px-2 text-muted-foreground after:bg-primary sm:px-4"
               >
                 {label}
               </TabsTrigger>
@@ -90,13 +92,17 @@ export default function TabsSpecimen() {
               type="button"
               size="sm"
               variant={reviewed ? "outline" : "default"}
-              className="motion-reduce:transition-none"
-              onClick={() => setReviewed(!reviewed)}
+              className="min-w-28"
+              onClick={() => setReviewed((current) => !current)}
             >
-              {reviewed ? "Reopen review" : "Mark reviewed"}
+              <span key={String(reviewed)} className="motion-safe:animate-in fade-in-65 duration-140 ease-out">
+                {reviewed ? "Reopen review" : "Mark reviewed"}
+              </span>
             </Button>
             <p role="status" className="text-sm text-muted-foreground">
-              {reviewed ? "Clause reviewed" : "Review pending"}
+              <span key={String(reviewed)} className="inline-block motion-safe:animate-in fade-in-65 duration-140 ease-out">
+                {reviewed ? "Clause reviewed" : "Review pending"}
+              </span>
             </p>
           </div>
         </TabsContent>
