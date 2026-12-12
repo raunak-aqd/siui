@@ -10,7 +10,7 @@ The local affectUI clean controls are a reference for subtle feedback and bounde
 
 ## Default brand rules
 
-- Use `#2563EB` for default primary actions and checked switches. Keep background, borders, focus, and supporting text neutral. Use the original aqd mark as supplied. Ink and logo gold are opt-in switch tones. [Brand sources](REFERENCES.md)
+- Use near-black `#171717` with aqd logo gold `#FCD218` text and icons for the default Button. The fill moves to charcoal on hover and darkens on press. Blue stays on checked default switches and field focus. Keep supporting surfaces and status treatments neutral. [Brand sources](REFERENCES.md)
 - Communicate status through a label and glyph. Use neutral treatments for success, warning, destructive, lifecycle, illustrations, and code. Distinguish chart series by labels, markers, and line or fill patterns.
 - Use Phosphor regular for sidebar, toolbar, and inline controls. Use duotone for prominent status or emphasis and regular for dense rows. Import named icons through `@/lib/icons`. [Theming](../docs/theming.md)
 

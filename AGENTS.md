@@ -20,5 +20,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Read the [design guide](Design/README.md) for interaction rules and the [local factory runbook](docs/factory.md) for component ownership, review, and integration.
 - Start with the vendored public shadcn Radix Nova source in `components/ui`. If a primitive is missing, use the matching public upstream shadcn registry entry. Preserve its API, semantics, keyboard behavior, and focus handling while adding SIUI styles and feedback. [shadcn component source](https://ui.shadcn.com/docs/components)
-- Use [the default theme contract](docs/theming.md) for blue primary actions, neutral state treatments, opt-in switch tones, and grouped focus. Import named icons through `@/lib/icons` in app and primitive code. Keep provenance notes accurate when adapting upstream source.
+- Use [the default theme contract](docs/theming.md) for ink-and-gold primary Buttons, blue field focus and switches, and neutral state treatments. Import named icons through `@/lib/icons` in app and primitive code. Keep provenance notes accurate when adapting upstream source.
 - Follow [Theming](docs/theming.md) for semantic tokens, [Adoption](docs/adoption.md) for copyable source, and [Verification](docs/verification.md) for testing the live Next.js specimen with keyboard, RTL, and reduced motion.

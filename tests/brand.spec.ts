@@ -55,10 +55,59 @@ test("uses the original aqd PNG for the guide mark and favicon", async ({ page, 
   expect(createHash("sha256").update(await original.body()).digest("hex")).toBe(aqdCircleHash);
 });
 
-test("keeps blue primary actions and high-contrast neutral states in light and dark", async ({ page }) => {
+test("keeps primary Buttons and their link forms ink and gold through pointer states", async ({ page }) => {
   await page.goto("/");
   const root = page.locator("html");
-  const primary = page.getByRole("link", { name: "Explore foundations" });
+  const buttons = [
+    page.getByRole("button", { name: "Mark reviewed" }),
+    page.getByRole("link", { name: "Explore foundations" }),
+  ];
+  const tokens = {
+    "--siui-action-background": [23, 23, 23, 255],
+    "--siui-action-hover": [41, 41, 41, 255],
+    "--siui-action-pressed": [16, 16, 16, 255],
+    "--siui-action-foreground": [252, 210, 24, 255],
+  };
+
+  for (const mode of ["light", "dark"] as const) {
+    if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
+    await expect(root).toHaveCSS("color-scheme", mode);
+    expect(await readColors(root, Object.keys(tokens)), mode).toEqual(tokens);
+
+    for (const button of buttons) {
+      await expect(button).toHaveAttribute("data-slot", "button");
+      await expect(button).toHaveAttribute("data-variant", "default");
+      const icon = button.locator("svg");
+      await expect(icon).toBeVisible();
+
+      const checkState = async (fill: keyof typeof tokens) => {
+        await expect.poll(() => readColors(button, ["background-color", "color"])).toEqual({
+          "background-color": tokens[fill],
+          color: tokens["--siui-action-foreground"],
+        });
+        await expect(icon).toHaveCSS("fill", logoGold);
+        expect(contrast(tokens[fill], tokens["--siui-action-foreground"])).toBeGreaterThanOrEqual(4.5);
+      };
+
+      await page.mouse.move(0, 0);
+      await checkState("--siui-action-background");
+      await button.hover();
+      await checkState("--siui-action-hover");
+      await page.mouse.down();
+      try {
+        await checkState("--siui-action-pressed");
+      } finally {
+        // Release outside so the press neither commits the review nor follows the link.
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+      }
+    }
+  }
+});
+
+test("keeps the shared primary blue and neutral states high-contrast in light and dark", async ({ page }) => {
+  await page.goto("/");
+  const root = page.locator("html");
   const matter = page.getByRole("region", { name: "Interactive matter preview" });
   const status = matter.getByRole("status");
   const neutralRoles = [
@@ -70,11 +119,9 @@ test("keeps blue primary actions and high-contrast neutral states in light and d
   for (const mode of ["light", "dark"] as const) {
     if (mode === "dark") await page.getByRole("button", { name: "Dark mode" }).click();
     await expect(root).toHaveCSS("color-scheme", mode);
-    await expect(primary).toHaveCSS("background-color", blue);
-
-    const action = await readColors(primary, ["color", "background-color"]);
-    expect(contrast(action.color, action["background-color"]), mode).toBeGreaterThanOrEqual(4.5);
-    const roles = await readColors(root, ["--background", "--foreground", ...neutralRoles]);
+    const roles = await readColors(root, ["--primary", "--primary-foreground", "--background", "--foreground", ...neutralRoles]);
+    expect(roles["--primary"], mode).toEqual([37, 99, 235, 255]);
+    expect(contrast(roles["--primary"], roles["--primary-foreground"]), mode).toBeGreaterThanOrEqual(4.5);
     expect(contrast(roles["--foreground"], roles["--background"]), mode).toBeGreaterThanOrEqual(4.5);
     expect(contrast(roles["--ring"], roles["--background"]), mode).toBeGreaterThanOrEqual(3);
     expect(contrast(roles["--input"], roles["--background"]), mode).toBeGreaterThanOrEqual(3);
@@ -137,6 +184,7 @@ test("shows the switch palette and gives the grouped field one visible focus out
   await standalone.press("Tab");
   await expect(grouped).toBeFocused();
   await expect(group).toHaveCSS("outline-style", "solid");
+  await expect(group).toHaveCSS("outline-color", blue);
   await expect(grouped).toHaveCSS("outline-style", "none");
 });
 

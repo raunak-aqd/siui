@@ -1,10 +1,12 @@
 # Theming SIUI
 
-The default theme uses `#2563EB` blue for primary actions and checked switches. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The opt-in gold switch uses `#FCD218`, sampled from the mark’s dominant opaque gold pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
+The default Button uses near-black `#171717` with aqd logo gold `#FCD218` text and icons. Its fill moves to charcoal on hover and darker ink on press. Blue remains the default checked-switch color and the field focus color. Light mode uses a white workspace, a near-white rail, and ink text. Dark mode uses neutral surfaces and light text. The original [aqd circle](../public/aqd-circle.png) is served as the guide mark and favicon. The opt-in gold switch uses `#FCD218`, sampled from the mark’s dominant opaque gold pixels. See the [brand sources](../Design/REFERENCES.md) for the asset and manifest provenance.
 
 | Token | Default role |
 | --- | --- |
-| `--siui-blue` | `#2563EB` primary fill and checked blue track |
+| `--siui-action-background`, `--siui-action-foreground` | Primary Button fill `#171717` and text or icon color `#FCD218` |
+| `--siui-action-hover`, `--siui-action-pressed` | Primary Button fill `#292929` on hover and `#101010` on press |
+| `--siui-blue` | `#2563EB` for the checked blue track and field focus |
 | `--background` and `--foreground` | Workspace surface and text. Light uses `#FFFFFF` and `#171717`. |
 | `--siui-switch-blue`, `--siui-switch-ink`, `--siui-switch-gold` | Checked tracks, with ink adjusted in dark mode for visibility. Gold uses `#FCD218`, sampled from the logo. |
 | `--muted`, `--border`, `--input`, `--ring` | Supporting surfaces, quiet separators, identifiable control boundaries, and keyboard focus |
@@ -16,7 +18,7 @@ Start in [`styles/default.css`](../styles/default.css) for exact token values. [
 | Family | Rule |
 | --- | --- |
 | Surfaces and text | Use `background` and `foreground` for the workspace, `card` and `popover` for their own surfaces, and the matching foreground token for each. Use neutral supporting surfaces, borders, muted text, and elevation. Check contrast against the surface in each mode. |
-| Action and focus | Use the `primary` pair for the main action. Keep other actions and selected navigation rows readable in neutral tones. Use the `ring` token for focus and check its contrast against the actual surface in each mode. |
+| Action and focus | Use the default Button for the main action. An `asChild` link uses the same normal, hover, and pressed colors. Keep icon color inherited from the Button. The shared `--primary` palette stays blue, including the default focus color used by text fields. |
 | Status | Keep success, warning, destructive, and lifecycle treatments neutral. Use a clear label and a recognizable glyph. Preserve distinct semantic roles so consumers can adapt the visual treatment without changing behavior. |
 | Charts and code | Use labels, line styles, markers, or fill patterns in charts. Use typography and neutral contrast for code highlighting. Derive illustration surfaces and shadows from the base palette. |
 | Typography | Use Geist for UI and reading, Geist Mono for identifiers and references, and Libre Baskerville regular for display where installed. Check fallbacks, wrapping, and zoom with the target scripts. |
@@ -46,7 +48,7 @@ The switch keeps a stable track size. The thumb travels toward inline end when c
 
 1. Inventory the token contract in `styles/default.css`, including the roles used by upstream primitives and portalled content. Start with the rendered Colors, Focus, and Iconography foundations.
 2. For a second palette in the same app, add a named selector such as `:root[data-theme="brief"]` and a paired `:root[data-theme="brief"].dark` override after the default rules. In a consuming app with one palette, define its values directly under the root and dark selectors.
-3. Define each surface with its foreground, then check input boundaries, focus, states, and elevation in both modes. The example below keeps the primary action and contrast roles and changes the card surface using the existing neutrals.
+3. Define each surface with its foreground, then check input boundaries, focus, states, and elevation in both modes. The example below keeps the Button action and contrast roles and changes the card surface using the existing neutrals.
 4. Apply `data-theme` on `<html>` before first paint when the app offers a palette switch. Keep it independent from mode and direction.
 5. Check the foundations and enhanced specimens in light and dark, with keyboard, RTL, and reduced motion. Open a menu, select, tooltip, and dialog to verify portal inheritance.
 

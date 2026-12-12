@@ -8,7 +8,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: [
+          "bg-[color:var(--button-action-fill,var(--siui-action-background,var(--primary)))] text-[color:var(--siui-action-foreground,var(--primary-foreground))] border-[color:var(--siui-action-border,transparent)]",
+          "hover:not-disabled:not-aria-disabled:not-aria-busy:[--button-action-fill:var(--siui-action-hover,color-mix(in_oklab,var(--primary)_80%,transparent))]",
+          "active:not-disabled:not-aria-disabled:not-aria-busy:[--button-action-fill:var(--siui-action-pressed,var(--primary))]",
+          "disabled:opacity-[var(--siui-action-disabled-opacity,0.5)] disabled:text-[color:var(--siui-action-disabled-foreground,var(--siui-action-foreground,var(--primary-foreground)))]",
+          "aria-disabled:not-aria-busy:cursor-default aria-busy:cursor-progress motion-safe:active:aria-busy:translate-y-0",
+        ],
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

@@ -4,10 +4,10 @@
 @import "../styles/default.css";
 
 body { min-width: 0; }
-button:not(:disabled), summary { cursor: pointer; }
+button:not(:disabled, [data-slot="button"][data-variant="default"]:is([aria-disabled="true"], [aria-busy="true"])),
+summary { cursor: pointer; }
 
 /* Keep white text readable when the upstream primary fill would fade on hover. */
-:where([data-slot="button"][class~="hover:bg-primary/80"]:not([aria-disabled="true"]):hover),
 :where([data-slot="bubble"][data-variant="default"] > :is(a, button)[data-slot="bubble-content"]:hover) {
   background-color: var(--primary-hover);
 }
