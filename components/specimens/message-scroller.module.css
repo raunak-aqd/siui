@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .arrival {
+    animation: message-arrival var(--siui-duration-normal) var(--siui-ease-in-out);
+  }
+}
+
+@keyframes message-arrival {
+  from { background-color: var(--accent); }
+  to { background-color: transparent; }
+}
