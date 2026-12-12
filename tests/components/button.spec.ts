@@ -110,28 +110,67 @@ test("the icon and padding follow the inline direction", async ({ page }) => {
 })
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`pending feedback with reduced motion set to ${reducedMotion}`, async ({ page }) => {
+  test(`swaps the pending icon for a check with reduced motion set to ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion })
     await page.clock.install()
     await page.goto("/components/button")
     const specimen = page.getByRole("region", { name: "Saving a review" })
     const button = specimen.getByRole("button", { name: "Save review" })
+    const icon = button.locator('[data-slot="icon-transition"]')
+    const outgoing = icon.locator(":scope > span").first()
+    const incoming = icon.locator(":scope > span").last()
+    const spinner = outgoing.locator('[data-slot="spinner"]')
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    const bounds = () => icon.evaluate((element) => [element.closest("button")!, element].map((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect()
+      return { x: x + scrollX, y: y + scrollY, width, height }
+    }))
+    const initialBounds = await bounds()
     await button.focus()
     await page.keyboard.press("Space")
 
-    const pending = button
-    const spinner = pending.locator('[data-slot="spinner"]')
+    await expect(outgoing).toHaveAttribute("data-visible", "true")
+    await expect(incoming).toHaveCSS("opacity", "0")
     if (reducedMotion === "reduce") {
       await expect(spinner).toHaveCSS("animation-name", "none")
-      await expect(pending).toHaveCSS("transition-property", "none")
+      await expect(button).toHaveCSS("transition-property", "none")
     } else {
       await expect(spinner).toHaveCSS("animation-name", "spin")
       await expect(spinner).toHaveCSS("animation-timing-function", "cubic-bezier(0.35, 0.3, 0.65, 0.7)")
       await expect(spinner).toHaveCSS("animation-duration", "1s")
       await expect(spinner).toHaveCSS("animation-iteration-count", "infinite")
     }
+    const swap = await icon.evaluateHandle((frame) => {
+      const layers = [...frame.children]
+      const motions: { property: string; duration: number | null }[][] = []
+      new MutationObserver((_, observer) => {
+        observer.disconnect()
+        motions.push(...layers.map((layer) => layer.getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .map((animation) => {
+            const duration = animation.effect?.getComputedTiming().activeDuration
+            return { property: animation.transitionProperty, duration: typeof duration === "number" ? duration : null }
+          })
+          .sort((a, b) => a.property.localeCompare(b.property))))
+      }).observe(frame, { subtree: true, attributeFilter: ["data-visible"] })
+      return motions
+    })
     await page.clock.runFor(900)
     await expect(specimen.getByRole("status")).toHaveText("Review saved.")
+    await expect(button).toBeFocused()
+    await expect(button).not.toHaveAttribute("aria-busy")
+    await expect(incoming).toHaveAttribute("data-visible", "true")
+    expect(await bounds()).toEqual(initialBounds)
+
+    const expectedMotion = reducedMotion === "reduce" ? [] : ["filter", "opacity", "scale"].map(
+      (property) => ({ property, duration: 220 })
+    )
+    expect(await swap.jsonValue()).toEqual([expectedMotion, expectedMotion])
+    await expect(incoming).toHaveCSS("opacity", "1")
+    await expect(outgoing).toHaveCSS("opacity", "0")
+    await expect(incoming).toHaveCSS("scale", reducedMotion === "reduce" ? "none" : "1")
+    await expect(spinner).toHaveCSS("animation-play-state", "paused")
+    expect(await bounds()).toEqual(initialBounds)
   })
 }
 
