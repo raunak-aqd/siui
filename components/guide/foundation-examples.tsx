@@ -4,6 +4,8 @@ import type { CSSProperties, ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Ellipsis, FileText, Search, ShieldCheck, X } from "@/lib/icons"
 
@@ -11,9 +13,9 @@ import { MotionExample } from "./motion-example"
 import { foundations } from "./navigation"
 
 const colors = [
-  { title: "Paper", token: "--background", ink: "--foreground", utility: "bg-background", detail: "Workspace" },
-  { title: "Ink", token: "--foreground", ink: "--background", utility: "text-foreground", detail: "Primary text" },
-  { title: "Brand yellow", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Primary actions with ink text" },
+  { title: "Workspace", token: "--background", ink: "--foreground", utility: "bg-background", detail: "Calm neutral surface" },
+  { title: "Text", token: "--foreground", ink: "--background", utility: "text-foreground", detail: "Primary text" },
+  { title: "Primary", token: "--primary", ink: "--primary-foreground", utility: "bg-primary", detail: "Primary actions and checked controls" },
   { title: "Interaction surface", token: "--accent", ink: "--accent-foreground", utility: "bg-accent", detail: "Active and hovered rows" },
   { title: "Muted", token: "--muted", ink: "--muted-foreground", utility: "bg-muted", detail: "Supporting surfaces" },
   { title: "Popover", token: "--popover", ink: "--popover-foreground", utility: "bg-popover", detail: "Menus and overlays" },
@@ -23,12 +25,12 @@ const colors = [
 ]
 
 const radii = [
-  { title: "Small", utility: "rounded-sm", value: "6px", use: "Compact labels" },
-  { title: "Medium", utility: "rounded-md", value: "8px", use: "Inputs and buttons" },
-  { title: "Large", utility: "rounded-lg", value: "10px", use: "Grouped controls" },
-  { title: "Extra large", utility: "rounded-xl", value: "14px", use: "Cards and dialogs" },
-  { title: "2× large", utility: "rounded-2xl", value: "18px", use: "Inset workspace" },
-  { title: "Full", utility: "rounded-full", value: "Pill", use: "Status badges" },
+  { title: "Small", utility: "rounded-sm", use: "Standalone and grouped fields" },
+  { title: "Medium", utility: "rounded-md", use: "Buttons and compact controls" },
+  { title: "Large", utility: "rounded-lg", use: "Grouped controls and small surfaces" },
+  { title: "Extra large", utility: "rounded-xl", use: "Cards and dialogs" },
+  { title: "2× large", utility: "rounded-2xl", use: "Inset workspace" },
+  { title: "Full", utility: "rounded-full", use: "Switches and status badges" },
 ]
 
 const shadows = [
@@ -97,10 +99,25 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
             ))}
           </div>
           <p className="siui-panel-note">
-            Ink and cream define neutral surfaces, focus, and feedback. Reserve yellow for a primary
-            action or brand mark, and use labels and icons to distinguish workflow states.{" "}
+            Blue is the default action color. The opt-in gold switch uses <code>#FCD218</code> sampled
+            from the original aqd mark. Use labels and icons to distinguish workflow states.{" "}
             <a className="underline underline-offset-4" href="https://github.com/aqd-law/aqd-monorepo/blob/main/app/public/branding.json">aqd brand manifest</a>
           </p>
+          <section aria-labelledby="switch-tones" className="mt-6 border-t pt-4">
+            <h3 id="switch-tones">Switch tones</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              {([
+                { tone: "blue", label: "Default blue" },
+                { tone: "ink", label: "Opt-in ink" },
+                { tone: "gold", label: "Opt-in logo gold" },
+              ] as const).map(({ tone, label }) => (
+                <div key={tone} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3 text-card-foreground">
+                  <Label htmlFor={`palette-${tone}-switch`}>{label}</Label>
+                  <Switch id={`palette-${tone}-switch`} tone={tone === "blue" ? undefined : tone} defaultChecked />
+                </div>
+              ))}
+            </div>
+          </section>
         </Panel>
       )
     case "typography":
@@ -117,9 +134,9 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
       return (
         <Panel title="Corner scale">
           <div className="siui-radius-grid">
-            {radii.map(({ title, utility, value, use }) => (
+            {radii.map(({ title, utility, use }) => (
               <div key={utility}><div className={`siui-radius-sample ${utility}`} aria-hidden="true" />
-                <h3>{title}</h3><code>{utility} · {value}</code><p>{use}</p>
+                <h3>{title}</h3><code>{utility}</code><p>{use}</p>
               </div>
             ))}
           </div>
@@ -146,7 +163,16 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
         </Panel>
       )
     case "motion":
-      return <Panel title="Transition timing"><MotionExample /></Panel>
+      return (
+        <Panel title="Transition timing">
+          <MotionExample />
+          <p className="siui-panel-note">
+            A switch moves its thumb toward inline end when checked. Track color and thumb
+            position transition together over 170 ms. Reduced motion preserves the end positions
+            and skips the travel.
+          </p>
+        </Panel>
+      )
     case "iconography":
       return (
         <Panel title="Phosphor icons">
@@ -170,9 +196,16 @@ export function FoundationExample({ slug }: { slug: (typeof foundations)[number]
     case "focus":
       return (
         <Panel title="Keyboard focus">
-          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The default theme uses a 2 px outline with a 2 px offset and the <code>--ring</code> color.</p>
+          <p className="siui-panel-note">Press <kbd>Tab</kbd> to move between the controls. The <code>--ring</code> indicator surrounds a standalone field or the whole grouped field. A separate action keeps its own keyboard focus.</p>
           <div className="siui-focus-row">
             <div className="siui-focus-field"><Label htmlFor="focus-reference">Matter reference</Label><Input id="focus-reference" placeholder="MAT-0248" /></div>
+            <div className="siui-focus-field">
+              <Label htmlFor="focus-matter-search">Find a matter</Label>
+              <InputGroup>
+                <InputGroupAddon><Search aria-hidden="true" /></InputGroupAddon>
+                <InputGroupInput id="focus-matter-search" placeholder="Matter name or ID" />
+              </InputGroup>
+            </div>
             <Button asChild><Link href="/components/button">Button states <ArrowRight className="siui-forward" aria-hidden="true" /></Link></Button>
           </div>
         </Panel>

@@ -14,6 +14,7 @@ import {
 import {
   InputGroup,
   InputGroupAddon,
+  inputGroupControlClassName,
 } from "@/components/ui/input-group"
 import { SearchIcon, CheckIcon } from "@/lib/icons"
 
@@ -71,17 +72,19 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!">
+      <InputGroup>
         <CommandPrimitive.Input
           data-slot="command-input"
+          data-input-group-control=""
           className={cn(
-            "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            inputGroupControlClassName,
+            "h-full py-2",
             className
           )}
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
         </InputGroupAddon>
       </InputGroup>
     </div>

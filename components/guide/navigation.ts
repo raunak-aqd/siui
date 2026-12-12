@@ -1,13 +1,13 @@
 export const foundations = [
   { slug: "overview", title: "Overview", description: "How navigation, work surfaces, and workflow states fit together." },
-  { slug: "colors", title: "Colors", description: "Semantic colors for surfaces, text, actions, and workflow states." },
+  { slug: "colors", title: "Colors", description: "Default blue and opt-in aqd gold, with shared color roles for actions and states." },
   { slug: "typography", title: "Typography", description: "A typographic hierarchy for reading, working, and referencing." },
   { slug: "radius", title: "Radius", description: "Corner treatments that distinguish controls, panels, and badges." },
   { slug: "shadows", title: "Shadows", description: "Elevation for the work surface, menus, and modal dialogs." },
   { slug: "spacing", title: "Spacing", description: "A common rhythm for dense records and generous reading layouts." },
-  { slug: "motion", title: "Motion", description: "Transitions that clarify where an interaction takes place." },
+  { slug: "motion", title: "Motion", description: "Control feedback, switch travel, and reduced-motion alternatives." },
   { slug: "iconography", title: "Iconography", description: "A consistent vocabulary for actions and document states." },
-  { slug: "focus", title: "Focus", description: "Visible keyboard focus on paper, controls, and overlays." },
+  { slug: "focus", title: "Focus", description: "Visible keyboard focus for standalone controls and grouped fields." },
   { slug: "layers", title: "Layers", description: "Stacking order for work surfaces, navigation, and portalled UI." },
 ] as const
 

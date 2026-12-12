@@ -11,7 +11,7 @@ import "./globals.css"
 export const metadata: Metadata = {
   title: { default: "SIUI Design System", template: "%s | SIUI Design System" },
   description: "Design foundations and interactive components for legal workflows.",
-  icons: { icon: "/siui-mark.svg" },
+  icons: { icon: { url: "/aqd-circle.png", type: "image/png" } },
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

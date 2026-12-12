@@ -6,15 +6,24 @@
 body { min-width: 0; }
 button:not(:disabled), summary { cursor: pointer; }
 
-/* Retain the upstream control shapes when gold is adjacent to cream. */
-:where([data-slot="button"][data-variant="default"], [data-slot="checkbox"][data-state="checked"], [data-slot="checkbox"][data-state="indeterminate"], [data-slot="radio-group-item"][data-state="checked"], [data-slot="switch"][data-state="checked"]) {
-  border-color: var(--primary-foreground);
+/* Keep white text readable when the upstream primary fill would fade on hover. */
+:where([data-slot="button"][class~="hover:bg-primary/80"]:not([aria-disabled="true"]):hover),
+:where([data-slot="bubble"][data-variant="default"] > :is(a, button)[data-slot="bubble-content"]:hover) {
+  background-color: var(--primary-hover);
 }
-[data-slot="switch"][data-state="unchecked"] { border-color: var(--input); }
-[data-slot="switch-thumb"] { background-color: var(--foreground); }
-[data-slot="switch-thumb"][data-state="checked"] { background-color: var(--primary-foreground); }
 
-:where([data-slot="button"][data-variant="destructive"], [aria-invalid="true"]) {
+@layer utilities {
+  :where([data-slot="button"], [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="sidebar-menu-button"]).rounded-lg {
+    border-radius: var(--siui-radius-control);
+  }
+}
+
+:where([data-slot="alert-dialog-overlay"], [data-slot="dialog-overlay"], [data-slot="drawer-overlay"], [data-slot="sheet-overlay"]) {
+  background-color: var(--siui-overlay);
+  backdrop-filter: blur(var(--siui-overlay-blur));
+}
+
+:where([data-slot="button"][data-variant="destructive"], [aria-invalid="true"]:not([data-input-group-control])) {
   border-color: var(--destructive);
   border-style: dashed;
 }
@@ -78,7 +87,7 @@ button:not(:disabled), summary { cursor: pointer; }
 [data-slot="sidebar"][data-mobile="true"] .siui-sidebar-footer { margin: 8px 14px 0; padding-block-end: 14px; }
 
 .siui-shell .siui-inset {
-  min-width: 0; margin: 8px; border: 1px solid var(--border); border-radius: var(--radius-2xl, 18px);
+  min-width: 0; margin: 8px; border: 1px solid var(--border); border-radius: var(--radius-xl);
   box-shadow: var(--siui-shadow-surface);
 }
 .siui-topbar {
@@ -108,8 +117,6 @@ button:not(:disabled), summary { cursor: pointer; }
 
 .siui-search-dialog { max-width: min(490px, calc(100% - 24px)); gap: 12px; box-shadow: var(--siui-shadow-dialog); }
 .siui-search-dialog [data-slot="command"] { padding: 0; gap: 4px; }
-.siui-search-dialog [data-slot="input-group"] { border-color: var(--input); }
-.siui-search-dialog [data-slot="command-input"] { padding-block: 3px; }
 .siui-search-results { max-height: min(46vh, 340px); }
 .siui-search-results [data-slot="command-item"] { cursor: pointer; min-height: 33px; }
 .siui-search-results [aria-selected="true"] { background: var(--accent); color: var(--accent-foreground); }
@@ -155,13 +162,13 @@ button:not(:disabled), summary { cursor: pointer; }
 .siui-matter-stage {
   position: relative; display: grid; align-content: center; gap: 18px;
   padding: clamp(15px, 2.6vw, 33px); border-radius: 20px; isolation: isolate; color: var(--siui-preview-ink);
-  min-width: 0; background: radial-gradient(ellipse at 97% 3%, var(--siui-preview-highlight), transparent 64%), var(--siui-brand-ink);
+  min-width: 0; background: radial-gradient(ellipse at 97% 3%, var(--siui-preview-highlight), transparent 64%), var(--siui-ink);
   box-shadow: var(--siui-shadow-surface);
 }
 .siui-matter-stage::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: .35;
   background-image: linear-gradient(90deg, var(--siui-preview-grid) 1px, transparent 1px), linear-gradient(var(--siui-preview-grid) 1px, transparent 1px);
-  background-size: 24px 24px; mask-image: linear-gradient(138deg, transparent 7%, var(--siui-brand-ink) 57%, transparent 98%);
+  background-size: 24px 24px; mask-image: linear-gradient(138deg, transparent 7%, var(--siui-ink) 57%, transparent 98%);
 }
 .siui-matter-caption, .siui-matter-footnote {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px;
@@ -185,6 +192,7 @@ button:not(:disabled), summary { cursor: pointer; }
 .siui-matter-state {
   justify-self: end; grid-column: 2; color: var(--warning); background: var(--warning-surface);
   border-color: var(--input); border-style: dashed;
+  transition: none;
   font-size: .63rem; margin-block-start: 1px;
 }
 .siui-matter-state[data-reviewed="true"] { background: var(--success-surface); color: var(--success); border-style: solid; }
