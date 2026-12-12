@@ -94,6 +94,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expect(pending).toHaveCSS("transition-property", "none")
     } else {
       await expect(spinner).toHaveCSS("animation-name", "spin")
+      await expect(spinner).toHaveCSS("animation-timing-function", "cubic-bezier(0.35, 0.3, 0.65, 0.7)")
+      await expect(spinner).toHaveCSS("animation-duration", "1s")
+      await expect(spinner).toHaveCSS("animation-iteration-count", "infinite")
     }
     await page.clock.runFor(900)
     await expect(specimen.getByRole("status")).toHaveText("Review saved.")

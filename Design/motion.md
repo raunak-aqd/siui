@@ -15,7 +15,7 @@ Use motion to show what responded, where a surface opened from, and which state 
 
 Use 200–300 ms for finite entrances, exits, and state feedback. Default to the 220 ms `--siui-duration-normal` token for controls, with 200–220 ms for local feedback. Pair motion with non-linear easing such as `--siui-ease` so it responds promptly and settles smoothly. Use the shared overlay presets and their easing in overlay wrappers. Rapid toggles and dismissals must settle in the latest requested state.
 
-Measure the budget from the start of the visual transition. Request time follows the operation and hover intent follows the provider delay. A continuous pending indicator may turn at a steady rate while work is in progress. Keep its text available and show a static indicator or label with reduced motion.
+Measure the budget from the start of the visual transition. Request time follows the operation and hover intent follows the provider delay. Give a continuous pending indicator an easing curve with matching speeds at the start and end of each cycle. Choose a cycle length that keeps loading easy to recognize, keep the pending text available, and show a static indicator or label with reduced motion.
 
 ## Staggered entrances
 
