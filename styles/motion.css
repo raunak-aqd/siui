@@ -13,7 +13,8 @@
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="context-menu-content"],
     [data-slot="context-menu-sub-content"],
-    [data-slot="tooltip-content"]
+    [data-slot="tooltip-content"],
+    [data-slot="hover-card-content"]
   )[data-state="closed"] {
     /* Radix can supply pointer-events inline on its layers. */
     pointer-events: none !important;
@@ -32,7 +33,8 @@
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"],
-      [data-slot="tooltip-content"]
+      [data-slot="tooltip-content"],
+      [data-slot="hover-card-content"]
     ) {
       transition-property: none;
 
@@ -53,7 +55,8 @@
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"],
-      [data-slot="tooltip-content"]
+      [data-slot="tooltip-content"],
+      [data-slot="hover-card-content"]
     ) {
       --siui-overlay-enter: 240ms;
       --siui-overlay-exit: 200ms;
@@ -128,7 +131,8 @@
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"],
-      [data-slot="tooltip-content"]
+      [data-slot="tooltip-content"],
+      [data-slot="hover-card-content"]
     )[data-side] {
       translate:
         calc(var(--siui-overlay-x, 0px) * var(--siui-overlay-travel))
