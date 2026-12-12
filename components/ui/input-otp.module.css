@@ -1,0 +1,53 @@
+.root {
+  box-shadow: 0 0 8px 1px transparent;
+  outline-offset: 2px;
+}
+
+.root:has([data-input-otp]:focus-visible) {
+  outline: 2px solid var(--siui-field-focus, var(--ring));
+  box-shadow: 0 0 8px 1px var(--siui-focus-halo);
+}
+
+.slot {
+  border-color: var(--siui-field-border, var(--input));
+}
+
+.slot[data-active="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.slot[aria-invalid="true"],
+.root:has([data-input-otp][aria-invalid="true"]) .slot {
+  border-style: dashed;
+  border-color: var(--siui-badge-danger-foreground, var(--destructive));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition: box-shadow var(--siui-duration-normal) var(--siui-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition-property: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root:has([data-input-otp]:focus-visible) {
+    outline-color: Highlight;
+  }
+
+  .root [data-input-otp] {
+    forced-color-adjust: none;
+  }
+
+  .slot[data-active="true"] {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
