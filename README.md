@@ -13,6 +13,18 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). Start with Foundations → Overview or open `/components` for the catalog. The Next.js guide hosts the live specimens and review notes. Toggle **Dark mode** or **Right-to-left layout** in the header. Use your browser or system settings to check reduced motion.
 
+## Checks (local only)
+
+**GitHub CI is off on purpose for now** (the owner's call, 2026-12-17: SIUI is an experiment, and it has no GitHub Actions workflow). Run the checks on your machine before every merge:
+
+```sh
+pnpm typecheck
+pnpm build
+pnpm test:e2e
+```
+
+To turn GitHub CI on later, add a workflow under `.github/workflows/` that runs the same three commands.
+
 ## Component catalog
 
 The baseline is the upstream shadcn `radix-nova` component set in [`components/ui`](components/ui). The catalog at `/components` lists every live specimen and its usage, keyboard, reduced-motion, and RTL guidance. Each specimen has a route at `/components/<slug>` and a matching example in [`components/specimens`](components/specimens).
